@@ -16,9 +16,18 @@
 // not tied to a warehouse), the global catalog, and the financial audit log
 // (kept as the trail, with one 'maintenance.demo_purge' row per warehouse).
 //
-// Only the three pilot phones qualify - a real warehouse can never be
-// selected. The write needs the exact plan the admin previewed (planToken)
-// and a typed confirmation, and runs in one transaction: all or nothing.
+// Two scopes:
+// - 'demo' (default): only the three pilot phones qualify - a real warehouse
+//   can never be selected.
+// - 'all' (owner's call, 2026-12-01: "start a clean page with real products,
+//   delete every warehouse, product and order, then add warehouses again"):
+//   every warehouse in the system, every warehouse/rep login (also ones no
+//   longer linked to a warehouse), and so every product, offer and order.
+//   Pharmacy and admin accounts, drivers and the global catalog still stay.
+//   It has its own, longer confirmation phrase.
+// The write needs the exact plan the admin previewed (planToken, which
+// includes the scope) and a typed confirmation, and runs in one transaction:
+// all or nothing.
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -32,6 +41,16 @@ const financialAudit = require('./financialAudit.service');
 // The demo warehouses' owner logins (same list as the maintenance preview).
 const PILOT_PHONES = Object.freeze(['0930000101', '0930000102', '0930000103']);
 const CONFIRM_PHRASE = 'احذف المستودعات التجريبية';
+const CONFIRM_PHRASE_ALL = 'احذف كل المستودعات والأصناف والطلبات';
+const SCOPES = Object.freeze({ demo: CONFIRM_PHRASE, all: CONFIRM_PHRASE_ALL });
+
+function normaliseScope(scope) {
+  if (scope === undefined || scope === null || scope === '') return 'demo';
+  if (!Object.prototype.hasOwnProperty.call(SCOPES, scope)) {
+    throw ApiError.badRequest('Unknown purge scope.', undefined, 'DEMO_PURGE_SCOPE_INVALID');
+  }
+  return scope;
+}
 
 // Big catalogue/import/notification tables with no money in them: deleted in
 // batches BEFORE the money transaction (a demo catalogue can run to tens of
@@ -74,7 +93,11 @@ function optionalModel(name) {
   return mongoose.modelNames().includes(name) ? mongoose.model(name) : null;
 }
 
-async function findDemoWarehouses(session = null) {
+async function findDemoWarehouses(session = null, scope = 'demo') {
+  if (scope === 'all') {
+    return Warehouse.find({}).select('_id userId memberUserIds nameAr nameEn city')
+      .sort({ _id: 1 }).session(session).lean();
+  }
   const owners = await User.find({ phone: { $in: PILOT_PHONES }, role: 'warehouse' })
     .select('_id phone').session(session).lean();
   const warehouses = await Warehouse.find({ userId: { $in: owners.map((u) => u._id) } })
@@ -85,8 +108,13 @@ async function findDemoWarehouses(session = null) {
 // The logins that belong only to these warehouses: the owner, its members and
 // its reps - and only with a warehouse or rep role. A pharmacy or admin user
 // can never end up here, whatever the data says.
-async function warehouseLogins(warehouses, session = null) {
+async function warehouseLogins(warehouses, session = null, scope = 'demo') {
   const ids = new Set();
+  if (scope === 'all') {
+    // Every warehouse and rep login, including leftovers no warehouse names.
+    const all = await User.find({ role: { $in: ['warehouse', 'rep'] } }).select('_id').session(session).lean();
+    for (const u of all) ids.add(String(u._id));
+  }
   for (const w of warehouses) {
     ids.add(String(w.userId));
     for (const m of w.memberUserIds || []) ids.add(String(m));
@@ -99,7 +127,7 @@ async function warehouseLogins(warehouses, session = null) {
   }
   if (ids.size === 0) return [];
   return User.find({ _id: { $in: [...ids] }, role: { $in: ['warehouse', 'rep'] } })
-    .select('_id name phone role warehouseRole').session(session).lean();
+    .select('_id name phone role warehouseRole').sort({ _id: 1 }).session(session).lean();
 }
 
 // Everything the purge would delete, as { label, model, filter } steps.
@@ -136,6 +164,12 @@ async function buildSteps(warehouses, logins, session = null) {
     steps.push({ label: 'LedgerEntry (by account)', model: LedgerEntry,
       filter: { accountId: { $in: accountIds }, warehouseId: { $nin: warehouseIds } } });
   }
+  // A complaint about one of these orders that names no warehouse.
+  const Complaint = optionalModel('Complaint');
+  if (Complaint) {
+    steps.push({ label: 'Complaint (by order)', model: Complaint,
+      filter: { relatedOrderId: { $in: orderIds }, warehouseId: { $nin: warehouseIds } } });
+  }
   const Usage = optionalModel('DiscountCodePharmacyUsage');
   if (Usage) steps.push({ label: 'DiscountCodePharmacyUsage', model: Usage, filter: { codeId: { $in: codeIds } } });
 
@@ -149,9 +183,9 @@ function planToken(summary) {
   return crypto.createHash('sha256').update(JSON.stringify(summary)).digest('hex').slice(0, 16);
 }
 
-async function plan(session = null) {
-  const warehouses = await findDemoWarehouses(session);
-  const logins = await warehouseLogins(warehouses, session);
+async function plan(session = null, scope = 'demo') {
+  const warehouses = await findDemoWarehouses(session, scope);
+  const logins = await warehouseLogins(warehouses, session, scope);
   const steps = warehouses.length ? await buildSteps(warehouses, logins, session) : [];
   const counts = {};
   for (const step of steps) {
@@ -159,6 +193,7 @@ async function plan(session = null) {
     if (n > 0) counts[step.label] = (counts[step.label] || 0) + n;
   }
   const summary = {
+    scope,
     warehouses: warehouses.map((w) => ({ id: String(w._id), nameAr: w.nameAr, nameEn: w.nameEn, city: w.city })),
     logins: logins.map((u) => ({ id: String(u._id), name: u.name, phone: u.phone, role: u.role })),
     counts,
@@ -169,11 +204,12 @@ async function plan(session = null) {
 }
 
 // Read-only: what would be deleted, and the token the delete must echo.
-async function previewDemoPurge() {
-  const { summary } = await plan();
+async function previewDemoPurge({ scope } = {}) {
+  const chosen = normaliseScope(scope);
+  const { summary } = await plan(null, chosen);
   const pharmacyAccounts = await User.countDocuments({ role: 'pharmacy' });
   return { ...summary, pharmacyAccountsKept: pharmacyAccounts, planToken: planToken(summary),
-    confirmPhrase: CONFIRM_PHRASE };
+    confirmPhrase: SCOPES[chosen] };
 }
 
 async function deleteInBatches(model, filter) {
@@ -218,19 +254,20 @@ async function recomputePharmacyRatings(pharmacyIds, session) {
   }
 }
 
-async function executeDemoPurge(actorId, { planToken: token, confirm } = {}) {
-  if (confirm !== CONFIRM_PHRASE) {
+async function executeDemoPurge(actorId, { planToken: token, confirm, scope } = {}) {
+  const chosen = normaliseScope(scope);
+  if (confirm !== SCOPES[chosen]) {
     throw ApiError.badRequest('Type the confirmation phrase exactly.', undefined, 'DEMO_PURGE_CONFIRM_REQUIRED');
   }
   if (typeof token !== 'string' || !token) {
     throw ApiError.badRequest('Preview first, then confirm that plan.', undefined, 'DEMO_PURGE_PLAN_REQUIRED');
   }
   await initAllModels();
-  const first = await plan();
+  const first = await plan(null, chosen);
   if (planToken(first.summary) !== token) {
     throw ApiError.conflict('The data changed since the preview. Preview again.', 'DEMO_PURGE_PLAN_CHANGED');
   }
-  if (first.warehouses.length === 0) return { deleted: {}, warehouses: [], logins: [], pharmacyAccountsKept: await User.countDocuments({ role: 'pharmacy' }), pharmacyAccountsUnchanged: true };
+  if (first.warehouses.length === 0 && first.logins.length === 0) return { deleted: {}, warehouses: [], logins: [], pharmacyAccountsKept: await User.countDocuments({ role: 'pharmacy' }), pharmacyAccountsUnchanged: true };
 
   // Stop the demo warehouses first, so nothing new lands on them while they
   // are being deleted: hidden from pharmacies, and their logins blocked and
@@ -246,6 +283,18 @@ async function executeDemoPurge(actorId, { planToken: token, confirm } = {}) {
   // The big catalogue/notification tables first, outside the transaction:
   // no money in them, and the warehouses still exist if anything after this
   // fails, so a re-run finds and finishes the rest.
+  // Admin banners (no warehouse) that point at a product about to go keep
+  // their picture but lose the dead link. Before the bulk step, which
+  // deletes the products.
+  let bannersUnlinked = 0;
+  const Banner = optionalModel('Banner');
+  if (Banner && warehouseIds.length) {
+    const productIds = await mongoose.model('Product').distinct('_id', { warehouseId: { $in: warehouseIds } });
+    if (productIds.length) {
+      bannersUnlinked = (await Banner.updateMany({ warehouseId: { $nin: warehouseIds }, productId: { $in: productIds } },
+        { $set: { productId: null } })).modifiedCount;
+    }
+  }
   const bulkDeleted = {};
   for (const step of first.steps) {
     if (!step.bulk) continue;
@@ -258,9 +307,10 @@ async function executeDemoPurge(actorId, { planToken: token, confirm } = {}) {
     : [];
 
   const result = await runInTransaction(async (session) => {
-    const current = await plan(session);
+    const current = await plan(session, chosen);
     // The money side must be exactly what was previewed.
-    if (JSON.stringify(current.moneyCounts) !== JSON.stringify(first.moneyCounts)) {
+    if (JSON.stringify(current.moneyCounts) !== JSON.stringify(first.moneyCounts)
+      || current.warehouses.length !== first.warehouses.length) {
       throw ApiError.conflict('The data changed since the preview. Preview again.', 'DEMO_PURGE_PLAN_CHANGED');
     }
     const releasedCodeUses = await releaseAdminCodeUses(warehouseIds, session);
@@ -281,7 +331,7 @@ async function executeDemoPurge(actorId, { planToken: token, confirm } = {}) {
     deleted.Warehouse = warehouseDocs.deletedCount;
     for (const w of current.warehouses) {
       await financialAudit.record({
-        action: 'maintenance.demo_purge', actorId, actorRole: 'admin',
+        action: chosen === 'all' ? 'maintenance.all_warehouses_purge' : 'maintenance.demo_purge', actorId, actorRole: 'admin',
         entityType: 'Warehouse', entityId: w._id,
         before: { nameAr: w.nameAr, nameEn: w.nameEn, city: w.city },
         // The counts are for the whole purge (all demo warehouses together).
@@ -289,7 +339,7 @@ async function executeDemoPurge(actorId, { planToken: token, confirm } = {}) {
           loginsDeleted: first.summary.logins.length, adminCodeUsesReleased: releasedCodeUses },
       }, session);
     }
-    return { deleted, releasedCodeUses, warehouses: first.summary.warehouses, logins: first.summary.logins };
+    return { scope: chosen, deleted, releasedCodeUses, bannersUnlinked, warehouses: first.summary.warehouses, logins: first.summary.logins };
   });
 
   // Never part of it - checked after the commit as well.
@@ -297,4 +347,4 @@ async function executeDemoPurge(actorId, { planToken: token, confirm } = {}) {
   return { ...result, pharmacyAccountsKept: pharmacyUsersAfter, pharmacyAccountsUnchanged: pharmacyUsersAfter === pharmacyUsersBefore };
 }
 
-module.exports = { previewDemoPurge, executeDemoPurge, PILOT_PHONES, CONFIRM_PHRASE };
+module.exports = { previewDemoPurge, executeDemoPurge, PILOT_PHONES, CONFIRM_PHRASE, CONFIRM_PHRASE_ALL };

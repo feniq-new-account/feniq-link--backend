@@ -71,6 +71,9 @@ const ACTIONS = [
   // row per warehouse, with the deleted counts. Pharmacy accounts are never
   // part of it.
   'maintenance.demo_purge',
+  // The same, for every warehouse in the system (owner's clean page,
+  // 2026-12-01). Pharmacy and admin accounts are still never part of it.
+  'maintenance.all_warehouses_purge',
 ];
 
 const financialAuditLogSchema = new Schema(
