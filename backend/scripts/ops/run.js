@@ -1,0 +1,140 @@
+'use strict';
+// Owner's operations, run by Claude from GitHub Actions (workflow ops.yml)
+// against the production database - so the owner does not have to open the
+// admin panel for them (owner's call, 2026-12-01: "you do these, I only tell
+// you what I want"). Each task calls the same service the admin panel calls,
+// so it obeys the same rules and checks.
+//
+//   purge-preview      what the warehouse purge would delete (writes nothing)
+//   purge-execute      the purge itself; needs the previewed plan token
+//   catalog-import     the admin catalog Excel import (names + companies)
+//   warehouse-import   a warehouse's products/prices Excel import
+//
+// Inputs come from the environment (see ops.yml). Output: one JSON object on
+// stdout, also written to the job summary when GITHUB_STEP_SUMMARY is set.
+// No passwords or tokens are printed.
+require('dotenv').config();
+const fs = require('node:fs');
+const path = require('node:path');
+const mongoose = require('mongoose');
+
+const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+function fail(message) {
+  const error = new Error(message);
+  error.ops = true;
+  throw error;
+}
+
+// A file committed in this repository, read as the upload the panel sends.
+function repoFile(relativePath) {
+  if (!relativePath) fail('FILE is required (a path inside the repository).');
+  const resolved = path.resolve(REPO_ROOT, relativePath);
+  if (!resolved.startsWith(REPO_ROOT + path.sep)) fail('FILE must stay inside the repository.');
+  if (!/\.xlsx$/i.test(resolved)) fail('FILE must be an .xlsx workbook.');
+  if (!fs.existsSync(resolved)) fail(`FILE not found: ${relativePath}`);
+  const buffer = fs.readFileSync(resolved);
+  return { buffer, originalname: path.basename(resolved), mimetype: XLSX_MIME, size: buffer.length };
+}
+
+function list(value) {
+  return String(value || '').split(/[,\n،]/).map((s) => s.trim()).filter(Boolean);
+}
+
+async function firstAdmin() {
+  const User = require('../../src/models/user.model');
+  const admin = await User.findOne({ role: 'admin', status: 'active' }).sort({ createdAt: 1, _id: 1 }).select('_id').lean();
+  if (!admin) fail('No active admin account to act as.');
+  return admin._id;
+}
+
+async function warehouseByPhone(phone) {
+  if (!phone) fail('WAREHOUSE_PHONE is required.');
+  const User = require('../../src/models/user.model');
+  const Warehouse = require('../../src/models/warehouse.model');
+  const owner = await User.findOne({ phone, role: 'warehouse' }).select('_id').lean();
+  const warehouse = owner && await Warehouse.findOne({ userId: owner._id }).select('_id userId nameAr nameEn').lean();
+  if (!warehouse) fail(`No warehouse whose owner login is ${phone}.`);
+  return warehouse;
+}
+
+const TASKS = {
+  async 'purge-preview'(input) {
+    const purge = require('../../src/services/demoWarehousePurge.service');
+    const preview = await purge.previewDemoPurge({ scope: input.scope });
+    // Counts and names only: the logins' phones are not needed in a log.
+    return { ...preview, logins: preview.logins.map((u) => ({ name: u.name, role: u.role })), loginsCount: preview.logins.length };
+  },
+
+  async 'purge-execute'(input) {
+    const purge = require('../../src/services/demoWarehousePurge.service');
+    if (!input.planToken) fail('PLAN_TOKEN is required: run purge-preview first and pass its planToken.');
+    const confirm = input.scope === 'all' ? purge.CONFIRM_PHRASE_ALL : purge.CONFIRM_PHRASE;
+    const result = await purge.executeDemoPurge(await firstAdmin(), { scope: input.scope, planToken: input.planToken, confirm });
+    return { ...result, logins: result.logins.length };
+  },
+
+  async 'catalog-import'(input) {
+    const catalog = require('../../src/services/productCatalog.service');
+    const result = await catalog.importFromExcel(repoFile(input.file), { confirmNewManufacturers: list(input.confirmNewManufacturers) });
+    return {
+      added: result.added, updated: result.updated, unchanged: result.unchanged, withdrawn: result.withdrawn,
+      newManufacturersWaiting: result.newManufacturers.map((m) => ({ name: m.name, rows: m.rows.length })),
+      newCategories: result.newCategories, errors: result.errors,
+    };
+  },
+
+  async 'warehouse-import'(input) {
+    const imports = require('../../src/services/warehouseImport.service');
+    const warehouse = await warehouseByPhone(input.warehousePhone);
+    const result = await imports.importWarehouseFile(warehouse._id, warehouse.userId, repoFile(input.file));
+    return { warehouse: { nameAr: warehouse.nameAr, nameEn: warehouse.nameEn }, ...result };
+  },
+};
+
+function readInput(envVars = process.env) {
+  return {
+    task: envVars.TASK,
+    scope: envVars.SCOPE || 'all',
+    planToken: envVars.PLAN_TOKEN || '',
+    file: envVars.FILE || '',
+    warehousePhone: envVars.WAREHOUSE_PHONE || '',
+    confirmNewManufacturers: envVars.CONFIRM_NEW_MANUFACTURERS || '',
+  };
+}
+
+async function run(input) {
+  const task = TASKS[input.task];
+  if (!task) fail(`Unknown TASK "${input.task}". One of: ${Object.keys(TASKS).join(', ')}.`);
+  return task(input);
+}
+
+function report(task, output) {
+  const json = JSON.stringify(output, null, 2);
+  console.log(json);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${task}\n\n\`\`\`json\n${json}\n\`\`\`\n`);
+  }
+}
+
+async function main() {
+  const env = require('../../src/config/env');
+  const input = readInput();
+  await mongoose.connect(env.mongodbUri);
+  try {
+    report(input.task, await run(input));
+  } finally {
+    await mongoose.disconnect();
+  }
+}
+
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(error.ops ? `ops: ${error.message}` : error);
+    if (error.code) console.error(`code: ${error.code}`);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { run, readInput, repoFile, TASKS };

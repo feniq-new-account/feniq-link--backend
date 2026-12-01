@@ -1,0 +1,100 @@
+'use strict';
+// The owner's operations runner (scripts/ops/run.js, workflow ops.yml): the
+// same services the admin panel calls, driven from GitHub Actions.
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-for-ops-runner-tests-pad-pad-pad';
+process.env.NODE_ENV = 'test';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const ExcelJS = require('exceljs');
+const { startMemoryMongo, stopMemoryMongo, syncIndexes } = require('./helpers/mongo');
+
+function stubModule(relativePath, exportsValue) {
+  const resolved = require.resolve(path.join(__dirname, '..', 'src', relativePath));
+  require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports: exportsValue };
+}
+stubModule('realtime/index.js', { emitToWarehouse: () => {}, emitToAdmins: () => {}, emitToUser: () => {}, EVENTS: {} });
+stubModule('services/notification.service.js', { sendToUser: async () => {}, sendToAll: async () => {} });
+
+const User = require('../src/models/user.model');
+const Warehouse = require('../src/models/warehouse.model');
+const Product = require('../src/models/product.model');
+const ProductCatalog = require('../src/models/productCatalog.model');
+const Manufacturer = require('../src/models/manufacturer.model');
+const ExchangeRate = require('../src/models/exchangeRate.model');
+const ops = require('../scripts/ops/run');
+
+// Workbooks are read from inside the repository, like the committed data files.
+const TMP_DIR = path.join(__dirname, '.ops-tmp');
+const rel = (name) => path.relative(path.resolve(__dirname, '..', '..'), path.join(TMP_DIR, name));
+async function writeXlsx(name, rows) {
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet('Sheet1');
+  rows.forEach((row) => sheet.addRow(row));
+  fs.mkdirSync(TMP_DIR, { recursive: true });
+  await workbook.xlsx.writeFile(path.join(TMP_DIR, name));
+  return rel(name);
+}
+
+test.before(async () => {
+  await startMemoryMongo({ dbName: 'feniq-ops-runner' });
+  await syncIndexes(Product, ProductCatalog, Manufacturer);
+  await ExchangeRate.create({ _id: 'singleton', usdToSyp: 100, source: 'manual', manualOverride: true });
+  await User.create([
+    { name: 'Admin', phone: '0951111501', role: 'admin', status: 'active' },
+    { name: 'Pharm', phone: '0931111501', role: 'pharmacy', status: 'active' },
+  ]);
+  const owner = await User.create({ name: 'Aljaded', phone: '0941111501', role: 'warehouse', status: 'active' });
+  await Warehouse.create({ userId: owner._id, nameAr: 'مستودع الجديد', nameEn: 'Aljaded', address: 'r', city: 'Latakia',
+    phone: '0941111501', isActive: true });
+});
+test.after(async () => {
+  fs.rmSync(TMP_DIR, { recursive: true, force: true });
+  await stopMemoryMongo();
+});
+
+test('an unknown task and files outside the repository or not xlsx are refused', async () => {
+  await assert.rejects(ops.run({ task: 'drop-everything' }), /Unknown TASK/);
+  assert.throws(() => ops.repoFile('../../etc/passwd.xlsx'), /inside the repository/);
+  assert.throws(() => ops.repoFile('backend/package.json'), /\.xlsx/);
+  assert.throws(() => ops.repoFile(''), /FILE is required/);
+});
+
+test('inputs come from the environment, scope defaulting to all', () => {
+  const input = ops.readInput({ TASK: 'purge-preview', WAREHOUSE_PHONE: '0941111501' });
+  assert.equal(input.scope, 'all');
+  assert.equal(input.warehousePhone, '0941111501');
+});
+
+test('catalog import waits for new companies until they are confirmed', async () => {
+  const file = await writeXlsx('catalog.xlsx', [['اسم الدواء', 'الشركة'], ['Rozana Shampoo 400', 'Rozana']]);
+  const first = await ops.run({ task: 'catalog-import', file, confirmNewManufacturers: '' });
+  assert.deepEqual(first.newManufacturersWaiting, [{ name: 'Rozana', rows: 1 }]);
+  assert.equal(await Manufacturer.countDocuments(), 0);
+  const second = await ops.run({ task: 'catalog-import', file, confirmNewManufacturers: 'Rozana' });
+  assert.equal(second.added, 1);
+  assert.deepEqual(second.newManufacturersWaiting, []);
+});
+
+test('warehouse import finds the warehouse by its owner phone and imports its prices', async () => {
+  await assert.rejects(ops.run({ task: 'warehouse-import', file: 'x.xlsx', warehousePhone: '0999999999' }), /No warehouse/);
+  const file = await writeXlsx('prices.xlsx', [['اسم الدواء', 'الشركة', 'السعر', 'العملة'], ['Rozana Shampoo 400', 'Rozana', 5, 'USD']]);
+  const result = await ops.run({ task: 'warehouse-import', file, warehousePhone: '0941111501' });
+  assert.equal(result.warehouse.nameEn, 'Aljaded');
+  assert.equal(result.counts.errors, 0);
+  assert.ok(result.counts.added + result.counts.review + result.counts.addedDisabled >= 1);
+});
+
+test('purge: the preview prints no phones, and the delete needs that preview', async () => {
+  const preview = await ops.run({ task: 'purge-preview', scope: 'all' });
+  assert.equal(preview.loginsCount, 1);
+  assert.ok(preview.logins.every((u) => !('phone' in u)));
+  assert.equal(preview.pharmacyAccountsKept, 1);
+  await assert.rejects(ops.run({ task: 'purge-execute', scope: 'all', planToken: '' }), /PLAN_TOKEN is required/);
+  const result = await ops.run({ task: 'purge-execute', scope: 'all', planToken: preview.planToken });
+  assert.equal(result.deleted.Warehouse, 1);
+  assert.equal(await Warehouse.countDocuments(), 0);
+  assert.equal(await User.countDocuments({ role: { $in: ['admin', 'pharmacy'] } }), 2);
+});
