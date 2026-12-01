@@ -1,43 +1,11 @@
 [
  {
-  "nameAr": "ببرونة فيش 250 مل",
-  "manufacturerAr": "THF",
-  "file": "7d9c8a391fde4b20.webp",
-  "confidence": "exact",
-  "sourcePage": "https://www.vezeeta.com/ar-eg/pharmacy/fish-feeding-bottle-with-handle-250-ml-code-8855",
-  "asfouraId": 20
- },
- {
-  "nameAr": "ببرونة فيش 60 مل",
-  "manufacturerAr": "THF",
-  "file": "9184650dc27638c4.webp",
-  "confidence": "brand",
-  "sourcePage": "https://alhayah-cosmetics.com/product/فيش-ببرونه-زجاج-بيد-60مل/",
-  "asfouraId": 22
- },
- {
   "nameAr": "فلامينغو شفرات وجه",
   "manufacturerAr": "مستلزمات طبية",
   "file": "8327a0655493359f.webp",
   "confidence": "exact",
   "sourcePage": "https://spirit.com.kw/products/feather-flamingo-wnh-eyebrow-razor/",
   "asfouraId": 62
- },
- {
-  "nameAr": "بودرة سلاف رقم 3",
-  "manufacturerAr": "متفرقات",
-  "file": "b65432c399d9d76f.webp",
-  "confidence": "brand",
-  "sourcePage": "https://lomina.b3na.com/ProductDetails/66e855cbb73c7",
-  "asfouraId": 66
- },
- {
-  "nameAr": "سكرين الماني 1200 حبة",
-  "manufacturerAr": "متفرقات",
-  "file": "fc93da31d8d49e72.webp",
-  "confidence": "brand",
-  "sourcePage": "https://yanboo3.com/product/سكر-دايت-الماني/",
-  "asfouraId": 81
  },
  {
   "nameAr": "سنسوداين فراشي اسنان ناعمة",
@@ -78,166 +46,6 @@
   "confidence": "exact",
   "sourcePage": "https://darukade.com/products/cosmetic-toothbrush-743/toothbrush-green-tea-soft-toothbrush-code-964-25743",
   "asfouraId": 121
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان تشاركول بالفحم بعلبة / وسط",
-  "manufacturerAr": "جولي دانت",
-  "file": "d91f66ef4067fa64.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/charcoal-brush/",
-  "asfouraId": 126
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان 3D / ناعم",
-  "manufacturerAr": "جولي دانت",
-  "file": "c1b3d9206011d4af.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/3d-cleaner-brush/",
-  "asfouraId": 127
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان 3D / وسط",
-  "manufacturerAr": "جولي دانت",
-  "file": "c1b3d9206011d4af.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/3d-cleaner-brush/",
-  "asfouraId": 128
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان كلينك V تقويم اسنان / ناعم",
-  "manufacturerAr": "جولي دانت",
-  "file": "a8f20813c9a25ce4.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/clinic-v-toothbrush/",
-  "asfouraId": 129
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان دياموند / وسط",
-  "manufacturerAr": "جولي دانت",
-  "file": "971a21099c38ffde.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/diamond-brush/",
-  "asfouraId": 130
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان كلينك V تقويم اسنان / وسط",
-  "manufacturerAr": "جولي دانت",
-  "file": "a8f20813c9a25ce4.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/clinic-v-toothbrush/",
-  "asfouraId": 131
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان كلاسيك / ناعم",
-  "manufacturerAr": "جولي دانت",
-  "file": "935428cafd29ea7d.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/classic-brush/",
-  "asfouraId": 132
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان كلاسيك / وسط",
-  "manufacturerAr": "جولي دانت",
-  "file": "935428cafd29ea7d.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/classic-brush/",
-  "asfouraId": 133
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان كلاسيك / خشن",
-  "manufacturerAr": "جولي دانت",
-  "file": "935428cafd29ea7d.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/classic-brush/",
-  "asfouraId": 134
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان التراكلين / ناعم",
-  "manufacturerAr": "جولي دانت",
-  "file": "97c2cd3684907020.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/ultra-clean/",
-  "asfouraId": 135
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان التراكلين / وسط",
-  "manufacturerAr": "جولي دانت",
-  "file": "97c2cd3684907020.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/ultra-clean/",
-  "asfouraId": 136
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان التراكلين / خشن",
-  "manufacturerAr": "جولي دانت",
-  "file": "97c2cd3684907020.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/ultra-clean/",
-  "asfouraId": 137
- },
- {
-  "nameAr": "جولي دانت سلك تنظيف اسنان / SV",
-  "manufacturerAr": "جولي دانت",
-  "file": "184db314413a3032.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/interdental-brushes-sv/",
-  "asfouraId": 139
- },
- {
-  "nameAr": "جولي دانت سلك تنظيف اسنان / S",
-  "manufacturerAr": "جولي دانت",
-  "file": "f7b1982345627ec3.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/interdental-brushes/",
-  "asfouraId": 140
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان اطفال ستيب / 3-5 سنة",
-  "manufacturerAr": "جولي دانت",
-  "file": "0d15d243fd139fcd.webp",
-  "confidence": "brand",
-  "sourcePage": "https://jollydent.co/jollydent_products/childrens-toothbrush-step-1/",
-  "asfouraId": 141
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان اطفال ستيب / 6-9 سنة",
-  "manufacturerAr": "جولي دانت",
-  "file": "b6e9eef5a82a79d5.webp",
-  "confidence": "brand",
-  "sourcePage": "https://jollydent.co/jollydent_products/childrens-toothbrush-step-2/",
-  "asfouraId": 142
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان 3D مزدوجة / ناعم",
-  "manufacturerAr": "جولي دانت",
-  "file": "c1b3d9206011d4af.webp",
-  "confidence": "brand",
-  "sourcePage": "https://jollydent.co/jollydent_products/3d-cleaner-brush/",
-  "asfouraId": 143
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان 3D مزدوجة / وسط",
-  "manufacturerAr": "جولي دانت",
-  "file": "c1b3d9206011d4af.webp",
-  "confidence": "brand",
-  "sourcePage": "https://jollydent.co/jollydent_products/3d-cleaner-brush/",
-  "asfouraId": 144
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان ديب كلين مزدوجة / ناعم",
-  "manufacturerAr": "جولي دانت",
-  "file": "e9f3018438bce6a2.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/deep-clean/",
-  "asfouraId": 145
- },
- {
-  "nameAr": "جولي دانت فراشي اسنان ديب كلين مزدوجة / وسط",
-  "manufacturerAr": "جولي دانت",
-  "file": "e9f3018438bce6a2.webp",
-  "confidence": "exact",
-  "sourcePage": "https://jollydent.co/jollydent_products/deep-clean/",
-  "asfouraId": 146
  },
  {
   "nameAr": "آراك مينوكسيديل شامبو رصاص للشعر العادي",
@@ -1288,30 +1096,6 @@
   "asfouraId": 548
  },
  {
-  "nameAr": "بودرة سلاف رقم 2",
-  "manufacturerAr": "متفرقات",
-  "file": "b080e79d14f511e2.webp",
-  "confidence": "brand",
-  "sourcePage": "https://www.dawaaegypt.com/product/sulaf-syrian-water-powder-20-gm-no-2-ZG9t6",
-  "asfouraId": 65
- },
- {
-  "nameAr": "ميري مانت فضي",
-  "manufacturerAr": "متفرقات",
-  "file": "37eeb23dbc2b0b0f.webp",
-  "confidence": "brand",
-  "sourcePage": "https://kimopack.com/en_us/product/كريم-ميري-مانت-متعدد-الاستخدام-32-غرام/",
-  "asfouraId": 80
- },
- {
-  "nameAr": "سنسوداين فراشي اسنان وسط",
-  "manufacturerAr": "متفرقات",
-  "file": "63c03d70b26183b6.webp",
-  "confidence": "brand",
-  "sourcePage": "https://www.taw9eel.com/sensodyne-toothbrush-true-white-medium-1.html",
-  "asfouraId": 104
- },
- {
   "nameAr": "هاي دنت بملح البحر وسط (967)",
   "manufacturerAr": "هاي دنت",
   "file": "ca34b532f81775f7.webp",
@@ -1526,46 +1310,6 @@
   "confidence": "exact",
   "sourcePage": "https://mubidat.com/product/debello-rat-glue/",
   "asfouraId": 61
- },
- {
-  "nameAr": "شامبو سنان",
-  "manufacturerAr": "متفرقات",
-  "file": "db30b7e32219de9f.webp",
-  "confidence": "exact",
-  "sourcePage": "https://www.adamonline.com/ar/product/103543-سنان-شامبو-125جم",
-  "asfouraId": 72
- },
- {
-  "nameAr": "شامبو نرجس",
-  "manufacturerAr": "متفرقات",
-  "file": "37b04aa40dbc7935.webp",
-  "confidence": "brand",
-  "sourcePage": "https://www.miswag.com/products/1756174234",
-  "asfouraId": 73
- },
- {
-  "nameAr": "التفاح الأخضر كريم مزيل شعر",
-  "manufacturerAr": "متفرقات",
-  "file": "800176a12b1e6b28.webp",
-  "confidence": "brand",
-  "sourcePage": "https://onecare-sa.com/product/apple-green-hair-dye-black-dark-brown/",
-  "asfouraId": 91
- },
- {
-  "nameAr": "ليفة حمام طبوش",
-  "manufacturerAr": "متفرقات",
-  "file": "ab6ab8b3efab7bfc.webp",
-  "confidence": "brand",
-  "sourcePage": "https://karoutexpress.com/product/ليفة-حمام-كف/",
-  "asfouraId": 96
- },
- {
-  "nameAr": "فيسكا فورت",
-  "manufacturerAr": "متفرقات",
-  "file": "b7cd33ff5529d190.webp",
-  "confidence": "exact",
-  "sourcePage": "https://bodyvivid.com/product/كريم-فيسكا-واقي-شمسي-ومبيض-spf-50-copy/",
-  "asfouraId": 100
  },
  {
   "nameAr": "كوندوم كير اكس 12 قطعة",
