@@ -2,7 +2,7 @@
 import csv, re, sys
 from openpyxl import load_workbook
 SRC = sys.argv[1]
-BRAND = {'زيرا':'Zera','THF':'THF','بيبي روز':'Baby Rose','هاي دنت':'Hi-Dent','جولي دانت':'Jolly Dent','شفا':'Shifa',
+BRAND = {'زيرا':'Zera','THF':'THF','بيبي روز':'Baby Rose Light','هاي دنت':'Hi-Dent','جولي دانت':'Jolly Dent','شفا':'Shifa',
  'العاصي':'Al Assi','آراك':'Arak','اراك':'Arak','ساري':'Sari','بلاتو':'Plato','فريش':'Fresh','بروبوليو':'Propolio','لونا':'Luna',
  'StopEver':'StopEver','Hélénie':'Helenie','Lucille':'Lucille','كيد كيت':'Kid Kit','سنسوداين':'Sensodyne','نايس':'Nice',
  'ديرموفيتش':'Dermovitch','ديرموفيتشر':'Dermovitch','ادريانا':'Adriana','فلامينغو':'Flamingo','فوسيتول':'Fucitol','جليسوليد':'Glysolid',
@@ -46,9 +46,9 @@ for r in list(ws.iter_rows(values_only=True))[1:]:
         en=english(name)
         qs+= [name, f'{brand} {en}'.strip() if brand else en, f'{brand} {name}'.strip() if brand else '']
         if grp=='StopEver': qs.insert(0, f'StopEver {en}')
-        code=re.search(r'(\d{3})\s*$', name.replace('/','').replace('\\','').strip())
+        code=re.search(r'(\d{3})\)?\s*$', name.replace('/','').replace('\\','').strip())
         if grp=='هاي دنت' and code: qs[:0]=[f'مسواک های دنت کد {code.group(1)}', f'Hi-Dent toothbrush code {code.group(1)}']
-        SITE={'العاصي':['alasi.net','medgo.pro'],'شفا':['qasioun-group.com','medgo.pro'],'بيبي روز':['babyrose.com.sa'],'THF':['medgo.pro','pharmsyria.com'],
+        SITE={'العاصي':['alasi.net','medgo.pro'],'شفا':['qasioun-group.com','medgo.pro'],'بيبي روز':['medgo.pro','pharmsyria.com'],'THF':['medgo.pro','pharmsyria.com'],
               'ساري':['medgo.pro'],'بلاتو':['medgo.pro','pharmsyria.com'],'فريش':['pharmsyria.com'],'متفرقات':['medgo.pro','pharmsyria.com'],'مستلزمات طبية':['medgo.pro','qasioun-group.com']}
         for site in SITE.get(grp,[]): qs.insert(1, f'{name} site:{site}')
     keys=[brand.lower()] if brand else []

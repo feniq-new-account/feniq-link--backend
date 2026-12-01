@@ -1,11 +1,11 @@
 {
-  "note": "كل تعديل على هالملف بيشغّل كاسحة صور عصفورة على GitHub",
-  "run": 4,
+  "note": "كل تعديل على هالملف بيشغّل كاسحة صور عصفورة على GitHub — run 5: الـ230 الناقصين بعد حذف المشخوط (2026-12-01)",
+  "run": 5,
   "shards": 5,
   "limit": 0,
   "engines": "bing,ddg,yandex,google",
   "ocr": true,
   "clip": true,
   "budget_min": 60,
-  "items": "items-ref.csv"
+  "items": "items-missing.csv"
 }
