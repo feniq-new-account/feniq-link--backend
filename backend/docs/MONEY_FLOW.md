@@ -87,6 +87,30 @@ referenced anywhere, that is a bug.
 8. **The frontend never computes an authoritative figure.** It renders server
    values.
 
+**The one exception to rule 1: the pre-launch clean page.** The admin
+maintenance purge (`demoWarehousePurge.service.js`) deletes whole warehouses
+together with their ledger accounts and entries: scope `demo` (the three pilot
+warehouses, 2026-11-17) and scope `all` (every warehouse, the owner's call of
+2026-12-01, "start with real products on a clean page"; it also deletes the
+test drivers and their distribution trips, which carry no money). It is not a
+correction tool and is never used on live trading. What makes it safe:
+
+- The whole account goes with all of its entries, in one transaction, so no
+  remaining account is ever left with a partial history (the nightly verifier
+  still balances).
+- The preview shows the money that goes (`summary.money`: owed by and to
+  pharmacies, pharmacy credit and loyalty, Feniq's unsettled cash custody,
+  pending remittances) and flags open custody or remittances. Those totals are
+  part of the confirmed plan, and each warehouse's audit row
+  (`maintenance.demo_purge` / `maintenance.all_warehouses_purge`) keeps its
+  non-zero accounts and the totals. A confirmed backup is the operator's
+  precondition.
+- Admin discount-code uses on the deleted orders are given back (§9 normally
+  keeps a delivered use counted). On a clean page those orders were trials, so
+  the pharmacist gets the code back for a real order.
+- Pharmacy accounts, admins, the global catalog and the financial
+  audit log are never part of it.
+
 ---
 
 ## 3. Pricing

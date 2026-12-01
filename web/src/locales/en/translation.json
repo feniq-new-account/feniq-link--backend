@@ -1934,13 +1934,29 @@
       "preview": "What will be deleted?",
       "nothing": "No demo warehouses left to delete.",
       "warehouses": "Warehouses:",
-      "logins": "Logins to delete (warehouse staff only):",
+      "logins": "Logins to be deleted (warehouse staff and reps, and drivers when deleting everything):",
       "pharmaciesKept": "Pharmacy accounts: {{count}} — untouched.",
       "backedUp": "I made today's backup and checked it",
       "typePhrase": "To confirm, type: {{phrase}}",
       "execute": "Permanently delete {{count}} demo warehouse(s)",
       "changed": "The data changed since the preview. Preview again.",
-      "done": "Deleted {{warehouses}} warehouse(s) and {{logins}} staff login(s). Pharmacy accounts remaining: {{pharmacies}}."
+      "done": "Deleted {{warehouses}} warehouse(s) and {{logins}} staff login(s). Pharmacy accounts remaining: {{pharmacies}}.",
+      "introAll": "Deletes every warehouse in the system and everything of theirs: products, offers, orders, payments, debts and the ledger, returns, ads, reps and every warehouse and rep login, plus every driver and distribution trip. Pharmacy and admin accounts and the global drug catalog are never deleted. Take a backup first.",
+      "scope": "What do you want to delete?",
+      "scopeDemo": "Only the three demo warehouses",
+      "scopeAll": "Every warehouse (clean start)",
+      "nothingAll": "There are no warehouses or warehouse logins to delete.",
+      "executeAll": "Delete all warehouses ({{count}}) for good",
+      "money": "Money wiped with these warehouses (kept in the audit log):",
+      "moneyRows": {
+        "receivableSyp": "Owed by pharmacies",
+        "payableSyp": "Owed to pharmacies",
+        "pharmacyCreditSyp": "Pharmacy credit with warehouses",
+        "loyaltySyp": "Loyalty balance",
+        "openCustodySyp": "Cash Feniq holds, not settled",
+        "pendingRemittanceSyp": "Pending transfers to warehouses"
+      },
+      "cashWarning": "Warning: Feniq holds cash in {{custody}} unsettled record(s) and there are {{remittances}} pending transfer(s). Make sure they are test data before deleting."
     }
   },
   "pilotAccess": {

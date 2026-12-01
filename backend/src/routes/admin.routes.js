@@ -41,7 +41,7 @@ router.post('/maintenance/trial-orders/cancel', asyncHandler(async (req, res) =>
 // the delete needs the previewed planToken + the typed confirmation phrase.
 router.get('/maintenance/demo-warehouses', asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ success: true, preview: await require('../services/demoWarehousePurge.service').previewDemoPurge() });
+  res.json({ success: true, preview: await require('../services/demoWarehousePurge.service').previewDemoPurge({ scope: req.query.scope }) });
 }));
 router.post('/maintenance/demo-warehouses/purge', asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');
