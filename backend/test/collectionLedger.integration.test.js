@@ -535,11 +535,13 @@ test('candidate pagination is bounded and tenant-scoped, and never returns the s
   await deliver(await order());
   const reviewIds = new Set();
   for (let i = 0; i < 21; i++) reviewIds.add(String((await approve(await payment(10)))._id));
-  const path = `/admin/collection-accounting/warehouses/${warehouse._id}`;
+  // The payments are dated 2026-11-06, so read that week explicitly; the default
+  // period ("this month") stopped covering them on 2026-12-01.
+  const path = `/admin/collection-accounting/warehouses/${warehouse._id}?period=custom&from=2026-11-01&to=2026-11-07`;
   const first = await call(admin, 'GET', path);
   assert.equal(first.status, 200); assert.equal(first.body.settlementCandidates.rows.length, 20);
   assert.equal(first.body.settlementCandidates.hasMore, true);
-  const second = await call(admin, 'GET', `${path}?candidateAfter=${first.body.settlementCandidates.nextCursor}`);
+  const second = await call(admin, 'GET', `${path}&candidateAfter=${first.body.settlementCandidates.nextCursor}`);
   assert.equal(second.status, 200); assert.equal(second.body.settlementCandidates.rows.length, 1);
   assert.equal(second.body.settlementCandidates.hasMore, false);
   const got = [...first.body.settlementCandidates.rows, ...second.body.settlementCandidates.rows].map(row => row.id);
