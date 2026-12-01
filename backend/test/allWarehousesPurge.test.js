@@ -117,8 +117,9 @@ test('the all preview lists every warehouse and login, keeps pharmacies, and wri
   const preview = await service.previewDemoPurge({ scope: 'all' });
   assert.equal(preview.scope, 'all');
   assert.deepEqual(preview.warehouses.map((w) => w.nameEn).sort(), ['Aljaded', 'Demo A']);
-  assert.deepEqual(preview.logins.map((u) => u.phone).sort(), ['0930000101', '0941111401', '0971111401']);
-  assert.ok(preview.logins.every((u) => ['warehouse', 'rep'].includes(u.role)));
+  assert.deepEqual(preview.logins.map((u) => u.phone).sort(), ['0930000101', '0941111401', '0961111401', '0971111401']);
+  assert.ok(preview.logins.every((u) => ['warehouse', 'rep', 'driver'].includes(u.role)));
+  assert.equal(preview.counts.DistributionTrip, 1);
   assert.equal(preview.counts.Order, 2);
   assert.equal(preview.counts.Product, 2);
   assert.equal(preview.counts['Complaint (by order)'], 1);
@@ -156,12 +157,13 @@ test('the all purge leaves no warehouse, product or order, and keeps every other
   assert.equal(await Order.countDocuments(), 0);
   assert.equal(await LedgerAccount.countDocuments(), 0);
   assert.equal(await LedgerEntry.countDocuments(), 0);
-  assert.equal(await User.countDocuments({ role: { $in: ['warehouse', 'rep'] } }), 0);
+  assert.equal(await User.countDocuments({ role: { $in: ['warehouse', 'rep', 'driver'] } }), 0);
   assert.equal(result.deleted.Warehouse, 2);
-  assert.equal(result.deleted.User, 3);
+  assert.equal(result.deleted.User, 4);
 
-  // Pharmacy, admin and driver accounts: untouched.
-  assert.equal(await User.countDocuments({ _id: { $in: [ids.pharmacyUser, ids.admin, ids.driver] } }), 3);
+  // Pharmacy and admin accounts: untouched (the test drivers go too).
+  assert.equal(await User.countDocuments({ _id: { $in: [ids.pharmacyUser, ids.admin] } }), 2);
+  assert.equal(await User.countDocuments({ role: { $in: ['pharmacy', 'admin'] } }), 2);
   assert.equal(await Pharmacy.countDocuments({ _id: ids.pharmacy }), 1);
   assert.equal(result.pharmacyAccountsUnchanged, true);
 
@@ -174,10 +176,9 @@ test('the all purge leaves no warehouse, product or order, and keeps every other
   assert.equal(banner.productId, null);
   assert.equal(result.bannersUnlinked, 1);
 
-  // The open trip lost its deleted driver login.
+  // The test distribution trips go with the drivers.
   const DistributionTrip = require('../src/models/distributionTrip.model');
-  assert.equal((await DistributionTrip.collection.findOne({ _id: ids.trip })).driverUserId, null);
-  assert.equal(result.tripsUnassigned, 1);
+  assert.equal(await DistributionTrip.countDocuments(), 0);
 
   // The trail: one row per deleted warehouse, under its own action, with the
   // amounts - not only the counts.

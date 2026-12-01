@@ -91,7 +91,8 @@ referenced anywhere, that is a bug.
 maintenance purge (`demoWarehousePurge.service.js`) deletes whole warehouses
 together with their ledger accounts and entries: scope `demo` (the three pilot
 warehouses, 2026-11-17) and scope `all` (every warehouse, the owner's call of
-2026-12-01, "start with real products on a clean page"). It is not a
+2026-12-01, "start with real products on a clean page"; it also deletes the
+test drivers and their distribution trips, which carry no money). It is not a
 correction tool and is never used on live trading. What makes it safe:
 
 - The whole account goes with all of its entries, in one transaction, so no
@@ -107,7 +108,7 @@ correction tool and is never used on live trading. What makes it safe:
 - Admin discount-code uses on the deleted orders are given back (§9 normally
   keeps a delivered use counted). On a clean page those orders were trials, so
   the pharmacist gets the code back for a real order.
-- Pharmacy accounts, admins, drivers, the global catalog and the financial
+- Pharmacy accounts, admins, the global catalog and the financial
   audit log are never part of it.
 
 ---

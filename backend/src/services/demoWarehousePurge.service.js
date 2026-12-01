@@ -23,7 +23,9 @@
 //   delete every warehouse, product and order, then add warehouses again"):
 //   every warehouse in the system, every warehouse/rep login (also ones no
 //   longer linked to a warehouse), and so every product, offer and order.
-//   Pharmacy and admin accounts, drivers and the global catalog still stay.
+//   Owner, same day: the drivers were tests too, so 'all' also deletes every
+//   driver login and every distribution trip (with its events and live
+//   location). Pharmacy and admin accounts and the global catalog still stay.
 //   It has its own, longer confirmation phrase.
 // The write needs the exact plan the admin previewed (planToken, which
 // includes the scope) and a typed confirmation, and runs in one transaction:
@@ -43,6 +45,8 @@ const PILOT_PHONES = Object.freeze(['0930000101', '0930000102', '0930000103']);
 const CONFIRM_PHRASE = 'احذف المستودعات التجريبية';
 const CONFIRM_PHRASE_ALL = 'احذف كل المستودعات والأصناف والطلبات';
 const SCOPES = Object.freeze({ demo: CONFIRM_PHRASE, all: CONFIRM_PHRASE_ALL });
+// The login roles each scope may delete. Never 'pharmacy' or 'admin'.
+const LOGIN_ROLES = Object.freeze({ demo: ['warehouse', 'rep'], all: ['warehouse', 'rep', 'driver'] });
 
 function normaliseScope(scope) {
   if (scope === undefined || scope === null || scope === '') return 'demo';
@@ -112,7 +116,7 @@ async function warehouseLogins(warehouses, session = null, scope = 'demo') {
   const ids = new Set();
   if (scope === 'all') {
     // Every warehouse and rep login, including leftovers no warehouse names.
-    const all = await User.find({ role: { $in: ['warehouse', 'rep'] } }).select('_id').session(session).lean();
+    const all = await User.find({ role: { $in: LOGIN_ROLES.all } }).select('_id').session(session).lean();
     for (const u of all) ids.add(String(u._id));
   }
   for (const w of warehouses) {
@@ -126,12 +130,12 @@ async function warehouseLogins(warehouses, session = null, scope = 'demo') {
     for (const r of reps) if (r.userId) ids.add(String(r.userId));
   }
   if (ids.size === 0) return [];
-  return User.find({ _id: { $in: [...ids] }, role: { $in: ['warehouse', 'rep'] } })
+  return User.find({ _id: { $in: [...ids] }, role: { $in: LOGIN_ROLES[scope] } })
     .select('_id name phone role warehouseRole').sort({ _id: 1 }).session(session).lean();
 }
 
 // Everything the purge would delete, as { label, model, filter } steps.
-async function buildSteps(warehouses, logins, session = null) {
+async function buildSteps(warehouses, logins, session = null, scope = 'demo') {
   const warehouseIds = warehouses.map((w) => w._id);
   const inWarehouses = { warehouseId: { $in: warehouseIds } };
   const steps = [];
@@ -173,6 +177,13 @@ async function buildSteps(warehouses, logins, session = null) {
   const Usage = optionalModel('DiscountCodePharmacyUsage');
   if (Usage) steps.push({ label: 'DiscountCodePharmacyUsage', model: Usage, filter: { codeId: { $in: codeIds } } });
 
+  // 'all': the distribution trips were tests too (no money in them).
+  if (scope === 'all') {
+    for (const name of ['DistributionLiveLocation', 'DistributionTripEvent', 'DistributionTrip']) {
+      const model = optionalModel(name);
+      if (model) steps.push({ label: name, model, filter: {} });
+    }
+  }
   for (const model of warehouseScopedModels()) {
     steps.push({ label: model.modelName, model, filter: inWarehouses, bulk: BULK_FIRST.has(model.modelName) });
   }
@@ -225,7 +236,7 @@ async function moneyAtStake(warehouseIds, session = null) {
 async function plan(session = null, scope = 'demo') {
   const warehouses = await findDemoWarehouses(session, scope);
   const logins = await warehouseLogins(warehouses, session, scope);
-  const steps = warehouses.length || logins.length ? await buildSteps(warehouses, logins, session) : [];
+  const steps = warehouses.length || logins.length ? await buildSteps(warehouses, logins, session, scope) : [];
   const counts = {};
   for (const step of steps) {
     const n = await step.model.countDocuments(step.filter).session(session);
@@ -317,7 +328,7 @@ async function executeDemoPurge(actorId, { planToken: token, confirm, scope } = 
   const warehouseIds = first.warehouses.map((w) => w._id);
   const loginIds = first.logins.map((u) => u._id);
   await Warehouse.updateMany({ _id: { $in: warehouseIds } }, { $set: { isActive: false } });
-  await User.updateMany({ _id: { $in: loginIds }, role: { $in: ['warehouse', 'rep'] } },
+  await User.updateMany({ _id: { $in: loginIds }, role: { $in: LOGIN_ROLES[chosen] } },
     { $set: { status: 'blocked' }, $inc: { tokenVersion: 1 } });
 
   const pharmacyUsersBefore = await User.countDocuments({ role: 'pharmacy' });
@@ -380,7 +391,7 @@ async function executeDemoPurge(actorId, { planToken: token, confirm, scope } = 
     const RefreshToken = optionalModel('RefreshToken');
     if (RefreshToken && loginIds.length) await RefreshToken.deleteMany({ userId: { $in: loginIds } }, { session });
     // Belt and braces: the login list is role-filtered already.
-    const users = await User.deleteMany({ _id: { $in: loginIds }, role: { $in: ['warehouse', 'rep'] } }, { session });
+    const users = await User.deleteMany({ _id: { $in: loginIds }, role: { $in: LOGIN_ROLES[chosen] } }, { session });
     deleted.User = users.deletedCount;
     const warehouseDocs = await Warehouse.deleteMany({ _id: { $in: warehouseIds } }, { session });
     deleted.Warehouse = warehouseDocs.deletedCount;
