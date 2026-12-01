@@ -40,9 +40,13 @@ function formOf(buffer = png, mime = 'image/png') {
   form.append('document', new Blob([buffer], { type: mime }), 'licence.png');
   return form;
 }
+// Approved yesterday, so the 14-day grace is still running whatever today's
+// date is (a fixed date made the test expire on its own on 2026-11-19).
+const APPROVED_AT = new Date(Date.now() - 86400000);
+const DUE_AT = new Date(APPROVED_AT.getTime() + 14 * 86400000).toISOString();
 async function makePharmacy(phone, status) {
   const user = await User.create({ role: 'pharmacy', status, name: phone, phone,
-    pharmacyApprovedAt: status === 'active' ? new Date('2026-11-05T09:00:00.000Z') : null });
+    pharmacyApprovedAt: status === 'active' ? APPROVED_AT : null });
   const row = await Pharmacy.create({
     userId: user._id, nameAr: 'صيدلية تجريبية', nameEn: 'Pharmacy',
     ownerName: 'Owner', phone, city: 'Latakia',
@@ -75,7 +79,7 @@ test('licence status is private and the grace starts at actual approval', async 
   const response = await request('GET', '/pharmacy/license', { token: ownerToken });
   assert.equal(response.status, 200);
   assert.equal(response.payload.license.status, 'not_submitted');
-  assert.equal(response.payload.license.dueAt, '2026-11-19T09:00:00.000Z');
+  assert.equal(response.payload.license.dueAt, DUE_AT);
   assert.equal(response.payload.license.graceExpired, false);
   assert.equal(Object.hasOwn(response.payload.license, 'documentId'), false);
 });
