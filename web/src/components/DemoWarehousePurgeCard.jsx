@@ -8,6 +8,9 @@ import { api } from '../api/client';
 // never touched - the server refuses to, and the preview says how many stay.
 // Nothing loads until the admin asks; the delete echoes the previewed plan, so
 // a stale screen can never act, and needs the phrase typed by hand.
+const MONEY_ROWS = ['receivableSyp', 'payableSyp', 'pharmacyCreditSyp', 'loyaltySyp', 'openCustodySyp', 'pendingRemittanceSyp'];
+const formatSyp = (value) => `${Number(value || 0).toLocaleString('en-US')} SYP`;
+
 export function DemoWarehousePurgeCard() {
   const { t } = useTranslation();
   const [scope, setScope] = useState('demo');
@@ -74,6 +77,20 @@ export function DemoWarehousePurgeCard() {
           <dl className="adm-maintenance-stats">
             {Object.entries(preview.counts).map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}
           </dl>
+          {preview.money && <>
+            <p><strong>{t('maintenance.demoPurge.money')}</strong></p>
+            <dl className="adm-maintenance-stats" data-testid="demo-purge-money">
+              {MONEY_ROWS.map(key => <div key={key}>
+                <dt>{t(`maintenance.demoPurge.moneyRows.${key}`)}</dt>
+                <dd><bdi dir="ltr">{formatSyp(preview.money[key])}</bdi></dd>
+              </div>)}
+            </dl>
+            {(preview.money.openCustodyCount > 0 || preview.money.pendingRemittanceCount > 0) &&
+              <p role="alert" className="error-text" data-testid="demo-purge-cash-warning">
+                {t('maintenance.demoPurge.cashWarning', { custody: preview.money.openCustodyCount,
+                  remittances: preview.money.pendingRemittanceCount })}
+              </p>}
+          </>}
           <p className="adm-maintenance-warning" role="status" data-testid="demo-purge-kept">
             {t('maintenance.demoPurge.pharmaciesKept', { count: preview.pharmacyAccountsKept })}
           </p>

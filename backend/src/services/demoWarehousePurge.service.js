@@ -46,7 +46,7 @@ const SCOPES = Object.freeze({ demo: CONFIRM_PHRASE, all: CONFIRM_PHRASE_ALL });
 
 function normaliseScope(scope) {
   if (scope === undefined || scope === null || scope === '') return 'demo';
-  if (!Object.prototype.hasOwnProperty.call(SCOPES, scope)) {
+  if (typeof scope !== 'string' || !Object.prototype.hasOwnProperty.call(SCOPES, scope)) {
     throw ApiError.badRequest('Unknown purge scope.', undefined, 'DEMO_PURGE_SCOPE_INVALID');
   }
   return scope;
@@ -183,10 +183,49 @@ function planToken(summary) {
   return crypto.createHash('sha256').update(JSON.stringify(summary)).digest('hex').slice(0, 16);
 }
 
+// The money these warehouses still carry, in whole lira: what the pharmacies
+// owe them (and are owed), store credit, cash Feniq holds for them, and
+// transfers not yet confirmed. Shown in the preview, part of the plan, and
+// written to the audit row - so the trail keeps the amounts, not only counts
+// (MONEY_FLOW.md section 2 exception for the pre-launch clean page).
+async function sumField(name, filter, field, session) {
+  const model = optionalModel(name);
+  if (!model) return { total: 0, count: 0 };
+  const rows = await model.aggregate([{ $match: filter },
+    { $group: { _id: null, total: { $sum: '$' + field }, count: { $sum: 1 } } }]).session(session);
+  return rows.length ? { total: rows[0].total, count: rows[0].count } : { total: 0, count: 0 };
+}
+
+async function moneyAtStake(warehouseIds, session = null) {
+  const money = { receivableSyp: 0, payableSyp: 0, nonZeroAccounts: 0, pharmacyCreditSyp: 0, loyaltySyp: 0,
+    openCustodySyp: 0, openCustodyCount: 0, pendingRemittanceSyp: 0, pendingRemittanceCount: 0 };
+  if (warehouseIds.length === 0) return { money, accounts: [] };
+  const match = { warehouseId: { $in: warehouseIds } };
+  const LedgerAccount = optionalModel('LedgerAccount');
+  const accounts = LedgerAccount
+    ? await LedgerAccount.find({ ...match, 'balanceCache.syp': { $ne: 0 } })
+      .select('_id pharmacyId warehouseId balanceCache.syp').sort({ _id: 1 }).session(session).lean()
+    : [];
+  for (const a of accounts) {
+    const syp = a.balanceCache.syp;
+    if (syp > 0) money.receivableSyp += syp; else money.payableSyp += -syp;
+  }
+  money.nonZeroAccounts = accounts.length;
+  money.pharmacyCreditSyp = (await sumField('PharmacyCredit', match, 'balanceSyp', session)).total;
+  money.loyaltySyp = (await sumField('PharmacyCredit', match, 'loyaltyBalanceSyp', session)).total;
+  const custody = await sumField('FeniqCashCustody',
+    { ...match, status: { $in: ['awaiting_reconciliation', 'remittance_pending'] } }, 'grossHeldSyp', session);
+  money.openCustodySyp = custody.total; money.openCustodyCount = custody.count;
+  const remit = await sumField('FeniqRemittance', { ...match, status: 'pending' }, 'amountSyp', session);
+  money.pendingRemittanceSyp = remit.total; money.pendingRemittanceCount = remit.count;
+  return { money, accounts: accounts.map((a) => ({ accountId: String(a._id), pharmacyId: String(a.pharmacyId),
+    warehouseId: String(a.warehouseId), syp: a.balanceCache.syp })) };
+}
+
 async function plan(session = null, scope = 'demo') {
   const warehouses = await findDemoWarehouses(session, scope);
   const logins = await warehouseLogins(warehouses, session, scope);
-  const steps = warehouses.length ? await buildSteps(warehouses, logins, session) : [];
+  const steps = warehouses.length || logins.length ? await buildSteps(warehouses, logins, session) : [];
   const counts = {};
   for (const step of steps) {
     const n = await step.model.countDocuments(step.filter).session(session);
@@ -198,9 +237,11 @@ async function plan(session = null, scope = 'demo') {
     logins: logins.map((u) => ({ id: String(u._id), name: u.name, phone: u.phone, role: u.role })),
     counts,
   };
+  const { money, accounts } = await moneyAtStake(warehouses.map((w) => w._id), session);
+  summary.money = money;
   const bulkLabels = new Set(steps.filter((st) => st.bulk).map((st) => st.label));
   const moneyCounts = Object.fromEntries(Object.entries(counts).filter(([label]) => !bulkLabels.has(label)));
-  return { summary, steps, warehouses, logins, moneyCounts };
+  return { summary, steps, warehouses, logins, moneyCounts, accounts };
 }
 
 // Read-only: what would be deleted, and the token the delete must echo.
@@ -309,9 +350,14 @@ async function executeDemoPurge(actorId, { planToken: token, confirm, scope } = 
   const result = await runInTransaction(async (session) => {
     const current = await plan(session, chosen);
     // The money side must be exactly what was previewed.
+    // The money side, the warehouses and the logins must be exactly what was
+    // previewed. The warehouses are already stopped at this point, so say so.
     if (JSON.stringify(current.moneyCounts) !== JSON.stringify(first.moneyCounts)
-      || current.warehouses.length !== first.warehouses.length) {
-      throw ApiError.conflict('The data changed since the preview. Preview again.', 'DEMO_PURGE_PLAN_CHANGED');
+      || JSON.stringify(current.summary.warehouses) !== JSON.stringify(first.summary.warehouses)
+      || JSON.stringify(current.summary.logins) !== JSON.stringify(first.summary.logins)
+      || JSON.stringify(current.summary.money) !== JSON.stringify(first.summary.money)) {
+      throw ApiError.conflict('The data changed during the delete. The warehouses are stopped - preview and run it again now.',
+        'DEMO_PURGE_PLAN_CHANGED');
     }
     const releasedCodeUses = await releaseAdminCodeUses(warehouseIds, session);
     // Fresh on every attempt: a retried transaction must not add up twice.
@@ -322,6 +368,15 @@ async function executeDemoPurge(actorId, { planToken: token, confirm, scope } = 
       if (deletedCount) deleted[step.label] = (deleted[step.label] || 0) + deletedCount;
     }
     await recomputePharmacyRatings(ratedPharmacyIds, session);
+    // A rep can drive a distribution trip: an open trip loses a deleted
+    // driver login instead of pointing at nobody.
+    const DistributionTrip = optionalModel('DistributionTrip');
+    let tripsUnassigned = 0;
+    if (DistributionTrip && loginIds.length) {
+      tripsUnassigned = (await DistributionTrip.updateMany(
+        { driverUserId: { $in: loginIds }, status: { $in: ['planned', 'in_progress'] } },
+        { $set: { driverUserId: null } }, { session })).modifiedCount;
+    }
     const RefreshToken = optionalModel('RefreshToken');
     if (RefreshToken && loginIds.length) await RefreshToken.deleteMany({ userId: { $in: loginIds } }, { session });
     // Belt and braces: the login list is role-filtered already.
@@ -333,13 +388,17 @@ async function executeDemoPurge(actorId, { planToken: token, confirm, scope } = 
       await financialAudit.record({
         action: chosen === 'all' ? 'maintenance.all_warehouses_purge' : 'maintenance.demo_purge', actorId, actorRole: 'admin',
         entityType: 'Warehouse', entityId: w._id,
-        before: { nameAr: w.nameAr, nameEn: w.nameEn, city: w.city },
+        before: { nameAr: w.nameAr, nameEn: w.nameEn, city: w.city,
+          // The money that went with it: its non-zero ledger accounts.
+          nonZeroAccounts: first.accounts.filter((a) => a.warehouseId === String(w._id)) },
         // The counts are for the whole purge (all demo warehouses together).
-        after: { purgeTotals: first.summary.counts, warehousesInPurge: current.warehouses.length,
+        after: { scope: chosen, purgeTotals: first.summary.counts, moneyTotals: first.summary.money,
+          warehousesInPurge: current.warehouses.length,
           loginsDeleted: first.summary.logins.length, adminCodeUsesReleased: releasedCodeUses },
       }, session);
     }
-    return { scope: chosen, deleted, releasedCodeUses, bannersUnlinked, warehouses: first.summary.warehouses, logins: first.summary.logins };
+    return { scope: chosen, deleted, releasedCodeUses, bannersUnlinked, tripsUnassigned,
+      money: first.summary.money, warehouses: first.summary.warehouses, logins: first.summary.logins };
   });
 
   // Never part of it - checked after the commit as well.

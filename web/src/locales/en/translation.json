@@ -1946,7 +1946,17 @@
       "scopeDemo": "Only the three demo warehouses",
       "scopeAll": "Every warehouse (clean start)",
       "nothingAll": "There are no warehouses or warehouse logins to delete.",
-      "executeAll": "Delete all warehouses ({{count}}) for good"
+      "executeAll": "Delete all warehouses ({{count}}) for good",
+      "money": "Money wiped with these warehouses (kept in the audit log):",
+      "moneyRows": {
+        "receivableSyp": "Owed by pharmacies",
+        "payableSyp": "Owed to pharmacies",
+        "pharmacyCreditSyp": "Pharmacy credit with warehouses",
+        "loyaltySyp": "Loyalty balance",
+        "openCustodySyp": "Cash Feniq holds, not settled",
+        "pendingRemittanceSyp": "Pending transfers to warehouses"
+      },
+      "cashWarning": "Warning: Feniq holds cash in {{custody}} unsettled record(s) and there are {{remittances}} pending transfer(s). Make sure they are test data before deleting."
     }
   },
   "pilotAccess": {

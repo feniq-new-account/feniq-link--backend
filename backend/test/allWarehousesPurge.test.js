@@ -80,6 +80,11 @@ test.before(async () => {
   const product = await Product.findOne({ warehouseId: wr._id }).lean();
   const now = Date.now();
   // The admin's own banner linking to a product that is about to go.
+  // An open trip driven by a rep login that is about to go.
+  const DistributionTrip = require('../src/models/distributionTrip.model');
+  const trip = await DistributionTrip.collection.insertOne({ region: 'Latakia', driverName: 'Rep', driverUserId: orphanRep._id,
+    status: 'planned', serviceDate: new Date(), createdAt: new Date(), updatedAt: new Date() });
+  ids.trip = trip.insertedId;
   const banner = await Banner.create({ bannerNumber: 1, warehouseId: null, productId: product._id, title: 'Ad',
     imageUrl: 'https://example.invalid/a.png', status: 'approved', startDate: new Date(now - 1000),
     endDate: new Date(now + 86400000), createdBy: admin._id });
@@ -98,6 +103,8 @@ test('an unknown scope is refused', async () => {
   await assert.rejects(service.previewDemoPurge({ scope: 'everything' }), { code: 'DEMO_PURGE_SCOPE_INVALID' });
   await assert.rejects(service.executeDemoPurge(ids.admin, { scope: 'everything', planToken: 'x', confirm: 'x' }),
     { code: 'DEMO_PURGE_SCOPE_INVALID' });
+  // ?scope[]=all must not slip through as a string.
+  await assert.rejects(service.previewDemoPurge({ scope: ['all'] }), { code: 'DEMO_PURGE_SCOPE_INVALID' });
 });
 
 test('the demo scope still sees only the pilot warehouse', async () => {
@@ -117,6 +124,10 @@ test('the all preview lists every warehouse and login, keeps pharmacies, and wri
   assert.equal(preview.counts['Complaint (by order)'], 1);
   assert.equal(preview.pharmacyAccountsKept, 1);
   assert.equal(preview.confirmPhrase, service.CONFIRM_PHRASE_ALL);
+  // The money that goes is shown, not only counted: two delivered orders of
+  // 1000 each are owed by the pharmacy.
+  assert.equal(preview.money.receivableSyp, 2000);
+  assert.equal(preview.money.nonZeroAccounts, 2);
   assert.equal(await Order.countDocuments(), 2);
 });
 
@@ -163,8 +174,17 @@ test('the all purge leaves no warehouse, product or order, and keeps every other
   assert.equal(banner.productId, null);
   assert.equal(result.bannersUnlinked, 1);
 
-  // The trail: one row per deleted warehouse, under its own action.
-  assert.equal(await FinancialAuditLog.countDocuments({ action: 'maintenance.all_warehouses_purge' }), 2);
+  // The open trip lost its deleted driver login.
+  const DistributionTrip = require('../src/models/distributionTrip.model');
+  assert.equal((await DistributionTrip.collection.findOne({ _id: ids.trip })).driverUserId, null);
+  assert.equal(result.tripsUnassigned, 1);
+
+  // The trail: one row per deleted warehouse, under its own action, with the
+  // amounts - not only the counts.
+  const rows = await FinancialAuditLog.find({ action: 'maintenance.all_warehouses_purge' }).lean();
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].after.moneyTotals.receivableSyp, 2000);
+  assert.ok(rows.every((r) => r.before.nonZeroAccounts.length === 1 && r.before.nonZeroAccounts[0].syp === 1000));
   const { verifyAllAccounts } = require('../src/services/ledger.service');
   assert.deepEqual(await verifyAllAccounts({ rebuild: false }), []);
 });

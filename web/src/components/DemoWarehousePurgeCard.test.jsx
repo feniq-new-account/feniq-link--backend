@@ -70,6 +70,15 @@ it('the "all warehouses" choice previews and deletes with its own scope and phra
   expect(api.executeDemoWarehousePurge).toHaveBeenCalledWith({ planToken: 'abcdef0123456789', confirm: PHRASE_ALL, scope: 'all' });
 });
 
+it('shows the money that goes, and warns when Feniq still holds cash', async () => {
+  api.previewDemoWarehousePurge.mockResolvedValue({ preview: { ...preview, money: { receivableSyp: 2500000, payableSyp: 0,
+    nonZeroAccounts: 1, pharmacyCreditSyp: 40000, loyaltySyp: 0, openCustodySyp: 900000, openCustodyCount: 1,
+    pendingRemittanceSyp: 0, pendingRemittanceCount: 0 } } });
+  await act(async () => button('maintenance.demoPurge.preview').click());
+  expect(host.querySelector('[data-testid="demo-purge-money"]').textContent).toContain('2,500,000 SYP');
+  expect(host.querySelector('[data-testid="demo-purge-cash-warning"]')).not.toBeNull();
+});
+
 it('switching the choice drops an open preview', async () => {
   await act(async () => button('maintenance.demoPurge.preview').click());
   expect(host.querySelector('[data-testid="demo-purge-preview"]')).not.toBeNull();
