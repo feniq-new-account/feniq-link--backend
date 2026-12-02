@@ -75,6 +75,7 @@ class CartItem {
     this.packageContents = const [],
     this.isAvailable = true,
     this.previousPriceUsd,
+    this.previousPriceSyp,
     this.finalPriceSyp,
     this.priceRate,
     this.offerDiscountPercentage,
@@ -125,6 +126,12 @@ class CartItem {
   /// new price has not been confirmed yet, and CartCubit will not send the
   /// cart until it is. Null on every line the server has not repriced.
   final num? previousPriceUsd;
+
+  /// The lira price a lira-priced line was showing before the server repriced
+  /// it (fixed lira prices, 2026-12-02) - so the confirmation shows lira to
+  /// lira, since the USD figures of a one-lira change can be equal. Set and
+  /// cleared together with [previousPriceUsd].
+  final num? previousPriceSyp;
 
   // Catalog overhaul Phase 7: the lira price of one unit as the server priced
   // it (at [priceRate]), with the discount inputs to recompute it exactly if
@@ -284,6 +291,7 @@ class CartItem {
     num? unitPriceUsd,
     num? discountPriceUsd,
     num? previousPriceUsd,
+    num? previousPriceSyp,
     bool clearPreviousPrice = false,
     num? finalPriceSyp,
     num? priceRate,
@@ -312,6 +320,7 @@ class CartItem {
       packageContents: packageContents,
       isAvailable: isAvailable ?? this.isAvailable,
       previousPriceUsd: clearPreviousPrice ? null : (previousPriceUsd ?? this.previousPriceUsd),
+      previousPriceSyp: clearPreviousPrice ? null : (previousPriceSyp ?? this.previousPriceSyp),
       finalPriceSyp: finalPriceSyp ?? this.finalPriceSyp,
       priceRate: priceRate ?? this.priceRate,
       offerDiscountPercentage: hasDiscountInputs != null ? offerDiscountPercentage : this.offerDiscountPercentage,

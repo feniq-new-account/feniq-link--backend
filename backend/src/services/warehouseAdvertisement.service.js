@@ -143,6 +143,11 @@ async function buildAdvertisementFields(warehouseId, data, { existing = null, re
     const rate = await getRate();
     const usd = rate?.usdToSyp > 0 ? round2(data.totalPriceSyp / rate.usdToSyp) : null;
     price = { totalPriceSyp: data.totalPriceSyp, totalPriceUsd: usd ?? existing?.totalPriceUsd ?? 0 };
+  } else if (existing && existing.totalPriceSyp != null && data.totalPriceUsd === existing.totalPriceUsd) {
+    // A lira package edited from an older panel that re-sends the stored USD
+    // figure untouched (a title or date edit): the lira price stays exactly
+    // as it is - an untouched form never turns it back into dollars.
+    price = { totalPriceSyp: existing.totalPriceSyp, totalPriceUsd: existing.totalPriceUsd };
   } else {
     validatePriceUsd(data.totalPriceUsd, 'INVALID_TOTAL_PRICE');
     if (!existing || data.totalPriceUsd !== existing.totalPriceUsd || existing.totalPriceSyp != null) {

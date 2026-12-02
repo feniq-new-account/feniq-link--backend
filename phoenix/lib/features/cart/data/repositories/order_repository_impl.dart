@@ -95,6 +95,11 @@ class OrderRepositoryImpl implements OrderRepository {
                 'productId': item.productId,
                 'quantity': item.quantity,
                 'displayedUnitPriceUsd': item.discountPriceUsd,
+                // A lira-priced line also sends the lira price it showed
+                // (fixed lira prices, 2026-12-02): the server compares that
+                // exactly, since its USD figure can hide a one-lira change.
+                // The figure does not depend on the rate, hence `null`.
+                if (item.fixedPriceSyp != null) 'displayedUnitPriceSyp': item.unitSypAt(null),
                 // The bonus the cart showed (catalog overhaul Phase 8) -
                 // compared, never trusted: BONUS_CHANGED if it moved.
                 'displayedBonuses': item.bonuses.map((tier) => tier.toJson()).toList(),

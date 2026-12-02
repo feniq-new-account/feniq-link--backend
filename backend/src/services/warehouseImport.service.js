@@ -635,10 +635,20 @@ async function findReviewRowOrThrow(warehouseId, batchId, rowId, session = null)
 async function resolutionValues(row, body) {
   let priceUsd = row.parsed.priceUsd;
   // A SYP row keeps its exact lira price (fixed lira prices, 2026-12-02). A
-  // row parsed before lira prices were kept has no priceSyp: it stays the USD
-  // price it was converted to, as it was shown.
-  let priceCurrency = row.parsed.currency === 'SYP' && typeof row.parsed.priceSyp === 'number' ? 'SYP' : 'USD';
-  let priceSyp = priceCurrency === 'SYP' ? row.parsed.priceSyp : null;
+  // review row parsed before lira prices were kept has no priceSyp: its lira
+  // figure is read back from the raw cell, so resolving it cannot turn a lira
+  // product back into dollars.
+  let priceCurrency = row.parsed.currency === 'SYP' ? 'SYP' : 'USD';
+  let priceSyp = null;
+  if (priceCurrency === 'SYP') {
+    if (typeof row.parsed.priceSyp === 'number') {
+      priceSyp = row.parsed.priceSyp;
+    } else {
+      const raw = parsePriceCell(row.raw.price).value;
+      if (raw !== null && raw !== undefined) priceSyp = Math.round(raw);
+      else priceCurrency = 'USD';
+    }
+  }
   let exchangeRateUsed = null;
   if (body.priceUsd !== undefined) {
     if (typeof body.priceUsd !== 'number' || !Number.isFinite(body.priceUsd) || body.priceUsd < 0) {

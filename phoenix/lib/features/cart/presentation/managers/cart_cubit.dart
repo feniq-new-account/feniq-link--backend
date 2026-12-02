@@ -825,9 +825,16 @@ class CartCubit extends Cubit<CartState> implements SessionScoped {
     var changed = false;
     final items = state.items.map((item) {
       final currentPriceUsd = currentPriceByProductId[item.productId];
+      // A lira-priced line is refused on its lira price (fixed lira prices,
+      // 2026-12-02), which can move by a lira while its USD figure stays the
+      // same - so it reprices when the lira moved too.
+      final currentSyp = problemByProductId[item.productId]?['currentPriceSyp'];
+      final liraMoved = item.fixedPriceSyp != null &&
+          currentSyp is num &&
+          currentSyp.round() != item.unitSypAt(null);
       if (item.isPackage ||
           currentPriceUsd == null ||
-          currentPriceUsd == item.discountPriceUsd) {
+          (currentPriceUsd == item.discountPriceUsd && !liraMoved)) {
         return item;
       }
       changed = true;
@@ -836,6 +843,7 @@ class CartCubit extends Cubit<CartState> implements SessionScoped {
       return item.copyWith(
         discountPriceUsd: currentPriceUsd,
         previousPriceUsd: item.previousPriceUsd ?? item.discountPriceUsd,
+        previousPriceSyp: item.fixedPriceSyp != null ? (item.previousPriceSyp ?? item.unitSypAt(null)) : null,
         finalPriceSyp: problem['currentPriceSyp'] as num?,
         priceRate: problem['priceRate'] as num?,
         // The undiscounted price as the server sent it; an older backend sent

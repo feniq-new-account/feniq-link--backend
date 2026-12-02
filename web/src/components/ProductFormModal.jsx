@@ -57,22 +57,23 @@ export function priceFieldsFromProduct(product) {
 }
 
 // What a save sends for the price (handleSubmit), or `{ error }`:
+//  - an edit that left the price as it opened (same currency, same figure):
+//    nothing at all - so a form opened before the price changed elsewhere (an
+//    import, another tab) can never write the old price back;
 //  - lira: `priceSyp`, a whole lira amount - stored exactly, no rate involved;
 //  - dollars: `priceUsd` with `priceCurrency: 'USD'` (typed in dollars, so no
-//    rate check) - or, when an edit left the dollar price untouched, the
-//    stored figure exactly.
+//    rate check).
 export function pricePayload({ mode, form, initial }) {
+  const untouched =
+    mode === 'edit' &&
+    form.priceCurrency === initial.priceCurrency &&
+    String(form.price) === String(initial.price);
+  if (untouched) return {};
   if (form.priceCurrency === 'SYP') {
     const priceSyp = Number(form.price);
     if (!Number.isInteger(priceSyp) || priceSyp <= 0) return { error: 'productForm.priceWholeLira' };
     return { priceSyp };
   }
-  const untouched =
-    mode === 'edit' &&
-    form.priceUsd != null &&
-    initial.priceCurrency === 'USD' &&
-    String(form.price) === String(initial.price);
-  if (untouched) return { priceUsd: form.priceUsd, priceCurrency: 'USD' };
   const priceUsd = Math.round(Number(form.price) * 100) / 100;
   if (!Number.isFinite(priceUsd) || priceUsd < 0.01) return { error: 'productForm.pricePositive' };
   return { priceUsd, priceCurrency: 'USD' };

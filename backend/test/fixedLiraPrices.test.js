@@ -474,3 +474,102 @@ test('manual edit: a lira price is kept exactly; an untouched form leaves it alo
     (err) => err.code === 'INVALID_PRICE'
   );
 });
+
+// ---------------------------------------------------------------------------
+// money-reviewer follow-ups
+// ---------------------------------------------------------------------------
+
+const ImportBatch = require('../src/models/importBatch.model');
+const ImportBatchRow = require('../src/models/importBatchRow.model');
+const importService = require('../src/services/warehouseImport.service');
+
+test('cart check: a lira product is compared in lira - a one-lira change is refused', async () => {
+  // 329 and 330 are both $2.06 at 159.875: the USD check alone would let a
+  // cart that showed 329 be charged 330.
+  const lira = await liraProduct(330);
+  await assert.rejects(
+    placeOrder(
+      [{ productId: lira._id.toString(), quantity: 100, displayedUnitPriceUsd: 2.06, displayedUnitPriceSyp: 329 }],
+      { rateUsed: 159.875 }
+    ),
+    (err) => {
+      assert.strictEqual(err.code, 'PRICE_CHANGED');
+      const [problem] = err.details.problems;
+      assert.strictEqual(problem.currentPriceSyp, 330);
+      assert.strictEqual(problem.displayedPriceSyp, 329);
+      return true;
+    }
+  );
+  const order = await placeOrder(
+    [{ productId: lira._id.toString(), quantity: 100, displayedUnitPriceUsd: 2.06, displayedUnitPriceSyp: 330 }],
+    { rateUsed: 159.875 }
+  );
+  assert.strictEqual(order.totalPrice, 33000);
+});
+
+test('cart check: the dollar moving does not make an unchanged lira price "changed"', async () => {
+  const lira = await liraProduct(330);
+  const shown = catalogCard(lira, 159.875);
+  await setRate(200);
+  // The USD figure the cart holds is from yesterday's rate; the lira one is
+  // what it showed, and that has not moved.
+  const order = await placeOrder([
+    {
+      productId: lira._id.toString(),
+      quantity: 1,
+      displayedUnitPriceUsd: shown.discountPriceUsd,
+      displayedUnitPriceSyp: shown.finalPriceSyp,
+    },
+  ]);
+  assert.strictEqual(order.totalPrice, 330);
+});
+
+test('import review: a SYP row parsed before this change still resolves to its exact lira price', async () => {
+  const product = await liraProduct(330, { masterProductId: ids.bottle._id });
+  const batch = await ImportBatch.create({ warehouseId: ids.warehouse, exchangeRateUsed: 159.875 });
+  // As a row from a pre-deploy batch looks: SYP, converted to USD, no priceSyp.
+  const row = await ImportBatchRow.create({
+    batchId: batch._id,
+    warehouseId: ids.warehouse,
+    rowNumber: 2,
+    bucket: 'review',
+    raw: { name: 'ببرونة زجاج 240 مل', manufacturer: 'THF', price: '330', currency: 'ليرة' },
+    parsed: { priceUsd: 2.06, currency: 'SYP' },
+    masterProductId: ids.bottle._id,
+    reasons: [],
+  });
+  await importService.resolveImportRow(ids.warehouse, ids.whUser, batch._id, row._id.toString(), {
+    masterProductId: ids.bottle._id.toString(),
+  });
+  const reread = await Product.findById(product._id).lean();
+  assert.strictEqual(reread.priceCurrency, 'SYP', 'resolving an old row never turns it back into dollars');
+  assert.strictEqual(reread.priceSyp, 330);
+});
+
+test('package: an older panel re-sending the stored USD total untouched keeps the lira price', async () => {
+  const lira = await liraProduct(330);
+  const pkg = await liraPackage([{ product: lira, quantity: 2 }], 600);
+  const { advertisement } = await warehouseAdvertisementService.updateAdvertisement(
+    pkg._id.toString(),
+    ids.warehouse,
+    {
+      titleAr: 'باقة جديدة',
+      titleEn: 'Package',
+      items: [{ productId: lira._id.toString(), quantity: 2 }],
+      totalPriceUsd: pkg.totalPriceUsd,
+      startDate: pkg.startDate,
+      endDate: pkg.endDate,
+    },
+    { requireRateUsed: true }
+  );
+  assert.strictEqual(advertisement.titleAr, 'باقة جديدة');
+  assert.strictEqual(advertisement.totalPriceSyp, 600);
+});
+
+test('manual edit: an edit that sends no price leaves a lira price alone', async () => {
+  const lira = await liraProduct(330);
+  await warehouseProductService.updateProduct(lira._id.toString(), ids.warehouse, ids.whUser, { bonus: '10+1' });
+  const reread = await Product.findById(lira._id).lean();
+  assert.strictEqual(reread.priceCurrency, 'SYP');
+  assert.strictEqual(reread.priceSyp, 330);
+});

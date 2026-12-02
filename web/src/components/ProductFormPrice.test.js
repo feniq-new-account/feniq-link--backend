@@ -59,10 +59,20 @@ describe('pricePayload', () => {
     ).toEqual({ priceUsd: 3.46, priceCurrency: 'USD' });
   });
 
-  it('re-sends an untouched dollar price exactly', () => {
+  it('sends no price at all for an edit that left it as it opened', () => {
+    // So a form opened before an import (or another tab's edit) cannot write
+    // the old price back, or turn a lira product into dollars.
     expect(
       pricePayload({ mode: 'edit', form: { price: '2.5', priceCurrency: 'USD', priceUsd: 2.5 }, initial: dollarInitial })
-    ).toEqual({ priceUsd: 2.5, priceCurrency: 'USD' });
+    ).toEqual({});
+    expect(pricePayload({ mode: 'edit', form: { price: '330', priceCurrency: 'SYP' }, initial: liraInitial })).toEqual({});
+  });
+
+  it('switching the currency is a change even with the same figure', () => {
+    expect(pricePayload({ mode: 'edit', form: { price: '330', priceCurrency: 'USD' }, initial: liraInitial })).toEqual({
+      priceUsd: 330,
+      priceCurrency: 'USD',
+    });
   });
 });
 

@@ -39,7 +39,14 @@ const {
   stackedDiscountSyp,
   computeProductPrice,
 } = require('./manufacturerDiscount.service');
-const { unitPriceSyp, packageTotalUsd, packageGroupTotalSyp, isSypPricedPackage } = require('../utils/productPrice');
+const {
+  unitPriceSyp,
+  packageTotalUsd,
+  packageGroupTotalSyp,
+  isSypPricedPackage,
+  isSypPriced,
+  priceCurrencyFields,
+} = require('../utils/productPrice');
 // discountCode.service never requires this file back either.
 const discountCodes = require('./discountCode.service');
 const { codeDiscountSyp } = discountCodes;
@@ -77,6 +84,10 @@ function mergeDuplicateItems(items) {
         // price at all (an older app build, or approveReturn's internal
         // items) - that line just skips the price check below.
         displayedUnitPriceUsd: item.displayedUnitPriceUsd ?? null,
+        // A lira-priced product's lira price as the cart showed it (fixed
+        // lira prices) - deliberately not part of the idempotency fingerprint
+        // below, whose format must not change.
+        displayedUnitPriceSyp: item.displayedUnitPriceSyp ?? null,
         // Same reasoning: both lines showed the same bonus.
         displayedBonuses: item.displayedBonuses ?? null,
       });
@@ -906,7 +917,7 @@ async function createOrder({
   const priceProblems = [];
   const priceFallbackText = [];
   for (const item of merged) {
-    if (item.displayedUnitPriceUsd === null) continue;
+    if (item.displayedUnitPriceUsd === null && item.displayedUnitPriceSyp === null) continue;
 
     const product = productById.get(item.productId);
     const offer = offerByProductId.get(item.productId);
@@ -923,14 +934,23 @@ async function createOrder({
     });
     const currentPriceUsd = current.finalUsd;
 
-    // Half a cent: both sides are already rounded to two decimals by
-    // computeDiscountedPriceUsd, so anything below this is float noise from
+    // A lira-priced product whose cart sent the lira figure it showed is
+    // compared in lira, exactly: its USD figure can hide a one-lira change
+    // (329 and 330 are both $2.06 at 159.875), and it moves with the rate
+    // although the lira price did not. Everything else compares USD to half a
+    // cent - both sides are already rounded to two decimals by
+    // computeDiscountedPriceUsd, so anything below that is float noise from
     // the JSON round-trip rather than a real price change.
-    if (Math.abs(currentPriceUsd - item.displayedUnitPriceUsd) > 0.005) {
+    const comparedInLira = isSypPriced(product) && item.displayedUnitPriceSyp !== null;
+    const moved = comparedInLira
+      ? current.finalSyp !== Math.round(item.displayedUnitPriceSyp)
+      : item.displayedUnitPriceUsd !== null && Math.abs(currentPriceUsd - item.displayedUnitPriceUsd) > 0.005;
+    if (moved) {
       priceProblems.push({
         code: 'PRICE_CHANGED',
         productId: item.productId,
         displayedPriceUsd: item.displayedUnitPriceUsd,
+        displayedPriceSyp: item.displayedUnitPriceSyp,
         currentPriceUsd,
         // Additive (catalog overhaul Phase 7): the lira price this order would
         // charge, from the same function, at the rate it is priced at - so the
@@ -942,13 +962,14 @@ async function createOrder({
         // The currency the price was entered in, and the lira figure of a
         // lira-priced product (null otherwise) - so the app can keep showing
         // that figure exactly however the rate moves.
-        priceCurrency: product.priceCurrency === 'SYP' ? 'SYP' : 'USD',
-        priceSyp: product.priceCurrency === 'SYP' ? product.priceSyp ?? null : null,
+        ...priceCurrencyFields(product),
         offerDiscountPercentage: offer?.discountPercentage ?? null,
         manufacturerDiscountPercentage: manufacturerDiscountPercentage ?? null,
       });
       priceFallbackText.push(
-        `${product.nameEn} is now $${currentPriceUsd} (was $${item.displayedUnitPriceUsd}).`
+        comparedInLira
+          ? `${product.nameEn} is now ${current.finalSyp} SYP (was ${item.displayedUnitPriceSyp} SYP).`
+          : `${product.nameEn} is now $${currentPriceUsd} (was $${item.displayedUnitPriceUsd}).`
       );
     }
   }

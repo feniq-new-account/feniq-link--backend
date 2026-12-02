@@ -119,14 +119,25 @@ Computed once in `order.service.js`, shared with the pending-edit path via
 `rollUpOrderMoney` so the two cannot drift.
 
 ```js
-unitPrice     = round(product.price_USD × fx.rate)
+// Fixed lira prices (owner's decision, 2026-12-01/02) - utils/productPrice.js:
+// a product priced in lira (priceCurrency 'SYP') is charged its exact
+// priceSyp, whatever the rate; a dollar product is converted as before.
+unitPrice     = product.priceCurrency === 'SYP'
+                  ? product.priceSyp                               // never moves with the rate
+                  : round(product.price_USD × fx.rate)
 discountPrice = stackedDiscountSyp(unitPrice, offer%, manufacturer%)   // per-stage rounding
 subtotal      = Σ discountPrice × qty
 
 // The advertisement package price is the base the platform discount comes off,
 // NOT the catalog sum. Units beyond the advertised quantity are simply part of
-// that base at their normal price.
-advertisementDiscount = max(0, advertisedSubtotal − round(package.totalPriceUsd × fx.rate))
+// that base at their normal price. The package total is frozen on the order's
+// snapshot (packageGroupTotalSyp): a lira package (totalPriceSyp) is exactly
+// totalPriceSyp × copies; a dollar package keeps round(totalPriceUsd × copies
+// × snapshot.usdToSyp), unchanged for every order placed before lira packages.
+packageTotal          = snapshot.totalPriceSyp != null
+                          ? snapshot.totalPriceSyp × copies
+                          : round(snapshot.totalPriceUsd × copies × snapshot.usdToSyp)
+advertisementDiscount = max(0, advertisedSubtotal − packageTotal)
 discountBase          = subtotal − advertisementDiscount
 platformDiscount      = round(discountBase × warehouse.discountRate / 100)
 preCode               = discountBase − platformDiscount
@@ -176,6 +187,18 @@ Worked example — catalog $67, package $40, rate 10,000, 4% + 1%:
 | effective cut off the $40 ad | | **4.96%** |
 
 Pinned end-to-end in `test/advertisement.pricing.test.js`.
+
+**Fixed lira prices** (owner's decision, 2026-12-01/02). `Product.price` stays
+the USD figure; a lira-priced product also carries `priceCurrency: 'SYP'` and
+`priceSyp` (whole lira), and then `price` is only its USD equivalent on the day
+it was entered. Every money path reads a price through `utils/productPrice.js`
+(`computeProductPrice` for a priced line), never `product.price` directly:
+the catalog, offers, the cart quote, `createOrder`, the warehouse adding a line
+to a pending order, and packages (`Advertisement.totalPriceSyp`, frozen on the
+order snapshot). The cart's price check compares a lira product in lira
+(`displayedUnitPriceSyp`), since its USD figure can hide a one-lira change.
+An order already placed is never re-priced: its lines were frozen in SYP.
+Pinned in `test/fixedLiraPrices.test.js`.
 
 ---
 
