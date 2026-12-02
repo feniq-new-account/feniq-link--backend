@@ -5,6 +5,13 @@ const viewModel = require('../viewmodels/warehouseAdvertisement.viewmodel');
 const { verifyImageMagicBytes } = require('../middlewares/upload.middleware');
 const { uploadImage, deleteImageByUrl } = require('../services/upload.service');
 const { loadWarehouseOrThrow } = require('../utils/loadWarehouse');
+const { getRate } = require('../services/exchangeRate.service');
+
+// The day's rate, for the lira and USD figures of a package (utils/
+// productPrice.js). Null when none is configured.
+async function currentRate() {
+  return (await getRate())?.usdToSyp ?? null;
+}
 
 // `items` (an array) and `totalPriceUsd` (a number) travel as plain JSON on
 // every existing caller. An optional image turns the request into
@@ -22,6 +29,11 @@ function normalizeAdvertisementBody(body) {
   }
   if (typeof normalized.totalPriceUsd === 'string') {
     normalized.totalPriceUsd = Number(normalized.totalPriceUsd);
+  }
+  // The lira package price (warehouseAdvertisement.service.js). An empty
+  // multipart field means "not sent".
+  if (typeof normalized.totalPriceSyp === 'string') {
+    normalized.totalPriceSyp = normalized.totalPriceSyp.trim() === '' ? undefined : Number(normalized.totalPriceSyp);
   }
   return normalized;
 }
@@ -43,7 +55,7 @@ const list = asyncHandler(async (req, res) => {
   const warehouse = await loadWarehouseOrThrow(req.user._id);
   const status = typeof req.query.status === 'string' && req.query.status ? req.query.status : undefined;
   const rows = await service.listAdvertisementsForWarehouse(warehouse._id, status);
-  res.json({ success: true, ...viewModel.toAdvertisementListResponse(rows) });
+  res.json({ success: true, ...viewModel.toAdvertisementListResponse(rows, await currentRate()) });
 });
 
 const create = asyncHandler(async (req, res) => {
@@ -64,7 +76,7 @@ const create = asyncHandler(async (req, res) => {
   res.status(201).json({
     success: true,
     message: 'Advertisement submitted for approval.',
-    ...viewModel.toAdvertisementResponse(row),
+    ...viewModel.toAdvertisementResponse(row, await currentRate()),
   });
 });
 
@@ -87,7 +99,7 @@ const update = asyncHandler(async (req, res) => {
   res.json({
     success: true,
     message: 'Advertisement updated.',
-    ...viewModel.toAdvertisementResponse(row),
+    ...viewModel.toAdvertisementResponse(row, await currentRate()),
   });
 });
 
@@ -109,7 +121,7 @@ const updateAvailability = asyncHandler(async (req, res) => {
   res.json({
     success: true,
     message: row.advertisement.isAvailable ? 'Advertisement made available.' : 'Advertisement paused.',
-    ...viewModel.toAdvertisementResponse(row),
+    ...viewModel.toAdvertisementResponse(row, await currentRate()),
   });
 });
 

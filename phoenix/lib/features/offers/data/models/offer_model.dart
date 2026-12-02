@@ -1,3 +1,4 @@
+import 'package:feniq/core/utils/pricing.dart';
 import 'package:feniq/features/catalog/data/models/bonus_tier.dart';
 import 'package:feniq/features/catalog/data/models/product_model.dart';
 import 'package:feniq/core/utils/display_name.dart';
@@ -36,6 +37,12 @@ class OfferModel {
     this.isBonusOffer = false,
     this.bonuses = const [],
     this.regularBonuses = const [],
+    this.finalPriceSyp,
+    this.priceRate,
+    this.offerDiscountPercentage,
+    this.manufacturerDiscountPercentage,
+    this.hasDiscountInputs = false,
+    this.fixedPriceSyp,
   });
 
   final String id;
@@ -83,6 +90,34 @@ class OfferModel {
   final List<BonusTier> bonuses;
   final List<BonusTier> regularBonuses;
 
+  // The lira price the order charges for one unit, as the server priced it
+  // (at [priceRate]), with the discount inputs to redo it - exactly as a
+  // catalog product carries them (ProductModel). Null from an older server.
+  final num? finalPriceSyp;
+  final num? priceRate;
+  final num? offerDiscountPercentage;
+  final num? manufacturerDiscountPercentage;
+  final bool hasDiscountInputs;
+  // Fixed lira prices (2026-12-02): a lira-priced product's exact lira price.
+  final num? fixedPriceSyp;
+
+  /// What the pharmacist pays for one unit, in lira at [usdToSyp].
+  int? payableSypAt(double? usdToSyp) => displayedPriceSyp(
+    priceUsd: priceUsd,
+    discountPriceUsd: discountPriceUsd,
+    fixedUnitSyp: fixedPriceSyp,
+    serverPriceSyp: finalPriceSyp,
+    serverRate: priceRate,
+    offerPercentage: offerDiscountPercentage,
+    manufacturerDiscountPercentage: manufacturerDiscountPercentage,
+    hasDiscountInputs: hasDiscountInputs,
+    usdToSyp: usdToSyp,
+  );
+
+  /// The list price of one unit, in lira at [usdToSyp] (struck through).
+  int? listSypAt(double? usdToSyp) =>
+      unitPriceSypAt(priceUsd: priceUsd, fixedUnitSyp: fixedPriceSyp, usdToSyp: usdToSyp);
+
   /// What the offer saves against the list price. Clamped at zero - a
   /// discounted price at or above the list price just means "no saving".
   num get savingUsd {
@@ -122,6 +157,13 @@ class OfferModel {
     hasActiveOffer: true,
     // The bonus in force, so the cart and the order agree with the server.
     bonuses: bonuses,
+    // The server's lira pricing, so the cart line shows what the order charges.
+    finalPriceSyp: finalPriceSyp,
+    priceRate: priceRate,
+    offerDiscountPercentage: offerDiscountPercentage,
+    manufacturerDiscountPercentage: manufacturerDiscountPercentage,
+    hasDiscountInputs: hasDiscountInputs,
+    fixedPriceSyp: fixedPriceSyp,
   );
 
   factory OfferModel.fromJson(Map<String, dynamic> json) => OfferModel(
@@ -150,5 +192,11 @@ class OfferModel {
     // never renders a blank or a zero price.
     discountPriceUsd: (json['discountPriceUsd'] as num?) ?? (json['priceUsd'] as num),
     isAvailable: (json['isAvailable'] as bool?) ?? false,
+    finalPriceSyp: json['finalPriceSyp'] as num?,
+    priceRate: json['priceRate'] as num?,
+    offerDiscountPercentage: json['offerDiscountPercentage'] as num?,
+    manufacturerDiscountPercentage: json['manufacturerDiscountPercentage'] as num?,
+    hasDiscountInputs: json.containsKey('offerDiscountPercentage') && json.containsKey('manufacturerDiscountPercentage'),
+    fixedPriceSyp: fixedPriceSypFromJson(json),
   );
 }

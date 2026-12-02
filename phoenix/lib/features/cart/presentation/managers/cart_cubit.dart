@@ -14,6 +14,7 @@ import 'package:feniq/features/cart/data/repositories/cart_draft_store.dart';
 import 'package:feniq/features/catalog/data/models/product_model.dart';
 
 import 'cart_state.dart';
+import 'package:feniq/core/utils/pricing.dart';
 
 /// How long the warehouse's own order-size limits (CartState.minOrderAmountUsd
 /// / maxOrderAmountUsd) are treated as current before an app-resume is worth
@@ -844,6 +845,14 @@ class CartCubit extends Cubit<CartState> implements SessionScoped {
         offerDiscountPercentage: problem['offerDiscountPercentage'] as num?,
         manufacturerDiscountPercentage:
             problem['manufacturerDiscountPercentage'] as num?,
+        // Fixed lira prices: a lira-priced product's new exact lira price
+        // (null - a dollar price - clears it; an older backend sends neither
+        // and the line keeps what it had).
+        fixedPriceSyp: problem.containsKey('priceCurrency')
+            ? fixedPriceSypFromJson(problem.cast<String, dynamic>())
+            : null,
+        clearFixedPriceSyp: problem.containsKey('priceCurrency') &&
+            fixedPriceSypFromJson(problem.cast<String, dynamic>()) == null,
       );
     }).toList();
     return (items: items, changed: changed);

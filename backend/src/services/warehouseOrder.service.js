@@ -15,7 +15,6 @@ const { runInTransaction } = require('../utils/transaction');
 const { financialReadSnapshot } = require('../utils/financialReadSnapshot');
 const notificationService = require('./notification.service');
 const {
-  stackedDiscountSyp,
   bonusSnapshotFor,
   advertisementDiscountSyp,
   rollUpOrderMoney,
@@ -25,8 +24,9 @@ const { applyResolvedIdentity } = require('./productCatalog.service');
 const {
   getDiscountMapForWarehouse,
   discountPercentageFor,
-  computeDiscountedPriceUsd,
+  computeProductPrice,
 } = require('./manufacturerDiscount.service');
+const { packageGroupTotalSyp } = require('../utils/productPrice');
 const { emitToWarehouse, EVENTS } = require('../realtime');
 const { FEATURES } = require('../config/features');
 const pharmacyCredit = require('./pharmacyCredit.service');
@@ -718,14 +718,18 @@ async function editOrderItemsInTransaction(orderId, warehouseId, userId, payload
       const offer = offerByProductId.get(item.productId);
       const manufacturerDiscountPercentage = discountPercentageFor(manufacturerDiscountByName, product);
 
-      const unitPrice = Math.round(product.price * usdToSyp);
-      const discountPrice = stackedDiscountSyp(unitPrice, offer?.discountPercentage, manufacturerDiscountPercentage);
-      const discountedPriceUsd = computeDiscountedPriceUsd(
-        product.price,
-        offer?.discountPercentage,
-        manufacturerDiscountPercentage
-      );
-      const savingsUsd = Math.round((product.price - discountedPriceUsd) * item.quantity * 100) / 100;
+      // The same function createOrder prices its lines with: a lira-priced
+      // product is charged its own lira figure, whatever the rate.
+      const linePrice = computeProductPrice({
+        product,
+        offerDiscountPercentage: offer?.discountPercentage,
+        manufacturerDiscountPercentage,
+        usdToSyp,
+      });
+      const unitPrice = linePrice.unitSyp;
+      const discountPrice = linePrice.finalSyp;
+      const discountedPriceUsd = linePrice.finalUsd;
+      const savingsUsd = Math.round((linePrice.priceUsd - discountedPriceUsd) * item.quantity * 100) / 100;
 
       return {
         orderId: order._id,
@@ -776,8 +780,7 @@ async function editOrderItemsInTransaction(orderId, warehouseId, userId, payload
     );
     advertisementDiscountAmount += advertisementDiscountSyp(
       groupLinesSyp,
-      group.advertisementSnapshot.totalPriceUsd * group.copies,
-      group.advertisementSnapshot.usdToSyp
+      packageGroupTotalSyp(group.advertisementSnapshot, group.copies)
     );
   }
   // Keep both mirrors pointing at groups that still exist - a dropped package

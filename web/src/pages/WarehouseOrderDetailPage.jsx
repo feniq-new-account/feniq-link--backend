@@ -13,7 +13,7 @@ import { RatePharmacyModal } from '../components/RatePharmacyModal';
 import { displayName } from '../utils/displayName';
 import { useExchangeRate } from '../context/ExchangeRateContext';
 import { REALTIME_EVENTS, useRealtimeSync } from '../realtime/useRealtimeSync';
-import { formatUsdAsSyp, formatSyp, formatMoneyFromUsd, remainingPaymentAmountFromSyp } from '../utils/currency';
+import { formatSyp, formatMoneyFromUsd, remainingPaymentAmountFromSyp, formatProductPrice } from '../utils/currency';
 import { PAYMENT_METHODS, PAYMENT_CURRENCIES as CURRENCIES, createIdempotencyKeys } from '../utils/payments';
 import { mayAdvance } from './orderStatusFlow';
 import { CollectPaymentModal } from '../components/CollectPaymentModal';
@@ -514,7 +514,7 @@ function EditItemsSection({ order, onSaved }) {
             selected={selectedProduct}
             onChange={setSelectedProduct}
             renderLabel={(product) =>
-              `${displayName(product.nameEn, product.nameAr)} (${formatUsdAsSyp(product.priceUsd, usdToSyp)})`
+              `${displayName(product.nameEn, product.nameAr)} (${formatProductPrice(product, usdToSyp)})`
             }
             placeholder={t('orderDetail.selectProductPlaceholder')}
           />

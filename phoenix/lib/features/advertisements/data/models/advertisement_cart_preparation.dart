@@ -25,6 +25,7 @@ class AdvertisementCartPreparation {
     this.image,
     required this.itemsTotalUsd,
     required this.totalPriceUsd,
+    this.totalPriceSyp,
     this.unavailableItems = const [],
     this.isAvailable = true,
   });
@@ -49,6 +50,10 @@ class AdvertisementCartPreparation {
 
   /// What one copy of the package costs - the price the line is charged at.
   final num totalPriceUsd;
+
+  /// The exact lira price of one copy when the package was priced in lira
+  /// (2026-12-02) - then the line is charged exactly this, whatever the rate.
+  final num? totalPriceSyp;
 
   /// Products this warehouse no longer sells or has marked unavailable.
   /// Reported so the pharmacist is told, never silently dropped.
@@ -77,6 +82,7 @@ class AdvertisementCartPreparation {
       warehouseName: isArabic ? warehouseNameAr : (warehouseNameEn ?? warehouseNameAr),
       image: image,
       pricePerCopyUsd: totalPriceUsd,
+      pricePerCopySyp: totalPriceSyp,
       copies: copies,
       contents: contents,
       isAvailable: isAvailable,
@@ -111,6 +117,7 @@ class AdvertisementCartPreparation {
           .firstOrNull,
       itemsTotalUsd: (json['itemsTotalUsd'] as num?) ?? 0,
       totalPriceUsd: json['totalPriceUsd'] as num,
+      totalPriceSyp: json['totalPriceSyp'] as num?,
       isAvailable: (json['isAvailable'] as bool?) ?? true,
       unavailableItems: ((json['unavailableItems'] as List?) ?? const [])
           .map((e) => UnavailableReorderItem.fromJson(e as Map<String, dynamic>))

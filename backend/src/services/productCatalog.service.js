@@ -1052,11 +1052,22 @@ async function readImportWorkbook(file, { explicitMapping = null, savedMapping =
   };
 }
 
-// Converts every priced row to USD - SYP rows at the CURRENT exchange rate,
-// fetched once for the whole file. A file with any SYP price and no usable
-// rate fails whole, before anything is written. Rows whose converted price
-// rounds below a cent (but above 0) get 'invalid_price'; a price of exactly 0
-// stays 0 (the import creates such a product disabled).
+// Prices every row in the currency it was given in (owner's decision,
+// 2026-12-01/02): a SYP row keeps its lira figure exactly - `priceSyp`, to
+// the whole lira - and only its USD equivalent (`priceUsd`, what
+// Product.price holds for it) is worked out at the CURRENT exchange rate,
+// fetched once for the whole file; a USD row is USD. A file with any SYP price
+// and no usable rate fails whole, before anything is written. Rows whose price
+// rounds below the smallest unit (a cent, a lira) but above 0 get
+// 'invalid_price'; a price of exactly 0 stays 0 (the import creates such a
+// product disabled).
+// The USD equivalent Product.price holds for a lira price: to the cent, and
+// never 0 for a price above 0 (0 means "disabled" on the write path).
+function sypPriceInUsd(priceSyp, usdToSyp) {
+  if (!(priceSyp > 0)) return 0;
+  return Math.max(MIN_USD_PRICE, Math.round((priceSyp / usdToSyp) * 100) / 100);
+}
+
 async function priceRowsInUsd(rows) {
   const needsRate = rows.some((row) => row.price !== null && row.currency === 'SYP');
   let usdToSyp = null;
@@ -1075,18 +1086,30 @@ async function priceRowsInUsd(rows) {
   let convertedFromSyp = 0;
   for (const row of rows) {
     row.priceUsd = null;
+    row.priceSyp = null;
+    row.priceCurrency = null;
     if (row.price === null || !row.currency) continue;
-    const usd =
-      row.currency === 'SYP'
-        ? Math.round((row.price / usdToSyp) * 100) / 100
-        : Math.round(row.price * 100) / 100;
+    if (row.currency === 'SYP') {
+      const syp = Math.round(row.price);
+      if (row.price > 0 && syp < 1) {
+        row.problems.push('invalid_price');
+        continue;
+      }
+      row.priceSyp = syp;
+      row.priceUsd = sypPriceInUsd(syp, usdToSyp);
+      row.priceCurrency = 'SYP';
+      row.exchangeRateUsed = usdToSyp;
+      convertedFromSyp += 1;
+      continue;
+    }
+    const usd = Math.round(row.price * 100) / 100;
     if (row.price > 0 && usd < MIN_USD_PRICE) {
       row.problems.push('invalid_price');
       continue;
     }
     row.priceUsd = usd;
-    row.exchangeRateUsed = row.currency === 'SYP' ? usdToSyp : null;
-    if (row.currency === 'SYP') convertedFromSyp += 1;
+    row.priceCurrency = 'USD';
+    row.exchangeRateUsed = null;
   }
   return { exchangeRateUsed: usdToSyp, convertedFromSyp };
 }
@@ -1277,6 +1300,7 @@ module.exports = {
   // (warehouseImport.service.js).
   readImportWorkbook,
   priceRowsInUsd,
+  sypPriceInUsd,
   // Every service that reads Product docs for display.
   resolveProductIdentity,
   applyResolvedIdentity,

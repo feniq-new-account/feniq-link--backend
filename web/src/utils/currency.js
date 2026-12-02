@@ -47,6 +47,44 @@ export function formatMoneyFromUsd(usdAmount, usdToSyp) {
   return syp == null ? formatUsd(usdAmount) : `${group(syp)} ${sypSuffix()}`;
 }
 
+// Fixed lira prices (owner's decision, 2026-12-02): a product priced in lira
+// (`priceCurrency: 'SYP'`) carries its exact lira figure in `priceSyp`, which
+// never moves with the dollar. One unit of a product in lira - that figure,
+// or a dollar product's price at the rate (null without one).
+export function productUnitSyp(product, usdToSyp) {
+  if (product?.priceCurrency === 'SYP' && product.priceSyp != null) return Number(product.priceSyp);
+  if (product?.priceUsd == null) return null;
+  return sypFromUsd(product.priceUsd, usdToSyp);
+}
+
+// A product's price as the panel's tables show it: a lira price as is; a
+// dollar price as its lira figure today with the dollar amount alongside.
+export function formatProductPrice(product, usdToSyp) {
+  if (product?.priceCurrency === 'SYP' && product.priceSyp != null) return formatSyp(product.priceSyp);
+  return formatUsdAsSyp(product.priceUsd, usdToSyp);
+}
+
+// A package's money as the panel shows it (the server sends both currencies):
+// the lira figure when there is one - exact for a lira package, at today's
+// rate for a dollar one - else the dollar figure converted here.
+export function formatPackageTotal(advertisement, usdToSyp) {
+  const syp = advertisement?.totalPriceSyp ?? advertisement?.totalPriceSypAtRate;
+  if (syp != null) return formatSyp(syp);
+  return formatMoneyFromUsd(advertisement?.totalPriceUsd, usdToSyp);
+}
+
+export function formatPackageItemsTotal(advertisement, usdToSyp) {
+  if (advertisement?.calculatedItemsTotalSyp != null) return formatSyp(advertisement.calculatedItemsTotalSyp);
+  return formatMoneyFromUsd(advertisement?.calculatedItemsTotalUsd, usdToSyp);
+}
+
+// One package line (unit price x quantity) in lira.
+export function formatPackageLine(item, usdToSyp) {
+  const unit = item?.unitPriceSyp ?? productUnitSyp(item, usdToSyp);
+  if (unit != null) return formatSyp(unit * (Number(item.quantity) || 1));
+  return formatMoneyFromUsd((item?.priceUsd ?? 0) * (Number(item?.quantity) || 1), usdToSyp);
+}
+
 // Primary price text for a USD-stored product price: the SYP figure with the
 // exact USD amount as a parenthetical hint once the rate is loaded, or just
 // the USD figure as a fallback while it isn't. Replaces the former

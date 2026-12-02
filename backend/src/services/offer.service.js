@@ -98,7 +98,7 @@ async function assertNoRunningOffer(productId, { excludeOfferId = null, session 
 // ownership check below) and masterProductId (the populate key for the
 // resolved identity - Section 14 Part 2).
 const OFFER_PRODUCT_SELECT =
-  'warehouseId nameAr nameEn manufacturerAr manufacturerEn manufacturerId image unitAr unitEn price isAvailable masterProductId bonuses';
+  'warehouseId nameAr nameEn manufacturerAr manufacturerEn manufacturerId image unitAr unitEn price priceCurrency priceSyp isAvailable masterProductId bonuses';
 const CATALOG_IDENTITY_SELECT = 'nameAr nameEn manufacturerAr manufacturerEn imageUrl';
 
 // Every offer a pharmacy may currently see, across every warehouse. Pending,

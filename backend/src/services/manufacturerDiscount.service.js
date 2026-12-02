@@ -4,6 +4,7 @@ const ManufacturerDiscount = require('../models/manufacturerDiscount.model');
 const Manufacturer = require('../models/manufacturer.model');
 const WarehouseManufacturer = require('../models/warehouseManufacturer.model');
 const { normalizeText } = require('../utils/normalizeText');
+const { isSypPriced, unitPriceUsd } = require('../utils/productPrice');
 
 async function listDiscountsForWarehouse(warehouseId) {
   // manufacturerDiscount.viewmodel.js's serializeDiscount reads id/
@@ -184,14 +185,44 @@ function stackedDiscountSyp(baseSyp, offerPercentage, manufacturerDiscountPercen
 // this very function, and the catalog, reorder and offers responses expose its
 // `finalSyp`, so the lira figure a pharmacist is shown is the one they are
 // charged. `unitSyp` / `finalSyp` are null without a rate.
-function computeFinalPrice({ priceUsd, offerDiscountPercentage = null, manufacturerDiscountPercentage = null, usdToSyp = null }) {
+//
+// `fixedUnitSyp` is a lira-priced product's own lira figure (utils/
+// productPrice.js): then the lira prices start from it exactly, whatever the
+// rate, instead of from priceUsd x rate.
+function computeFinalPrice({
+  priceUsd,
+  fixedUnitSyp = null,
+  offerDiscountPercentage = null,
+  manufacturerDiscountPercentage = null,
+  usdToSyp = null,
+}) {
   const finalUsd = computeDiscountedPriceUsd(priceUsd, offerDiscountPercentage, manufacturerDiscountPercentage);
-  if (!(usdToSyp > 0)) return { finalUsd, unitSyp: null, finalSyp: null };
-  const unitSyp = Math.round(priceUsd * usdToSyp);
+  let unitSyp = null;
+  if (typeof fixedUnitSyp === 'number' && Number.isFinite(fixedUnitSyp)) unitSyp = fixedUnitSyp;
+  else if (usdToSyp > 0) unitSyp = Math.round(priceUsd * usdToSyp);
+  if (unitSyp === null) return { finalUsd, unitSyp: null, finalSyp: null };
   return {
     finalUsd,
     unitSyp,
     finalSyp: stackedDiscountSyp(unitSyp, offerDiscountPercentage, manufacturerDiscountPercentage),
+  };
+}
+
+// computeFinalPrice for a product, in the currency its price was entered in
+// (utils/productPrice.js): a lira product's lira prices never move with the
+// rate; its USD figures are its lira price at `usdToSyp`. Also returns
+// `priceUsd`, the undiscounted unit price in USD at that rate.
+function computeProductPrice({ product, offerDiscountPercentage = null, manufacturerDiscountPercentage = null, usdToSyp = null }) {
+  const priceUsd = unitPriceUsd(product, usdToSyp);
+  return {
+    priceUsd,
+    ...computeFinalPrice({
+      priceUsd,
+      fixedUnitSyp: isSypPriced(product) ? product.priceSyp : null,
+      offerDiscountPercentage,
+      manufacturerDiscountPercentage,
+      usdToSyp,
+    }),
   };
 }
 
@@ -205,4 +236,5 @@ module.exports = {
   computeDiscountedPriceUsd,
   stackedDiscountSyp,
   computeFinalPrice,
+  computeProductPrice,
 };

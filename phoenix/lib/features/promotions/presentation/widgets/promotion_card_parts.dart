@@ -78,13 +78,15 @@ class PromotionPriceLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final usdToSyp = context.watch<ExchangeRateCubit>().state.usdToSyp;
-    String money(num usd) => formatMoneyFromUsd(usd, usdToSyp, l10n.currencySuffix);
+    // In lira (fixed lira prices, 2026-12-02): a lira-priced offer or package
+    // shows its exact lira price; a dollar one is converted at the rate.
+    String money(int? syp) => formatMoneySyp(syp, l10n.currencySuffix);
 
-    final (num payable, num before, bool hasSaving) = switch (promotion) {
-      OfferPromotion(:final offer) => (offer.discountPriceUsd, offer.priceUsd, offer.hasSaving),
+    final (int? payable, int? before, bool hasSaving) = switch (promotion) {
+      OfferPromotion(:final offer) => (offer.payableSypAt(usdToSyp), offer.listSypAt(usdToSyp), offer.hasSaving),
       PackagePromotion(:final advertisement) => (
-        advertisement.totalPriceUsd,
-        advertisement.itemsTotalUsd,
+        advertisement.totalSypAt(usdToSyp),
+        advertisement.itemsTotalSypAt(usdToSyp),
         advertisement.hasSaving,
       ),
     };

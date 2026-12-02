@@ -5,7 +5,7 @@ import { LoadMoreControl } from '../components/LoadMoreControl';
 import { usePaginatedData } from '../hooks/usePaginatedData';
 import { useExchangeRate } from '../context/ExchangeRateContext';
 import { REALTIME_EVENTS, useRealtimeSync } from '../realtime/useRealtimeSync';
-import { formatMoneyFromUsd } from '../utils/currency';
+import { formatPackageLine, formatPackageItemsTotal, formatPackageTotal } from '../utils/currency';
 import { AdvertisementsSubNav } from '../components/AdvertisementsSubNav';
 import { AdvertisementFormModal } from '../components/AdvertisementFormModal';
 import { displayName } from '../utils/displayName';
@@ -244,17 +244,17 @@ export function AdminAdvertisementsPage() {
                             {item.quantity}
                             {' — '}
                             <span className="adm-num">
-                              {formatMoneyFromUsd((item.priceUsd ?? 0) * item.quantity, usdToSyp)}
+                              {formatPackageLine(item, usdToSyp)}
                             </span>
                           </li>
                         ))}
                       </ul>
                     </td>
                     <td className="adm-num">
-                      {formatMoneyFromUsd(advertisement.calculatedItemsTotalUsd, usdToSyp)}
+                      {formatPackageItemsTotal(advertisement, usdToSyp)}
                     </td>
                     <td className="adm-num">
-                      <strong>{formatMoneyFromUsd(advertisement.totalPriceUsd, usdToSyp)}</strong>
+                      <strong>{formatPackageTotal(advertisement, usdToSyp)}</strong>
                       {advertisement.savingPercentage > 0 && (
                         <div className="adm-table-sub">
                           {t('advertisements.savingPercent', {

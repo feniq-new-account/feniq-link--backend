@@ -2,7 +2,7 @@ import { NumericInput } from './NumericInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProductPicker } from './CatalogPickers';
-import { formatUsdAsSyp } from '../utils/currency';
+import { formatProductPrice } from '../utils/currency';
 import { displayName } from '../utils/displayName';
 
 // The one form used to create AND edit an offer, on both the warehouse and the
@@ -58,7 +58,7 @@ export function OfferModal({ mode, offer, searchProducts, usdToSyp, onClose, onS
   // being edited only has the product's name).
   const productLabel = (product) => {
     const name = displayName(product.nameEn, product.nameAr);
-    return product.priceUsd != null ? `${name} (${formatUsdAsSyp(product.priceUsd, usdToSyp)})` : name;
+    return product.priceUsd != null ? `${name} (${formatProductPrice(product, usdToSyp)})` : name;
   };
 
   const handleSubmit = async (event) => {

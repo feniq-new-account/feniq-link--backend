@@ -1,3 +1,4 @@
+const { priceCurrencyFields } = require('../utils/productPrice');
 // The warehouse's proposed edit to an already-approved offer, shown next to the
 // live offer so the admin can compare Current vs Proposed. null unless an edit
 // is waiting.
@@ -29,6 +30,9 @@ function serializeOffer({ offer, product, pendingUpdateProduct, warehouse }) {
     productNameAr: product ? product.nameAr : null,
     productNameEn: product ? product.nameEn : null,
     productPriceUsd: product ? product.price : null,
+    // Fixed lira prices (additive), see utils/productPrice.js.
+    productPriceCurrency: product ? priceCurrencyFields(product).priceCurrency : null,
+    productPriceSyp: product ? priceCurrencyFields(product).priceSyp : null,
     titleAr: offer.titleAr,
     titleEn: offer.titleEn,
     offerType: offer.offerType || 'discount',

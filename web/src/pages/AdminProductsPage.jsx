@@ -11,7 +11,7 @@ import { LoadMoreControl } from '../components/LoadMoreControl';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { usePaginatedData } from '../hooks/usePaginatedData';
 import { useExchangeRate } from '../context/ExchangeRateContext';
-import { formatUsdAsSyp } from '../utils/currency';
+import { formatProductPrice } from '../utils/currency';
 import { displayName } from '../utils/displayName';
 
 const PAGE_SIZE = 30;
@@ -190,7 +190,7 @@ export function AdminProductsPage() {
                     <td>{displayName(product.nameEn, product.nameAr)}</td>
                     <td>{product.warehouseNameEn}</td>
                     <td>{displayName(product.manufacturerEn, product.manufacturerAr)}</td>
-                    <td className="adm-num">{formatUsdAsSyp(product.priceUsd, usdToSyp)}</td>
+                    <td className="adm-num">{formatProductPrice(product, usdToSyp)}</td>
                     <td>
                       {product.isActive ? (
                         <span className={`availability-badge ${productAvailabilityClass(product)}`}>

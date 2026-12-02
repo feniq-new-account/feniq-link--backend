@@ -5,7 +5,8 @@ const Product = require('../models/product.model');
 const Counter = require('../models/counter.model');
 const { applyResolvedIdentity } = require('./productCatalog.service');
 const { deleteImageByUrl } = require('./upload.service');
-const { assertRateUsedIsCurrent } = require('./exchangeRate.service');
+const { assertRateUsedIsCurrent, getRate } = require('./exchangeRate.service');
+const { round2 } = require('../utils/productPrice');
 const { emitToAdmins, EVENTS } = require('../realtime');
 
 // Same atomic $inc pattern as Banner's nextBannerNumber (warehouseBanner.service.js).
@@ -44,6 +45,14 @@ function validateDateRange(startDate, endDate) {
 // flow for one).
 function validatePriceUsd(value, code) {
   if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+    throw ApiError.badRequest('Invalid price.', undefined, code);
+  }
+}
+
+// A package price in lira: a whole lira amount above 0 (the order charges
+// whole lira - see Product.priceSyp).
+function validatePriceSyp(value, code) {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
     throw ApiError.badRequest('Invalid price.', undefined, code);
   }
 }
@@ -122,16 +131,31 @@ async function buildAdvertisementFields(warehouseId, data, { existing = null, re
   validateDateRange(startDate, endDate);
 
   const items = await validateItems(data.items, warehouseId);
-  validatePriceUsd(data.totalPriceUsd, 'INVALID_TOTAL_PRICE');
-  if (!existing || data.totalPriceUsd !== existing.totalPriceUsd) {
-    await assertRateUsedIsCurrent(data.rateUsed, { required: requireRateUsed });
+
+  // Two ways to price a package. `totalPriceSyp` (the panel's way since
+  // 2026-12-02, owner's decision): the lira price, stored exactly and never
+  // converted - so no rate check either; its USD figure is only informational,
+  // worked out at today's rate. `totalPriceUsd` (older clients): converted
+  // from lira in the panel, so it carries the rate it used, as before.
+  let price;
+  if (data.totalPriceSyp !== undefined && data.totalPriceSyp !== null) {
+    validatePriceSyp(data.totalPriceSyp, 'INVALID_TOTAL_PRICE');
+    const rate = await getRate();
+    const usd = rate?.usdToSyp > 0 ? round2(data.totalPriceSyp / rate.usdToSyp) : null;
+    price = { totalPriceSyp: data.totalPriceSyp, totalPriceUsd: usd ?? existing?.totalPriceUsd ?? 0 };
+  } else {
+    validatePriceUsd(data.totalPriceUsd, 'INVALID_TOTAL_PRICE');
+    if (!existing || data.totalPriceUsd !== existing.totalPriceUsd || existing.totalPriceSyp != null) {
+      await assertRateUsedIsCurrent(data.rateUsed, { required: requireRateUsed });
+    }
+    price = { totalPriceSyp: null, totalPriceUsd: data.totalPriceUsd };
   }
 
   const fields = {
     titleAr: data.titleAr.trim(),
     titleEn: data.titleEn.trim(),
     items,
-    totalPriceUsd: data.totalPriceUsd,
+    ...price,
     startDate,
     endDate,
   };
@@ -169,7 +193,7 @@ async function attachProducts(advertisements) {
   // applyResolvedIdentity (resolved off the product or its linked catalog
   // entry).
   const products = await Product.find({ _id: { $in: productIds } })
-    .select('nameAr nameEn manufacturerAr manufacturerEn price masterProductId')
+    .select('nameAr nameEn manufacturerAr manufacturerEn price priceCurrency priceSyp masterProductId')
     .populate({ path: 'masterProductId', select: 'nameAr nameEn manufacturerAr manufacturerEn imageUrl' });
   products.forEach(applyResolvedIdentity);
   const productById = new Map(products.map((p) => [p._id.toString(), p]));
