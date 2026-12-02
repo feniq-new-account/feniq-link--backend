@@ -10,6 +10,7 @@
 //   catalog-import     the admin catalog Excel import (names + companies)
 //   warehouse-import   a warehouse's products/prices Excel import
 //   warehouse-logo     a warehouse's logo, from an image file in the repository
+//   warehouse-featured-manufacturers  companies shown first on its list (NAMES)
 //
 // Inputs come from the environment (see ops.yml). Output: one JSON object on
 // stdout, also written to the job summary when GITHUB_STEP_SUMMARY is set.
@@ -113,6 +114,25 @@ const TASKS = {
     return { warehouse: { nameAr: warehouse.nameAr, nameEn: warehouse.nameEn }, logo, previousLogo: before?.logo ?? null };
   },
 
+  // The companies shown first on the warehouse's company list, in order
+  // (NAMES, comma separated; empty clears it). A name the warehouse does not
+  // sell is refused, so a typo never silently does nothing.
+  async 'warehouse-featured-manufacturers'(input) {
+    const Warehouse = require('../../src/models/warehouse.model');
+    const { listDistinctManufacturersForWarehouse } = require('../../src/services/product.service');
+    const { normalizeText } = require('../../src/utils/normalizeText');
+    const warehouse = await warehouseByPhone(input.warehousePhone);
+    const names = list(input.names);
+    if (names.length > 10) fail('At most 10 featured companies.');
+    const sold = new Map((await listDistinctManufacturersForWarehouse(warehouse._id)).map((n) => [normalizeText(n), n]));
+    const unknown = names.filter((n) => !sold.has(normalizeText(n)));
+    if (unknown.length) fail(`Not companies of this warehouse: ${unknown.join(', ')}`);
+    const featured = names.map((n) => sold.get(normalizeText(n)));
+    await Warehouse.updateOne({ _id: warehouse._id }, { $set: { featuredManufacturers: featured } });
+    const order = await listDistinctManufacturersForWarehouse(warehouse._id);
+    return { warehouse: { nameAr: warehouse.nameAr, nameEn: warehouse.nameEn }, featured, firstCompanies: order.slice(0, 5) };
+  },
+
   async 'warehouse-import'(input) {
     const imports = require('../../src/services/warehouseImport.service');
     const warehouse = await warehouseByPhone(input.warehousePhone);
@@ -129,6 +149,7 @@ function readInput(envVars = process.env) {
     file: envVars.FILE || '',
     warehousePhone: envVars.WAREHOUSE_PHONE || '',
     confirmNewManufacturers: envVars.CONFIRM_NEW_MANUFACTURERS || '',
+    names: envVars.NAMES || '',
   };
 }
 

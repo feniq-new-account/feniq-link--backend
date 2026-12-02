@@ -302,8 +302,30 @@ async function listManufacturerEntriesForWarehouse(warehouseId) {
     entries.push({ manufacturerId: null, manufacturerAr: name, manufacturerEn: null, logoUrl: null });
   }
 
-  entries.sort((a, b) => a.manufacturerAr.localeCompare(b.manufacturerAr));
+  const rank = await featuredRankForWarehouse(warehouseId);
+  entries.sort((a, b) => rank(a.manufacturerAr) - rank(b.manufacturerAr)
+    || latinLast(a.manufacturerAr) - latinLast(b.manufacturerAr)
+    || a.manufacturerAr.localeCompare(b.manufacturerAr, 'ar'));
   return entries;
+}
+
+// After the featured ones: companies written in Arabic first, then those
+// written in Latin letters (Rozana, Hélénie...) - owner, 2026-12-02.
+function latinLast(name) {
+  return /^[\s\d]*[A-Za-zÀ-ɏ]/.test(name) ? 1 : 0;
+}
+
+// The warehouse's featured companies first, in its order; every other
+// company ranks after them (and is then sorted by name).
+async function featuredRankForWarehouse(warehouseId) {
+  const Warehouse = require('../models/warehouse.model');
+  const warehouse = await Warehouse.findById(warehouseId).select('featuredManufacturers').lean();
+  const order = new Map();
+  for (const name of warehouse?.featuredManufacturers ?? []) {
+    const key = normalizeText(name);
+    if (key && !order.has(key)) order.set(key, order.size);
+  }
+  return (name) => order.get(normalizeText(name)) ?? order.size;
 }
 
 async function listDistinctManufacturersForWarehouse(warehouseId) {

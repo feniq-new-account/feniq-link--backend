@@ -8,6 +8,7 @@
 #   catalog-import    استيراد كتالوج الأدمن من ملف xlsx بالريبو
 #   warehouse-import  استيراد أصناف وأسعار مستودع (برقم صاحبه) من ملف xlsx بالريبو
 #   warehouse-logo    لوغو مستودع (برقم صاحبه) من صورة png/jpg/webp بالريبو
+#   warehouse-featured-manufacturers  الشركات اللي بتطلع أول بقائمة المستودع (NAMES، برقم صاحبه)
 #
 # الأسرار: MONGODB_URI، وCLOUDINARY_* للوغو (موجودين). النتيجة بملخص التشغيل (JSON)، بلا كلمات سر.
 name: Ops
@@ -18,7 +19,7 @@ on:
       task:
         description: 'المهمة'
         type: choice
-        options: [purge-preview, purge-execute, catalog-import, warehouse-import, warehouse-logo]
+        options: [purge-preview, purge-execute, catalog-import, warehouse-import, warehouse-logo, warehouse-featured-manufacturers]
         required: true
       scope:
         description: 'نطاق الحذف (all = كل المستودعات، demo = التجريبية التلاتة)'
@@ -33,6 +34,9 @@ on:
         required: false
       warehouse_phone:
         description: 'رقم صاحب المستودع (لاستيراد أصنافه)'
+        required: false
+      names:
+        description: 'الشركات اللي بتطلع أول بقائمة المستودع، بالترتيب (مفصولة بفاصلة؛ فاضي = بلا ترتيب)'
         required: false
       confirm_new_manufacturers:
         description: 'شركات جديدة موافَق عليها (مفصولة بفاصلة)'
@@ -95,6 +99,7 @@ jobs:
           FILE: ${{ inputs.file }}
           WAREHOUSE_PHONE: ${{ inputs.warehouse_phone }}
           CONFIRM_NEW_MANUFACTURERS: ${{ inputs.confirm_new_manufacturers }}
+          NAMES: ${{ inputs.names }}
         run: |
           if [ -z "$MONGODB_URI" ]; then echo "::error::Add the MONGODB_URI repository secret."; exit 1; fi
           node scripts/ops/run.js
