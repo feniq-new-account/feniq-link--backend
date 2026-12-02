@@ -41,6 +41,12 @@ async function getCatalogRevision(warehouseId, now = new Date()) {
   ]) {
     for await (const row of query.sort({ _id: 1 }).lean().cursor()) add(kind, row);
   }
+  // The company order is part of what the app saves, so a new featured list
+  // must reach phones that already hold this catalog. Hashed only when set,
+  // so every other warehouse keeps its revision (no needless re-download).
+  const Warehouse = require('../models/warehouse.model');
+  const warehouse = await Warehouse.findById(warehouseId).select('featuredManufacturers').lean();
+  if (warehouse?.featuredManufacturers?.length) add('featured', warehouse.featuredManufacturers);
   const rate = await getRate();
   add('exchangeRate', rate?.usdToSyp ?? null);
   return { revision: hash.digest('hex'), productCount, checkedAt: now.toISOString() };
