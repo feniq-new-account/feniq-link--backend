@@ -19,6 +19,10 @@ on:
         description: 'استبدال لوغو موجود (بيمسح لوغوهات الأدمن!)'
         type: boolean
         default: false
+      pack:
+        description: 'مجلد الحزمة (data/manufacturer-logos أو حزمة أصغر متل data/manufacturer-logos-aljaded)'
+        required: false
+        default: 'data/manufacturer-logos'
 
 permissions:
   contents: read
@@ -50,6 +54,7 @@ jobs:
           CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
           DRY_RUN: ${{ inputs.dry_run }}
           OVERWRITE: ${{ inputs.overwrite }}
+          PACK: ${{ inputs.pack || 'data/manufacturer-logos' }}
           # The script loads the server config, which insists on a secret it
           # does not use here; a throwaway value satisfies the check.
           JWT_SECRET: ${{ github.run_id }}-${{ github.run_attempt }}-link-logos-only-not-used-for-tokens
@@ -61,5 +66,5 @@ jobs:
           FLAGS=""
           if [ "$DRY_RUN" = "true" ]; then FLAGS="$FLAGS --dry-run"; fi
           if [ "$OVERWRITE" = "true" ]; then FLAGS="$FLAGS --overwrite"; fi
-          node scripts/link-manufacturer-logos.js ../data/manufacturer-logos $FLAGS
+          node scripts/link-manufacturer-logos.js "../${PACK}" $FLAGS
 
