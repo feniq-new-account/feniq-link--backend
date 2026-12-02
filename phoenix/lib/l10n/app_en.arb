@@ -2059,5 +2059,36 @@
   "warehouseInsightsAgeBandOver": "{from} days or more",
   "@warehouseInsightsAgeBandOver": {"placeholders": {"from": {"type": "int"}}},
   "@dailyReceiptsReceived": {"placeholders": {"amount": {"type": "String"}, "count": {"type": "int"}}},
-  "@dailyReceiptsReversed": {"placeholders": {"amount": {"type": "String"}}}
+  "@dailyReceiptsReversed": {"placeholders": {"amount": {"type": "String"}}},
+  "giftBonusValue": "Bonus {tiers} 🎁 {name}",
+  "@giftBonusValue": {
+    "placeholders": {
+      "tiers": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftUnits": "+{count} gift",
+  "@giftUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftUnitsNamed": "+{count} {name} (gift)",
+  "@giftUnitsNamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invoicePdfGift": "Gift"
 }

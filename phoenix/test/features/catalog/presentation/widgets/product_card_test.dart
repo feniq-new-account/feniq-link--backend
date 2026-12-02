@@ -390,4 +390,22 @@ void main() {
     await pumpCard(tester, product: onOffer, isGrid: false, locale: const Locale('ar'));
     expect(find.text('بونص 10+3 بدل 10+2'), findsOneWidget);
   });
+
+  // A bonus paid in another product (2026-12-02): the card names the gift.
+  testWidgets('a gift bonus shows the tiers and the gift product', (tester) async {
+    await loadRate(13800);
+    const withGift = ProductModel(
+      id: 'p4',
+      nameAr: 'كالسيكار',
+      manufacturerAr: 'ابن سينا',
+      priceUsd: 1,
+      discountPriceUsd: 1,
+      isAvailable: true,
+      hasActiveOffer: false,
+      giftBonus: GiftBonus(productId: 'g1', nameAr: 'نيو كريب كيور', tiers: [BonusTier(buy: 6, free: 1)]),
+    );
+    await pumpCard(tester, product: withGift, isGrid: false, locale: const Locale('ar'));
+    expect(find.text('بونص 6+1 🎁 نيو كريب كيور'), findsOneWidget);
+    expect(find.textContaining('بونص 6+1 بدل'), findsNothing);
+  });
 }

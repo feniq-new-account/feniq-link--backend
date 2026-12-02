@@ -247,7 +247,8 @@
       "shareToRep": "The warehouse's quarter went to the rep"
     },
     "loyaltyDiscountLabel": "Loyalty discount",
-    "creditUsedLabel": "From the pharmacy's credit"
+    "creditUsedLabel": "From the pharmacy's credit",
+    "giftUnits": "+{{count}} {{name}} (gift)"
   },
   "returns": {
     "filterAll": "All",
@@ -724,7 +725,14 @@
     "currencyUsd": "US dollar",
     "sypFixedHint": "A lira price stays fixed - it does not move with the dollar.",
     "approxSyp": "About {{amount}} at today’s rate - follows the dollar.",
-    "priceWholeLira": "A lira price must be a whole number above zero."
+    "priceWholeLira": "A lira price must be a whole number above zero.",
+    "bonusGiftTitle": "Bonus paid in",
+    "bonusGiftSame": "This product",
+    "bonusGiftOther": "A gift: another of your products",
+    "bonusGiftSearch": "Search for the gift product",
+    "bonusGiftHint": "The gift is given per whole quantity only (6+1: 1 gift for 6, 2 for 12, none for 5). While the gift product is out or paused, pharmacists see this product without a bonus until it is back.",
+    "bonusGiftUnavailable": "The gift product is unavailable right now, so pharmacists see this product without a bonus.",
+    "errorBonusProduct": "The gift must be one of your own products."
   },
   "dashboard": {
     "viewAll": "View all",
@@ -1146,12 +1154,15 @@
       "missing_manufacturer": "No company",
       "missing_price": "No price",
       "invalid_price": "Price could not be read",
-      "save_failed": "Could not be saved"
+      "save_failed": "Could not be saved",
+      "unknown_bonus_product": "The gift in the bonus is not exactly one of your products: write its name as you have it"
     },
     "blocked": {
       "CATALOG_ITEM_WITHDRAWN": "Withdrawn from the central catalog",
       "PRODUCT_DISABLED_BY_ADMIN": "Disabled by the administration"
-    }
+    },
+    "bonusGiftPlaceholder": "6+1 gift product name",
+    "errorBonusProduct": "That gift is not exactly one of your products. Write its name as it is in your product list."
   },
   "catalogRequests": {
     "title": "Catalog requests",

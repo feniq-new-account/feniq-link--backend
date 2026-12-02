@@ -430,23 +430,34 @@ class _PriceDisplay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final price = _buildPrice(context);
-    if (product.bonuses.isEmpty) return price;
+    final gift = product.giftBonus;
+    if (product.bonuses.isEmpty && gift == null) return price;
+    final bonusStyle = context.textTheme.bodySmall?.copyWith(
+      color: AppColors.secondaryOf(context),
+      fontWeight: FontWeight.w600,
+      fontSize: 12,
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         price,
         const SizedBox(height: 3),
-        Text(
-          _bonusOnOffer(product)
-              ? context.l10n.bonusInsteadOf(BonusTier.format(product.bonuses), BonusTier.format(product.regularBonuses))
-              : context.l10n.bonusValue(BonusTier.format(product.bonuses)),
-          style: context.textTheme.bodySmall?.copyWith(
-            color: AppColors.secondaryOf(context),
-            fontWeight: FontWeight.w600,
-            fontSize: 12,
+        if (product.bonuses.isNotEmpty)
+          Text(
+            _bonusOnOffer(product)
+                ? context.l10n.bonusInsteadOf(BonusTier.format(product.bonuses), BonusTier.format(product.regularBonuses))
+                : context.l10n.bonusValue(BonusTier.format(product.bonuses)),
+            style: bonusStyle,
           ),
-        ),
+        // A bonus paid in another product (2026-12-02): "بونص 6+1 🎁 نيو كريب كيور".
+        if (gift != null)
+          Text(
+            context.l10n.giftBonusValue(BonusTier.format(gift.tiers), gift.displayName),
+            style: bonusStyle,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
       ],
     );
   }

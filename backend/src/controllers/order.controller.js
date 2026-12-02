@@ -82,6 +82,28 @@ function validateItems(items) {
       displayedBonuses = parsed.tiers;
     }
 
+    // The gift bonus the cart showed (a bonus paid in another product,
+    // 2026-12-02): { productId, tiers } or null for "none". Absent from an
+    // older app build, which is then not checked on it. Compared only.
+    let displayedGiftBonus;
+    if (item.displayedGiftBonus === null) {
+      displayedGiftBonus = null;
+    } else if (item.displayedGiftBonus !== undefined) {
+      const gift = item.displayedGiftBonus;
+      const parsed = normalizeBonusTiers(gift?.tiers);
+      if (
+        !gift ||
+        typeof gift.productId !== 'string' ||
+        !mongoose.Types.ObjectId.isValid(gift.productId) ||
+        !parsed.ok ||
+        !parsed.tiers ||
+        parsed.tiers.length === 0
+      ) {
+        throw ApiError.badRequest('Invalid bonus in cart.', undefined, 'INVALID_BONUS');
+      }
+      displayedGiftBonus = { productId: gift.productId, tiers: parsed.tiers };
+    }
+
     // The lira price the cart showed for a lira-priced product (fixed lira
     // prices, 2026-12-02) - compared in lira, so a one-lira change that the
     // USD figure hides is still reported. Optional, like the USD one.
@@ -94,7 +116,14 @@ function validateItems(items) {
       displayedUnitPriceSyp = price;
     }
 
-    return { productId: item.productId, quantity, displayedUnitPriceUsd, displayedUnitPriceSyp, displayedBonuses };
+    return {
+      productId: item.productId,
+      quantity,
+      displayedUnitPriceUsd,
+      displayedUnitPriceSyp,
+      displayedBonuses,
+      ...(displayedGiftBonus !== undefined ? { displayedGiftBonus } : {}),
+    };
   });
 }
 

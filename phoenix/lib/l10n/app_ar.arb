@@ -1535,5 +1535,36 @@
   "orderPipelineFailed": "تعذّر تحميل طلبات اليوم.",
   "orderPipelineNone": "لا توجد طلبات مفتوحة، ولم يُسلَّم شيء اليوم.",
   "warehouseInsightsAgeBand": "من {from} إلى {to} يوماً",
-  "warehouseInsightsAgeBandOver": "{from} يوماً فأكثر"
+  "warehouseInsightsAgeBandOver": "{from} يوماً فأكثر",
+  "giftBonusValue": "بونص {tiers} 🎁 {name}",
+  "@giftBonusValue": {
+    "placeholders": {
+      "tiers": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftUnits": "+{count} هدية",
+  "@giftUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftUnitsNamed": "+{count} {name} هدية",
+  "@giftUnitsNamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invoicePdfGift": "هدية"
 }

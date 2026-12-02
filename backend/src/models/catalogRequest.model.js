@@ -40,6 +40,9 @@ const catalogRequestSchema = new Schema(
     priceCurrency: { type: String, enum: ['USD', 'SYP'], default: 'USD' },
     priceSyp: { type: Number, min: 0, default: null },
     bonuses: { type: [bonusTierSchema], default: [] },
+    // The product the bonus is paid in when it is not this one (2026-12-02):
+    // another of the warehouse's products, matched when the row was resolved.
+    bonusProductId: { type: Schema.Types.ObjectId, ref: 'Product', default: null },
     // From the import row that raised the request; applied to the product on approval.
     productionDate: { type: Date, default: null },
     expiryDate: { type: Date, default: null },

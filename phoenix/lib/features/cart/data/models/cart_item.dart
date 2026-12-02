@@ -84,6 +84,7 @@ class CartItem {
     this.fixedPriceSyp,
     this.bonuses = const [],
     this.previousBonuses,
+    this.giftBonus,
   });
 
   /// A product's id on an ordinary line; the PACKAGE's id on a package line.
@@ -160,6 +161,12 @@ class CartItem {
 
   bool get hasUnconfirmedBonusChange => previousBonuses != null;
 
+  // A bonus paid in another product (2026-12-02), as the line was shown -
+  // sent back at checkout as `displayedGiftBonus`, refused (BONUS_CHANGED) if
+  // it moved. A change to it is flagged through [previousBonuses] like any
+  // other bonus change.
+  final GiftBonus? giftBonus;
+
   bool get isPackage => packageId != null;
 
   /// What the line is called on screen. A medicine is shown by its English
@@ -215,6 +222,9 @@ class CartItem {
   /// Free units this line earns from its bonus (the server's own rule).
   int get freeQuantity => isPackage ? 0 : BonusTier.freeQuantity(bonuses, quantity);
 
+  /// Units of the gift product this line earns (per whole `buy` only).
+  int get giftQuantity => isPackage || giftBonus == null ? 0 : giftBonus!.giftQuantity(quantity);
+
   bool get hasUnconfirmedPriceChange => previousPriceUsd != null;
 
   /// A package has no "was" price to strike through - its price IS the offer.
@@ -247,6 +257,7 @@ class CartItem {
       hasDiscountInputs: product.hasDiscountInputs,
       fixedPriceSyp: product.fixedPriceSyp,
       bonuses: product.bonuses,
+      giftBonus: product.giftBonus,
     );
   }
 
@@ -303,6 +314,8 @@ class CartItem {
     List<BonusTier>? bonuses,
     List<BonusTier>? previousBonuses,
     bool clearPreviousBonuses = false,
+    GiftBonus? giftBonus,
+    bool clearGiftBonus = false,
   }) {
     return CartItem(
       productId: productId,
@@ -330,6 +343,7 @@ class CartItem {
       fixedPriceSyp: clearFixedPriceSyp ? null : (fixedPriceSyp ?? this.fixedPriceSyp),
       bonuses: bonuses ?? this.bonuses,
       previousBonuses: clearPreviousBonuses ? null : (previousBonuses ?? this.previousBonuses),
+      giftBonus: clearGiftBonus ? null : (giftBonus ?? this.giftBonus),
     );
   }
 }

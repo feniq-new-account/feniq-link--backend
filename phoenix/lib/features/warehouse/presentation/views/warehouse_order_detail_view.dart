@@ -476,6 +476,14 @@ class WarehouseOrderDetailView extends StatelessWidget {
                 const SizedBox(width: AppSizes.spacingSmall),
                 StatusBadge(label: l10n.warehouseFreeUnits(item.freeQuantity), tone: StatusBadgeTone.success),
               ],
+              // A bonus paid in another product (2026-12-02): pack it too, free.
+              if ((item.gift?.quantity ?? 0) > 0) ...[
+                const SizedBox(width: AppSizes.spacingSmall),
+                StatusBadge(
+                  label: l10n.giftUnitsNamed(item.gift!.quantity, item.gift!.displayName),
+                  tone: StatusBadgeTone.success,
+                ),
+              ],
               if (item.isPackageLine) ...[
                 const SizedBox(width: AppSizes.spacingSmall),
                 StatusBadge(label: l10n.warehousePackageLine, tone: StatusBadgeTone.info),

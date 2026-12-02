@@ -128,7 +128,9 @@ class _InvoiceLineRow extends StatelessWidget {
                 // (see OrderInvoiceSection's totalSavingsUsd).
                 Text(
                   '${item.quantity} × ${formatSyp(item.unitPrice, l10n.currencySuffix)}'
-                  '${item.freeQuantity > 0 ? '  ${l10n.freeUnits(item.freeQuantity)}' : ''}',
+                  '${item.freeQuantity > 0 ? '  ${l10n.freeUnits(item.freeQuantity)}' : ''}'
+                  // A bonus paid in another product (2026-12-02), never charged.
+                  '${(item.gift?.quantity ?? 0) > 0 ? '  ${l10n.giftUnitsNamed(item.gift!.quantity, item.gift!.displayName)}' : ''}',
                   style: context.textTheme.bodySmall?.copyWith(
                     color: AppColors.textSecondaryOf(context),
                   ),

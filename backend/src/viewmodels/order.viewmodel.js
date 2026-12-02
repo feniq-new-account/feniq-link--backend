@@ -127,6 +127,17 @@ function toOrderDetailResponse(
         // the tier that earned them - additive (catalog overhaul Phase 8).
         freeQuantity: item.freeQuantity ?? 0,
         bonusApplied: item.bonusApplied ? { buy: item.bonusApplied.buy, free: item.bonusApplied.free } : null,
+        // A bonus paid in another product (2026-12-02): which product and how
+        // many units of it to hand over, never charged - additive; null on every
+        // other line. `freeQuantity` above stays 0 on such a line.
+        gift: item.gift
+          ? {
+              productId: item.gift.productId,
+              nameAr: item.gift.nameAr,
+              nameEn: item.gift.nameEn ?? null,
+              quantity: item.gift.quantity ?? 0,
+            }
+          : null,
       })),
       linkedReturn: serializeLinkedReturn(returnRequest),
       myReview: serializeMyReview(myReview),

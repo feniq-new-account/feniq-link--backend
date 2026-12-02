@@ -891,6 +891,16 @@ export function WarehouseOrderDetailPage() {
                           {item.freeQuantity > 0 && (
                             <div className="hint">{t('orderDetail.freeUnits', { count: item.freeQuantity })}</div>
                           )}
+                          {/* A bonus paid in another product (2026-12-02): pack
+                              that product too, free. */}
+                          {item.gift?.quantity > 0 && (
+                            <div className="hint">
+                              {t('orderDetail.giftUnits', {
+                                count: item.gift.quantity,
+                                name: displayName(item.gift.nameEn, item.gift.nameAr),
+                              })}
+                            </div>
+                          )}
                         </td>
                         <td className="wh-num">{formatSyp(item.unitPrice)}</td>
                         <td className="wh-num">{formatSyp(item.discountPrice)}</td>

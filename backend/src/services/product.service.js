@@ -14,6 +14,8 @@ const {
 } = require('./productCatalog.service');
 const { getDiscountMapForWarehouse, discountPercentageFor } = require('./manufacturerDiscount.service');
 const { activeOfferFilter, offerMapFor } = require('./offer.service');
+const { loadBonusGifts } = require('./bonusGift.service');
+const { bonusTermsFor } = require('../utils/bonus');
 
 const { VISIBLE_TO_PHARMACIES } = Product;
 
@@ -27,7 +29,7 @@ const { VISIBLE_TO_PHARMACIES } = Product;
 // key. Dropped: description, manuallyDisabled, lastPriceUpdate, the unbounded
 // priceHistory array, warehouseId/isActive (the filter), timestamps.
 const CATALOG_PRODUCT_SELECT =
-  'categoryId nameAr nameEn manufacturerAr manufacturerEn manufacturerId manufacturerKey image unitAr unitEn unit bonuses price priceCurrency priceSyp isAvailable masterProductId productionDate expiryDate';
+  'categoryId nameAr nameEn manufacturerAr manufacturerEn manufacturerId manufacturerKey image unitAr unitEn unit bonuses bonusProductId price priceCurrency priceSyp isAvailable masterProductId productionDate expiryDate';
 
 const DEFAULT_PRODUCTS_LIMIT = 20;
 
@@ -76,11 +78,13 @@ async function listWarehouseProducts(
   return { items: await attachOffersAndDiscounts(warehouseId, products), hasMore, nextCursor };
 }
 
-// Each product with its live offer and its manufacturer's discount, the shape
-// product.viewmodel.js serializes. Two queries for the whole page.
+// Each product with its live offer, its manufacturer's discount and the bonus
+// in force (a gift in another product included - utils/bonus.js
+// bonusTermsFor), the shape product.viewmodel.js serializes. Two queries for
+// the whole page, three when a product on it has a gift.
 async function attachOffersAndDiscounts(warehouseId, products) {
   const now = new Date();
-  const [offers, manufacturerDiscountByName] = await Promise.all([
+  const [offers, manufacturerDiscountByName, giftById] = await Promise.all([
     Offer.find({
       warehouseId,
       // The one "this offer is running right now" predicate, shared with the
@@ -92,6 +96,7 @@ async function attachOffersAndDiscounts(warehouseId, products) {
       productId: { $in: products.map((p) => p._id) },
     }).select('productId offerType discountPercentage bonuses titleAr titleEn approvedAt'),
     getDiscountMapForWarehouse(warehouseId),
+    loadBonusGifts(products, warehouseId),
   ]);
   // The one deterministic "offer for this product" (offer.service.js) - never
   // last-one-wins over an unsorted query.
@@ -100,11 +105,15 @@ async function attachOffersAndDiscounts(warehouseId, products) {
   // Section 15: the manufacturer discount (if any) stacks with an active
   // Offer - see product.viewmodel.js for where the two combine into one
   // discountPriceUsd.
-  return products.map((product) => ({
-    product,
-    offer: offerByProductId.get(product._id.toString()) ?? null,
-    manufacturerDiscountPercentage: discountPercentageFor(manufacturerDiscountByName, product),
-  }));
+  return products.map((product) => {
+    const offer = offerByProductId.get(product._id.toString()) ?? null;
+    return {
+      product,
+      offer,
+      manufacturerDiscountPercentage: discountPercentageFor(manufacturerDiscountByName, product),
+      bonusTerms: bonusTermsFor(product, offer, giftById),
+    };
+  });
 }
 
 const ALTERNATIVES_LIMIT = 20;

@@ -19,6 +19,8 @@ function serializeAdminProduct({ product, warehouse }) {
     // Additive (catalog overhaul): the fixed unit code and the bonus tiers.
     unit: product.unit ?? null,
     bonuses: (product.bonuses || []).map((tier) => ({ buy: tier.buy, free: tier.free })),
+    // The product the bonus is paid in when it is not this one (2026-12-02).
+    bonusProductId: product.bonusProductId ?? null,
     priceUsd: product.price,
     // Fixed lira prices (additive): 'SYP' means `priceSyp` is the exact lira
     // price the warehouse gave and `priceUsd` only its USD equivalent on the

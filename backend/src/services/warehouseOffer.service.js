@@ -48,7 +48,10 @@ function offerTermsFrom(data, product) {
   if (!parsed.ok || !parsed.tiers || parsed.tiers.length === 0) {
     throw ApiError.badRequest('A bonus offer needs a bonus, e.g. 10+3.', undefined, 'INVALID_OFFER_BONUS');
   }
-  if (sameBonus(parsed.tiers, product.bonuses ?? [])) {
+  // A usual bonus paid in another product (a gift, 2026-12-02) is not the
+  // same as the same tiers in this product - only a same-product bonus can be
+  // "unchanged".
+  if (!product.bonusProductId && sameBonus(parsed.tiers, product.bonuses ?? [])) {
     throw ApiError.badRequest(
       'The offer bonus is the same as the product\'s usual bonus.',
       undefined,

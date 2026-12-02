@@ -1,5 +1,6 @@
 const { effectiveImage, catalogImage } = require('../utils/productImage');
 const { priceCurrencyFields } = require('../utils/productPrice');
+const { isGiftAvailable } = require('../utils/bonus');
 
 // Everything a product row shows. Deliberately WITHOUT priceHistory: that
 // array grows one entry per price edit and one per re-import, forever, and
@@ -7,6 +8,18 @@ const { priceCurrencyFields } = require('../utils/productPrice');
 // ones the banner/offer product pickers use - shipped every price a
 // warehouse had ever set on every product it owns. It belongs to the single
 // product's own response, below.
+function serializeBonusGift(product) {
+  if (!product.bonusProductId) return null;
+  const gift = product.bonusGift ?? product.$locals?.bonusGift ?? null;
+  if (!gift) return { id: product.bonusProductId, nameAr: null, nameEn: null, isAvailable: false };
+  return {
+    id: gift._id,
+    nameAr: gift.nameAr,
+    nameEn: gift.nameEn ?? null,
+    isAvailable: isGiftAvailable(gift),
+  };
+}
+
 function serializeProduct(product) {
   return {
     id: product._id,
@@ -28,6 +41,11 @@ function serializeProduct(product) {
     productionDate: product.productionDate ? new Date(product.productionDate).toISOString().slice(0, 10) : null,
     expiryDate: product.expiryDate ? new Date(product.expiryDate).toISOString().slice(0, 10) : null,
     bonuses: (product.bonuses || []).map((tier) => ({ buy: tier.buy, free: tier.free })),
+    // The product the bonus is paid in when it is not this one (2026-12-02),
+    // with its names and whether it can be handed out right now (a gift that
+    // is out suspends the bonus on the pharmacists' side). null otherwise.
+    bonusProductId: product.bonusProductId ?? null,
+    bonusProduct: serializeBonusGift(product),
     priceUsd: product.price,
     // Fixed lira prices (additive): 'SYP' means `priceSyp` is the exact lira
     // price the warehouse gave and `priceUsd` only its USD equivalent on the

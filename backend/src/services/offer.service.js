@@ -98,7 +98,7 @@ async function assertNoRunningOffer(productId, { excludeOfferId = null, session 
 // ownership check below) and masterProductId (the populate key for the
 // resolved identity - Section 14 Part 2).
 const OFFER_PRODUCT_SELECT =
-  'warehouseId nameAr nameEn manufacturerAr manufacturerEn manufacturerId image unitAr unitEn price priceCurrency priceSyp isAvailable masterProductId bonuses';
+  'warehouseId nameAr nameEn manufacturerAr manufacturerEn manufacturerId image unitAr unitEn price priceCurrency priceSyp isAvailable masterProductId bonuses bonusProductId';
 const CATALOG_IDENTITY_SELECT = 'nameAr nameEn manufacturerAr manufacturerEn imageUrl';
 
 // Every offer a pharmacy may currently see, across every warehouse. Pending,
@@ -154,6 +154,13 @@ async function listActiveOffers({ limit = ACTIVE_OFFERS_DEFAULT_LIMIT, after = n
   products.forEach(applyResolvedIdentity);
   const productById = new Map(products.map((p) => [p._id.toString(), p]));
   const warehouseById = new Map(warehouses.map((w) => [w._id.toString(), w]));
+  // The gifts these products' bonuses are paid in (2026-12-02), so a product
+  // added to the cart from this tab carries the same bonus the catalog shows.
+  // Across warehouses here: bonusTermsFor only honours a gift of the product's
+  // own warehouse.
+  const { loadBonusGifts } = require('./bonusGift.service');
+  const { bonusTermsFor } = require('../utils/bonus');
+  const giftById = await loadBonusGifts(products, null);
 
   // Section 15: the warehouse's standing manufacturer discount stacks with the
   // offer, exactly as it does in the catalog - fetched once per warehouse that
@@ -176,6 +183,7 @@ async function listActiveOffers({ limit = ACTIVE_OFFERS_DEFAULT_LIMIT, after = n
         manufacturerDiscountPercentage: product
           ? discountPercentageFor(discountMapByWarehouseId.get(warehouseId), product)
           : null,
+        bonusTerms: product ? bonusTermsFor(product, offer, giftById) : null,
       };
     })
     .filter(

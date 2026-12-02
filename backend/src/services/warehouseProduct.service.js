@@ -10,6 +10,7 @@ const { isSypPriced } = require('../utils/productPrice');
 const { runInTransaction } = require('../utils/transaction');
 const { UNIT_CODES, unitNameAr, unitNameEn } = require('../config/units');
 const { normalizeBonusTiers } = require('../utils/bonus');
+const { loadBonusGifts } = require('./bonusGift.service');
 const { imageUrlInput, storeUploadedImage, releaseImage } = require('./imageAsset.service');
 
 const WAREHOUSE_PRODUCTS_DEFAULT_LIMIT = 20;
@@ -214,6 +215,38 @@ function bonusesFrom(data) {
   return parsed.tiers;
 }
 
+// The product a bonus is paid in, when it is not this one (2026-12-02):
+// undefined when not sent, null for "this product", else the id of another of
+// this warehouse's own products (any availability - a gift that is out today
+// only suspends the bonus until it is back). The product itself as its own
+// gift is just "this product".
+async function bonusProductIdFrom(data, warehouseId, productId = null, session = null) {
+  if (data.bonusProductId === undefined) return undefined;
+  if (data.bonusProductId === null || data.bonusProductId === '') return null;
+  const id = String(data.bonusProductId);
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw ApiError.badRequest('That gift product is not one of yours.', undefined, 'INVALID_BONUS_PRODUCT');
+  }
+  if (productId && id === String(productId)) return null;
+  const gift = await Product.exists({ _id: id, warehouseId, isActive: true }).session(session);
+  if (!gift) {
+    throw ApiError.badRequest('That gift product is not one of yours.', undefined, 'INVALID_BONUS_PRODUCT');
+  }
+  return new mongoose.Types.ObjectId(id);
+}
+
+// The gift each row's bonus is paid in, for the warehouse's own list and form:
+// set as `bonusGift` on lean rows, `$locals.bonusGift` on a document.
+async function attachBonusGifts(rows, warehouseId) {
+  const giftById = await loadBonusGifts(rows, warehouseId);
+  for (const row of rows) {
+    const gift = row.bonusProductId ? giftById.get(String(row.bonusProductId)) ?? null : null;
+    if (row.$locals) row.$locals.bonusGift = gift;
+    else row.bonusGift = gift;
+  }
+  return rows;
+}
+
 // isActive: true - a product an admin has deactivated (adminProduct.service.js)
 // is gone from the warehouse's own catalog too, not just the pharmacist-facing
 // one; there's no reactivate flow yet, so from the warehouse's side it's simply
@@ -233,7 +266,9 @@ async function listPaginatedProductsForWarehouse(
   { limit = WAREHOUSE_PRODUCTS_DEFAULT_LIMIT, after = null, manufacturerAr = null, availableOnly = false } = {}
 ) {
   const filter = buildProductFilter({ warehouseId, manufacturer: manufacturerAr ?? undefined, availableOnly });
-  return findProductPage(filter, { limit, after, direction: -1, select: LIST_PRODUCT_SELECT });
+  const page = await findProductPage(filter, { limit, after, direction: -1, select: LIST_PRODUCT_SELECT });
+  await attachBonusGifts(page.rows, warehouseId);
+  return page;
 }
 
 // Backs the advertisement product picker: search this warehouse's own
@@ -249,7 +284,9 @@ async function searchPaginatedProductsForWarehouse(
   { q = '', limit = WAREHOUSE_PRODUCTS_DEFAULT_LIMIT, after = null, availableOnly = false } = {}
 ) {
   const filter = buildProductFilter({ warehouseId, search: q ?? undefined, availableOnly });
-  return findProductPage(filter, { limit, after, direction: -1, select: LIST_PRODUCT_SELECT });
+  const page = await findProductPage(filter, { limit, after, direction: -1, select: LIST_PRODUCT_SELECT });
+  await attachBonusGifts(page.rows, warehouseId);
+  return page;
 }
 
 // Section 8/14 Part 2: every field a warehouse can set at creation.
@@ -285,7 +322,8 @@ async function createProduct(warehouseId, data, { requireRateUsed = false, userI
     validatePrice(data.priceUsd);
   }
   unitFieldsFrom(data);
-  bonusesFrom(data);
+  const newBonuses = bonusesFrom(data) ?? [];
+  const bonusProductId = await bonusProductIdFrom(data, warehouseId);
   batchDatesFrom(data);
   imageUrlInput(data.image);
   if (hasPriceSyp(data)) {
@@ -325,6 +363,7 @@ async function createProduct(warehouseId, data, { requireRateUsed = false, userI
             unitAr: data.unitAr,
             unitEn: data.unitEn,
             bonuses: data.bonuses !== undefined ? data.bonuses : data.bonus,
+            bonusProductId: data.bonusProductId,
             description: data.description,
             image: data.image,
             ...(hasPriceSyp(data) ? { priceSyp: data.priceSyp } : { priceUsd: data.priceUsd, priceCurrency: 'USD' }),
@@ -346,7 +385,9 @@ async function createProduct(warehouseId, data, { requireRateUsed = false, userI
             masterProductId: data.masterProductId,
             categoryId: data.categoryId,
             ...unitFieldsFrom(data),
-            bonuses: bonusesFrom(data) ?? [],
+            bonuses: newBonuses,
+            // A gift only means something with tiers to earn it.
+            bonusProductId: newBonuses.length > 0 ? bonusProductId ?? null : null,
             ...batchDatesFrom(data),
             description:
               typeof data.description === 'string' && data.description.trim() ? data.description.trim() : null,
@@ -377,6 +418,7 @@ async function createProduct(warehouseId, data, { requireRateUsed = false, userI
   await releaseReplacedImage(product);
   await product.populate('masterProductId');
   applyResolvedIdentity(product);
+  await attachBonusGifts([product], warehouseId);
   product.$locals.reEnabled = reEnabled;
   return product;
 }
@@ -437,6 +479,15 @@ async function applyProductUpdate(
   const bonuses = bonusesFrom(changes);
   if (bonuses !== undefined) {
     product.bonuses = bonuses;
+  }
+  // The gift the free units are paid in (2026-12-02). Not sent: kept. No
+  // tiers left: nothing to earn it with, so it goes too.
+  const bonusProductId = await bonusProductIdFrom(changes, product.warehouseId, product._id, session);
+  if (bonusProductId !== undefined) {
+    product.bonusProductId = bonusProductId;
+  }
+  if ((product.bonuses ?? []).length === 0 && product.bonusProductId) {
+    product.bonusProductId = null;
   }
 
   Object.assign(product, batchDatesFrom(changes));
@@ -541,7 +592,9 @@ async function applyProductUpdate(
   // Same "resolve only after the write is durable" reasoning as
   // createProduct above - this response-only mutation never gets saved.
   await product.populate('masterProductId');
-  return applyResolvedIdentity(product);
+  applyResolvedIdentity(product);
+  await attachBonusGifts([product], product.warehouseId);
+  return product;
 }
 
 // Deletes the image an update replaced or cleared - only if it is ours and

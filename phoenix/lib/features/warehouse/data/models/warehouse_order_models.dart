@@ -1,3 +1,4 @@
+import 'package:feniq/features/catalog/data/models/bonus_tier.dart';
 import 'package:feniq/core/utils/pricing.dart';
 
 // Models for a warehouse account's own orders in the app
@@ -93,6 +94,7 @@ class WarehouseOrderItem {
     this.unitPrice = 0,
     this.discountPrice = 0,
     this.freeQuantity = 0,
+    this.gift,
     this.packageGroupId,
   });
 
@@ -108,6 +110,9 @@ class WarehouseOrderItem {
   final double discountPrice;
   // Free bonus units delivered on top of [quantity], never charged.
   final int freeQuantity;
+  // A bonus paid in another product (2026-12-02): pack that product too,
+  // free. Null on every other line.
+  final OrderLineGift? gift;
   // Set on a line that belongs to a package deal: its quantity follows the
   // package, so the server refuses to edit it on its own (PACKAGE_ITEMS_LOCKED).
   final String? packageGroupId;
@@ -128,6 +133,7 @@ class WarehouseOrderItem {
         unitPrice: _double(json['unitPrice']),
         discountPrice: _double(json['discountPrice']),
         freeQuantity: _int(json['freeQuantity']),
+        gift: OrderLineGift.fromJson(json['gift']),
         packageGroupId: _strOrNull(json['packageGroupId']),
       );
 }

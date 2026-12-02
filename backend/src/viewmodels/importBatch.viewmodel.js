@@ -38,6 +38,10 @@ function serializeRow(row) {
       currency: row.parsed?.currency ?? null,
       unit: row.parsed?.unit ?? null,
       bonuses: row.parsed?.bonuses ?? null,
+      // A bonus paid in another product (2026-12-02): the name the file
+      // gave, and the product it matched (null: not matched yet).
+      bonusGiftName: row.parsed?.bonusGiftName ?? null,
+      bonusProductId: row.parsed?.bonusProductId ?? null,
     },
     reasons: row.reasons ?? [],
     blockedCode: row.blockedCode ?? null,

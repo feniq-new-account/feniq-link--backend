@@ -103,6 +103,9 @@ class OrderRepositoryImpl implements OrderRepository {
                 // The bonus the cart showed (catalog overhaul Phase 8) -
                 // compared, never trusted: BONUS_CHANGED if it moved.
                 'displayedBonuses': item.bonuses.map((tier) => tier.toJson()).toList(),
+                // The gift in another product it showed, or null for none
+                // (2026-12-02) - compared the same way.
+                'displayedGiftBonus': item.giftBonus?.toDisplayedJson(),
               })
           .toList(),
       // `quantity` on a package line IS the number of copies.
