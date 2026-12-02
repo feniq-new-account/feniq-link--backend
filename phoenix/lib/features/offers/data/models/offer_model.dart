@@ -37,6 +37,7 @@ class OfferModel {
     this.isBonusOffer = false,
     this.bonuses = const [],
     this.regularBonuses = const [],
+    this.giftBonus,
     this.finalPriceSyp,
     this.priceRate,
     this.offerDiscountPercentage,
@@ -89,6 +90,9 @@ class OfferModel {
   final bool isBonusOffer;
   final List<BonusTier> bonuses;
   final List<BonusTier> regularBonuses;
+  // The gift in another product in force while a discount offer runs
+  // (2026-12-02), as the catalog sends it - so the cart line agrees with it.
+  final GiftBonus? giftBonus;
 
   // The lira price the order charges for one unit, as the server priced it
   // (at [priceRate]), with the discount inputs to redo it - exactly as a
@@ -157,6 +161,7 @@ class OfferModel {
     hasActiveOffer: true,
     // The bonus in force, so the cart and the order agree with the server.
     bonuses: bonuses,
+    giftBonus: giftBonus,
     // The server's lira pricing, so the cart line shows what the order charges.
     finalPriceSyp: finalPriceSyp,
     priceRate: priceRate,
@@ -174,6 +179,7 @@ class OfferModel {
     isBonusOffer: json['offerType'] == 'bonus',
     bonuses: BonusTier.listFromJson(json['bonuses']),
     regularBonuses: BonusTier.listFromJson(json['regularBonuses']),
+    giftBonus: GiftBonus.fromJson(json['giftBonus']),
     endDate: json['endDate'] == null ? null : DateTime.tryParse(json['endDate'] as String),
     isPermanent: (json['isPermanent'] as bool?) ?? false,
     warehouseId: json['warehouseId'] as String,

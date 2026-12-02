@@ -508,3 +508,70 @@ test('product list: the warehouse sees which gift, and whether it can be handed 
   assert.strictEqual(row.bonusProduct.nameAr, gift.nameAr);
   assert.strictEqual(row.bonusProduct.isAvailable, false);
 });
+
+// ---------------------------------------------------------------------------
+// Follow-ups from the money review
+// ---------------------------------------------------------------------------
+
+test('money: with real discount and commission rates, a gift changes no figure of the order', async () => {
+  await Warehouse.updateOne({ _id: ids.warehouse }, { $set: { discountRate: 4, commissionRate: 5 } });
+  try {
+    const { main } = await giftPair({ mainPrice: 1.29 });
+    const plain = await product({ price: 1.29 });
+    const withGift = await Order.findById(await order([{ productId: String(main._id), quantity: 12 }])).lean();
+    const without = await Order.findById(await order([{ productId: String(plain._id), quantity: 12 }])).lean();
+    for (const field of ['totalPrice', 'discountAmount', 'commissionAmount', 'finalPrice', 'advertisementDiscountAmount']) {
+      assert.strictEqual(withGift[field], without[field], field);
+    }
+    assert.deepStrictEqual(withGift.repCommission ?? null, without.repCommission ?? null);
+    assert.ok(withGift.discountAmount > 0 && withGift.commissionAmount > 0, 'the rates really applied');
+    assert.strictEqual((await OrderItem.findOne({ orderId: withGift._id }).lean()).gift.quantity, 2);
+  } finally {
+    await Warehouse.updateOne({ _id: ids.warehouse }, { $set: { discountRate: 0, commissionRate: 0 } });
+  }
+});
+
+test('warehouse edit: an added product takes a running bonus offer, as checkout does', async () => {
+  const filler = await product();
+  const { main } = await giftPair();
+  await Offer.create({
+    warehouseId: ids.warehouse, productId: main._id, titleAr: 'ع', titleEn: 'o', offerType: 'bonus',
+    discountPercentage: 0, bonuses: [{ buy: 10, free: 3 }],
+    startDate: new Date(Date.now() - 86400000), endDate: new Date(Date.now() + 86400000), status: 'approved',
+  });
+  const orderId = await order([{ productId: String(filler._id), quantity: 1 }]);
+  await warehouseOrderService.updateOrderItems(String(orderId), ids.warehouse, ids.warehouseUser, {
+    addItems: [{ productId: String(main._id), quantity: 10 }],
+  });
+  const added = await OrderItem.findOne({ orderId, productId: main._id }).lean();
+  assert.strictEqual(added.gift, null);
+  assert.strictEqual(added.freeQuantity, 3);
+  assert.strictEqual(added.discountPrice, 200, 'the price is untouched by the bonus offer');
+});
+
+test('offers tab: a discount offer on a gift product carries the gift, a bonus offer does not', async () => {
+  const offerService = require('../src/services/offer.service');
+  const offerViewModel = require('../src/viewmodels/offer.viewmodel');
+  const { main, gift } = await giftPair();
+  await Offer.create({
+    warehouseId: ids.warehouse, productId: main._id, titleAr: 'حسم', titleEn: 'off', offerType: 'discount',
+    discountPercentage: 10, isPermanent: true, endDate: null,
+    startDate: new Date(Date.now() - 86400000), status: 'approved',
+  });
+  const { rows } = await offerService.listActiveOffers({ limit: 100 });
+  const { offers } = offerViewModel.toActiveOffersResponse(rows, RATE);
+  const row = offers.find((o) => String(o.productId) === String(main._id));
+  assert.strictEqual(String(row.giftBonus.productId), String(gift._id));
+  assert.deepStrictEqual(row.regularBonuses, []);
+});
+
+test('a bonus offer with the same tiers as a gift is a real change, not OFFER_BONUS_UNCHANGED', async () => {
+  const warehouseOfferService = require('../src/services/warehouseOffer.service');
+  const { main } = await giftPair();
+  const created = await warehouseOfferService.createOffer(ids.warehouse, {
+    productId: String(main._id), titleAr: 'ع', titleEn: 'o', offerType: 'bonus', bonuses: '6+1',
+    startDate: new Date(Date.now() - 86400000).toISOString(),
+    endDate: new Date(Date.now() + 86400000).toISOString(),
+  });
+  assert.ok(created);
+});

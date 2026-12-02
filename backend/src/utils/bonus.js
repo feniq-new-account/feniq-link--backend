@@ -182,6 +182,11 @@ function bonusTermsFor(product, offer, giftById) {
   if (!giftId || tiers.length === 0 || giftId === String(product._id)) return { tiers, gift: null };
   const gift = giftById?.get(giftId);
   if (!isGiftAvailable(gift)) return { tiers: [], gift: null };
+  // Only a product of the same warehouse can be its gift - checked here too
+  // for the callers that load gifts across warehouses (the offers tab).
+  if (product.warehouseId && gift.warehouseId && String(product.warehouseId) !== String(gift.warehouseId)) {
+    return { tiers: [], gift: null };
+  }
   return {
     tiers,
     gift: { productId: gift._id, nameAr: gift.nameAr, nameEn: gift.nameEn ?? null },
