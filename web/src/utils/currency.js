@@ -1,0 +1,112 @@
+import i18next from 'i18next';
+
+// SYP (Syrian pound) is the primary display currency across the panel. The
+// catalog still *stores* prices in USD (see backend product.model.js) - these
+// helpers convert to the SYP figure a pharmacy is actually charged, using the
+// session's cached exchange rate (see ExchangeRateContext). USD only ever
+// shows as a small parenthetical hint, or as a fallback when the rate hasn't
+// loaded.
+
+// Western digits + thousands separators regardless of UI language, matching
+// the Flutter app and the "100,000 ل.س" format the project owner asked for.
+function group(amount) {
+  return Math.round(Number(amount) || 0).toLocaleString('en-US');
+}
+
+// The localized currency suffix - "ل.س" in Arabic, "SYP" in English. Falls
+// back to "ل.س" before i18n has initialised (e.g. in unit tests).
+function sypSuffix() {
+  const s = i18next.isInitialized && i18next.t('common.currencySuffix');
+  return s && s !== 'common.currencySuffix' ? s : 'ل.س';
+}
+
+// A whole-lira SYP amount, grouped and suffixed: 100000 -> "100,000 ل.س".
+// Use for amounts that are already SYP-native (order totals, invoice lines).
+export function formatSyp(sypAmount) {
+  return `${group(sypAmount)} ${sypSuffix()}`;
+}
+
+// "$25.00" - the exact USD figure, for the secondary hint and the no-rate
+// fallback.
+export function formatUsd(usdAmount) {
+  return `$${Number(usdAmount).toFixed(2)}`;
+}
+
+// Converts a USD-native amount to the SYP figure charged at order time -
+// round(usd * rate), matching order.service.js. Null rate -> null.
+export function sypFromUsd(usdAmount, usdToSyp) {
+  if (usdToSyp == null || !Number.isFinite(Number(usdToSyp)) || Number(usdToSyp) <= 0) return null;
+  return Math.round(Number(usdAmount) * Number(usdToSyp));
+}
+
+// A USD-native amount rendered as its SYP equivalent (converted at the live
+// rate), or the plain USD figure as a fallback while the rate hasn't loaded.
+// No parenthetical - use where space is tight (inline "saved" hints, etc.).
+export function formatMoneyFromUsd(usdAmount, usdToSyp) {
+  const syp = sypFromUsd(usdAmount, usdToSyp);
+  return syp == null ? formatUsd(usdAmount) : `${group(syp)} ${sypSuffix()}`;
+}
+
+// Fixed lira prices (owner's decision, 2026-12-02): a product priced in lira
+// (`priceCurrency: 'SYP'`) carries its exact lira figure in `priceSyp`, which
+// never moves with the dollar. One unit of a product in lira - that figure,
+// or a dollar product's price at the rate (null without one).
+export function productUnitSyp(product, usdToSyp) {
+  if (product?.priceCurrency === 'SYP' && product.priceSyp != null) return Number(product.priceSyp);
+  if (product?.priceUsd == null) return null;
+  return sypFromUsd(product.priceUsd, usdToSyp);
+}
+
+// A product's price as the panel's tables show it: a lira price as is; a
+// dollar price as its lira figure today with the dollar amount alongside.
+export function formatProductPrice(product, usdToSyp) {
+  if (product?.priceCurrency === 'SYP' && product.priceSyp != null) return formatSyp(product.priceSyp);
+  return formatUsdAsSyp(product.priceUsd, usdToSyp);
+}
+
+// A package's money as the panel shows it (the server sends both currencies):
+// the lira figure when there is one - exact for a lira package, at today's
+// rate for a dollar one - else the dollar figure converted here.
+export function formatPackageTotal(advertisement, usdToSyp) {
+  const syp = advertisement?.totalPriceSyp ?? advertisement?.totalPriceSypAtRate;
+  if (syp != null) return formatSyp(syp);
+  return formatMoneyFromUsd(advertisement?.totalPriceUsd, usdToSyp);
+}
+
+export function formatPackageItemsTotal(advertisement, usdToSyp) {
+  if (advertisement?.calculatedItemsTotalSyp != null) return formatSyp(advertisement.calculatedItemsTotalSyp);
+  return formatMoneyFromUsd(advertisement?.calculatedItemsTotalUsd, usdToSyp);
+}
+
+// One package line (unit price x quantity) in lira.
+export function formatPackageLine(item, usdToSyp) {
+  const unit = item?.unitPriceSyp ?? productUnitSyp(item, usdToSyp);
+  if (unit != null) return formatSyp(unit * (Number(item.quantity) || 1));
+  return formatMoneyFromUsd((item?.priceUsd ?? 0) * (Number(item?.quantity) || 1), usdToSyp);
+}
+
+// Primary price text for a USD-stored product price: the SYP figure with the
+// exact USD amount as a parenthetical hint once the rate is loaded, or just
+// the USD figure as a fallback while it isn't. Replaces the former
+// USD-primary "$25 (~125000 SYP)" rendering.
+export function formatUsdAsSyp(usdAmount, usdToSyp) {
+  const syp = sypFromUsd(usdAmount, usdToSyp);
+  if (syp == null) return formatUsd(usdAmount);
+  return `${group(syp)} ${sypSuffix()} (${formatUsd(usdAmount)})`;
+}
+
+// Money-Flow V2: balances are SYP-native now (the ledger's settlement
+// currency), so the "Full amount" prefill starts from SYP and only converts
+// when the warehouse is recording a USD payment. A zero-or-credit balance
+// returns null - there is nothing to prefill.
+export function remainingPaymentAmountFromSyp(balanceSyp, currency, usdToSyp) {
+  const remaining = Number(balanceSyp);
+  if (!Number.isFinite(remaining) || remaining <= 0) return null;
+  if (currency === 'SYP') return Math.round(remaining);
+  if (currency === 'USD') {
+    if (usdToSyp == null || !Number.isFinite(Number(usdToSyp)) || Number(usdToSyp) <= 0) return null;
+    return Math.round((remaining / Number(usdToSyp)) * 100) / 100;
+  }
+  return null;
+}
+

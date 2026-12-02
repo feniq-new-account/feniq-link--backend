@@ -1,0 +1,184 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:feniq/core/constants/app_colors.dart';
+import 'package:feniq/core/constants/app_sizes.dart';
+import 'package:feniq/core/extensions/build_context_extensions.dart';
+import 'package:feniq/core/theme/app_text_theme.dart';
+import 'package:feniq/core/utils/currency_formatter.dart';
+import 'package:feniq/core/widgets/custom_card.dart';
+import 'package:feniq/features/cart/data/models/order_line_item.dart';
+import 'package:feniq/features/cart/data/models/order_model.dart';
+import 'package:feniq/features/exchange_rate/presentation/managers/exchange_rate_cubit.dart';
+import 'package:feniq/core/widgets/full_text.dart';
+
+// Section 6.8: the digital invoice - full line items plus the same
+// totalPrice -> discountAmount -> finalPrice breakdown computed at order
+// creation (Section 4). commissionAmount is deliberately not shown: it's the
+// platform's cut of the warehouse's payout, not a charge to the pharmacy.
+//
+// Section 6.9: the return action is now per-order, not per-item (one return
+// covers every problem item at once) - see _ReturnStatusSection in
+// order_tracking_view.dart for that, rendered separately below this card.
+class OrderInvoiceSection extends StatelessWidget {
+  const OrderInvoiceSection({
+    super.key,
+    required this.items,
+    required this.totalPrice,
+    required this.discountAmount,
+    this.advertisementDiscountAmount = 0,
+    this.loyaltyDiscountAmount = 0,
+    this.creditUsedSyp = 0,
+    this.discountCode,
+    required this.finalPrice,
+  });
+
+  final List<OrderLineItem> items;
+  final num totalPrice;
+  final num discountAmount;
+  // The package discount when this order came from a warehouse advertisement -
+  // its own line, never folded into discountAmount above (which is the
+  // platform's rate-derived cut). 0 on a normal order, which is how every
+  // order placed before packages existed reads.
+  final num advertisementDiscountAmount;
+  // The warehouse's loyalty discount and the pharmacy's credit this order took.
+  final num loyaltyDiscountAmount;
+  final num creditUsedSyp;
+  // The discount code the order used, if any - taken off after every other
+  // discount above, so it is the last line before the total.
+  final OrderDiscountCode? discountCode;
+  final num finalPrice;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // Section 15: savings are no longer broken out per line - one combined
+    // total at the foot of the invoice instead (see _InvoiceLineRow below).
+    // savingsUsd is USD-native (see OrderLineItem) - shown in SYP at the live
+    // rate, like the rest of the invoice.
+    final totalSavingsUsd = items.fold<num>(0, (sum, item) => sum + (item.savingsUsd ?? 0));
+    final usdToSyp = context.watch<ExchangeRateCubit>().state.usdToSyp;
+
+    return CustomCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.invoiceTitle, style: context.textTheme.titleMedium),
+          const SizedBox(height: AppSizes.spacingSmall),
+          ...items.map((item) => _InvoiceLineRow(item: item)),
+          const Divider(height: AppSizes.spacingLarge),
+          _TotalsRow(label: l10n.subtotalLabel, amount: totalPrice),
+          if (discountAmount > 0)
+            _TotalsRow(label: l10n.discountLabel, amount: -discountAmount),
+          if (advertisementDiscountAmount > 0)
+            _TotalsRow(
+              label: l10n.advertisementDiscountLabel,
+              amount: -advertisementDiscountAmount,
+            ),
+          if (loyaltyDiscountAmount > 0)
+            _TotalsRow(label: l10n.loyaltyDiscountLine, amount: -loyaltyDiscountAmount),
+          if (creditUsedSyp > 0)
+            _TotalsRow(label: l10n.creditUsedLine, amount: -creditUsedSyp),
+          if (discountCode != null && discountCode!.discountSyp > 0)
+            _TotalsRow(
+              label: l10n.discountCodeLine(discountCode!.code),
+              amount: -discountCode!.discountSyp,
+            ),
+          const SizedBox(height: AppSizes.spacingXSmall),
+          _TotalsRow(label: l10n.invoiceTotalLabel, amount: finalPrice, emphasized: true),
+          if (totalSavingsUsd > 0) ...[
+            const SizedBox(height: AppSizes.spacingXSmall),
+            Text(
+              l10n.totalSavingsLabel(formatMoneyFromUsd(totalSavingsUsd, usdToSyp, l10n.currencySuffix)),
+              style: context.textTheme.bodySmall?.copyWith(
+                color: AppColors.secondaryOf(context),
+                fontWeight: AppTextTheme.semiBold,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _InvoiceLineRow extends StatelessWidget {
+  const _InvoiceLineRow({required this.item});
+
+  final OrderLineItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final name = item.displayName;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSizes.spacingXSmall),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: context.textTheme.bodyMedium),
+                const SizedBox(height: 2),
+                // Section 15: the original price only - no strikethrough, no
+                // discounted number, no per-line savings. Any discount is
+                // communicated once, combined, at the foot of the invoice
+                // (see OrderInvoiceSection's totalSavingsUsd).
+                Text(
+                  '${item.quantity} × ${formatSyp(item.unitPrice, l10n.currencySuffix)}'
+                  '${item.freeQuantity > 0 ? '  ${l10n.freeUnits(item.freeQuantity)}' : ''}',
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondaryOf(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            formatSyp(item.lineTotal, l10n.currencySuffix),
+            style: context.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TotalsRow extends StatelessWidget {
+  const _TotalsRow({required this.label, required this.amount, this.emphasized = false});
+
+  final String label;
+  final num amount;
+  final bool emphasized;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final style = emphasized
+        ? context.textTheme.titleMedium?.copyWith(color: AppColors.primaryOf(context))
+        : context.textTheme.bodyMedium;
+
+    // Invoice amounts are SYP-native already (locked in at order time), so
+    // there is nothing to convert here - just group and label them.
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Flexible(
+            child: FullText(label, style: style),
+          ),
+          Flexible(
+            child: Text(
+              formatSyp(amount, l10n.currencySuffix),
+              textAlign: TextAlign.end,
+              style: style,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

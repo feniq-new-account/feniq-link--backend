@@ -1,0 +1,1539 @@
+{
+  "@@locale": "ar",
+  "appName": "فينيق",
+  "login": "تسجيل الدخول",
+  "logout": "تسجيل الخروج",
+  "email": "البريد الإلكتروني",
+  "password": "كلمة المرور",
+  "settings": "الإعدادات",
+  "language": "اللغة",
+  "theme": "المظهر",
+  "light": "فاتح",
+  "dark": "داكن",
+  "system": "النظام",
+  "save": "حفظ",
+  "cancel": "إلغاء",
+  "welcome": "مرحباً",
+  "home": "الرئيسية",
+  "profile": "الملف الشخصي",
+  "registrationTitle": "إنشاء حساب الصيدلية",
+  "registrationSubtitle": "املأ بيانات صيدليتك لإنشاء الحساب. ستظهر حالة حسابك بعد التسجيل، بما فيها انتظار موافقة الإدارة إن كانت مطلوبة.",
+  "fullNameLabel": "الاسم الكامل",
+  "fullNameHint": "مثال: د. سامر الحلبي",
+  "pharmacyNameLabel": "اسم الصيدلية",
+  "pharmacyNameHint": "مثال: صيدلية النور",
+  "phoneLabel": "رقم الهاتف",
+  "addressLabel": "العنوان",
+  "confirmLocationButton": "اختيار هذا الموقع",
+  "locationConfirmedText": "تم اختيار الموقع",
+  "changeLocationButton": "تغيير الموقع",
+  "confirmLocationRequiredError": "اضغط على «اختيار هذا الموقع» لتأكيد موقع الصيدلية",
+  "pickLocationHint": "حرّك الخريطة لضبط موضع المؤشر بدقة",
+  "resolvingAddressText": "جارِ تحديد العنوان...",
+  "locationPermissionDeniedMessage": "تعذّر الوصول لموقعك، يمكنك تحريك الخريطة يدوياً لتحديد الموقع.",
+  "addressNotResolvedYetMessage": "يرجى الانتظار حتى يتم تحديد العنوان من الخريطة، أو حرّك الخريطة لضبط الموقع.",
+  "useCurrentLocationTooltip": "موقعي الحالي",
+  "areaTypeLabel": "نوع المنطقة",
+  "areaTypeCity": "مدينة",
+  "areaTypeCityRing": "طوق مدينة",
+  "areaTypeRural": "ريف",
+  "confirmPasswordLabel": "تأكيد كلمة المرور",
+  "confirmPasswordHint": "أعد إدخال كلمة المرور",
+  "passwordHint": "{min} أحرف على الأقل",
+  "@passwordHint": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordTooShort": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+  "passwordMismatch": "كلمتا المرور غير متطابقتين.",
+  "alreadyHaveAccountLink": "لديك حساب؟ سجّل الدخول بكلمة المرور",
+  "sendCodeButton": "إرسال رمز التحقق",
+  "createAccountButton": "إنشاء الحساب",
+  "termsAgreementLabel": "أوافق على شروط الاستخدام وسياسة الخصوصية.",
+  "termsAgreementRequiredError": "يجب الموافقة على الشروط والأحكام للمتابعة.",
+  "passwordsMustMatchHint": "يجب أن تتطابق كلمتا المرور.",
+  "passwordLoginTitle": "تسجيل الدخول بكلمة المرور",
+  "passwordLoginSubtitle": "أدخل رقم هاتفك وكلمة المرور",
+  "backToRegistrationLink": "مستخدم جديد؟ أنشئ حساباً",
+  "forgotPasswordSupportLink": "نسيت كلمة المرور؟ تواصل مع الدعم عبر واتساب",
+  "forgotPasswordSupportMessage": "مرحباً، أريد استعادة كلمة المرور لحسابي. اسم الصيدلية: ___ رقم الهاتف المسجّل: ___",
+  "whatsAppUnavailable": "تعذّر فتح واتساب. رقم الدعم: {phone}",
+  "@whatsAppUnavailable": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "copyAction": "نسخ",
+  "phoneCopied": "تم نسخ الرقم.",
+  "otpTitle": "أدخل رمز التحقق",
+  "otpInstructionsPrefix": "أدخل الرمز المكوّن من 6 أرقام المُرسل إلى",
+  "otpCodeLabel": "رمز التحقق",
+  "verifyButton": "تحقق",
+  "resendCodeButton": "لم يصلك الرمز؟ إعادة الإرسال",
+  "codeResent": "تم إرسال رمز جديد.",
+  "approvalPendingTitle": "حسابك قيد المراجعة",
+  "approvalPendingMessage": "حسابك بانتظار مراجعة الإدارة. يمكنك إرسال الطلبات بعد الموافقة على الحساب وبدء استقبال الطلبات.",
+  "approvalPendingMessageWithName": "حساب صيدلية {pharmacyName} بانتظار مراجعة الإدارة. يمكنك إرسال الطلبات بعد الموافقة على الحساب وبدء استقبال الطلبات.",
+  "@approvalPendingMessageWithName": {
+    "placeholders": {
+      "pharmacyName": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalPendingBlockedTitle": "الحساب محظور",
+  "approvalPendingBlockedMessage": "تم حظر هذا الحساب. يرجى التواصل مع الدعم للمساعدة.",
+  "approvalChecklistReceived": "تم استلام بيانات التسجيل",
+  "approvalChecklistReview": "قيد مراجعة الإدارة",
+  "approvalChecklistActivate": "تفعيل الحساب بعد الموافقة",
+  "refreshStatusButton": "تحقق من الحالة",
+  "contactSupportButton": "تواصل مع الدعم",
+  "contactSupportDialogTitle": "تواصل مع الدعم",
+  "contactSupportDialogMessage": "للمساعدة بخصوص حسابك، تواصل مع دعم الفينيق عبر واتساب على الرقم التالي. يمكنك نسخه بزر «نسخ».",
+  "fieldRequired": "هذا الحقل مطلوب.",
+  "invalidPhoneNumber": "يرجى إدخال رقم هاتف صحيح.",
+  "invalidOtpCode": "يرجى إدخال الرمز المكون من 6 أرقام.",
+  "close": "إغلاق",
+  "errorState": "حدث خطأ ما.",
+  "errorNetwork": "تعذر الاتصال بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.",
+  "errorTimeout": "استغرق الطلب وقتاً أطول من المتوقع. حاول مرة أخرى.",
+  "errorServer": "حدث خطأ في الخادم. يرجى المحاولة مرة أخرى لاحقاً.",
+  "errorNotFound": "تعذر العثور على البيانات المطلوبة.",
+  "errorSessionExpired": "انتهت جلسة تسجيل الدخول. يرجى تسجيل الدخول مرة أخرى.",
+  "errorNoPermission": "ليس لديك صلاحية لتنفيذ هذا الإجراء.",
+  "noMoreResultsText": "لا توجد نتائج إضافية",
+  "retryButton": "إعادة المحاولة",
+  "warehouseSelectionTitle": "اختر المستودع",
+  "selectWarehouseButton": "اختيار",
+  "noWarehousesAvailable": "لا توجد مستودعات متاحة حالياً.",
+  "warehouseSelectedMessage": "تم اختيار {name}. كتالوج المنتجات قادم قريباً.",
+  "@warehouseSelectedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "warehousesAvailableSubtitle": "{count, plural, zero{لا توجد مستودعات متاحة لصيدليتك} one{مستودع واحد متاح لصيدليتك} two{مستودعان متاحان لصيدليتك} few{{count} مستودعات متاحة لصيدليتك} many{{count} مستودعاً متاحاً لصيدليتك} other{{count} مستودع متاح لصيدليتك}}",
+  "@warehousesAvailableSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchWarehouseHint": "ابحث عن مستودع أو مدينة",
+  "noSearchResultsFound": "لا توجد نتائج مطابقة لبحثك.",
+  "warehouseProfileButtonLabel": "الملف التعريفي",
+  "warehousesScopeMyCity": "مدينتي",
+  "warehousesScopeAllCities": "كل المدن",
+  "viewAllCitiesButton": "عرض كل المدن",
+  "noWarehousesInYourCity": "لا توجد مستودعات في مدينتك",
+  "noWarehousesInYourCitySubtitle": "جرّب توسيع البحث ليشمل مدناً أخرى.",
+  "noManufacturersFound": "لا توجد شركات مصنّعة متاحة بهذا المستودع.",
+  "manufacturersCountSubtitle": "{count, plural, zero{لا توجد شركات مصنّعة} one{شركة مصنّعة واحدة} two{شركتان مصنّعتان} few{{count} شركات مصنّعة} many{{count} شركة مصنّعة} other{{count} شركة مصنّعة}}",
+  "@manufacturersCountSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "companyDiscountValue": "خصم الشركة: {percent}٪",
+  "@companyDiscountValue": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "warehouseProfileTooltip": "معلومات المستودع",
+  "deliveryInfoTitle": "معلومات التوصيل",
+  "deliveryHoursValue": "من {start} إلى {end}",
+  "@deliveryHoursValue": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryHoursNotSet": "غير محدّدة",
+  "deliveryTypeSelfLabel": "توصيل خاص بالمستودع",
+  "deliveryTypeThirdPartyLabel": "شركة توصيل خارجية",
+  "deliveryInfoDisclaimer": "هذه المعلومات للعرض فقط، ولا تمنع تقديم الطلب.",
+  "warehouseReviewsTitle": "التقييمات",
+  "noWarehouseReviewsYet": "لا تقييمات بعد.",
+  "anonymousReviewerName": "مستخدم",
+  "browseWarehouseProductsButton": "تصفح منتجات هذا المستودع",
+  "searchProductsHint": "ابحث بالاسم أو الشركة المصنعة",
+  "searchWarehouseProductsHint": "ابحث في كل أصناف المستودع",
+  "addToCartButton": "إضافة",
+  "unavailableLabel": "غير متوفر",
+  "offlineBannerMessage": "لا يوجد اتصال - تُعرض النسخة المحفوظة على هاتفك من {time}. قد تكون الأسعار والتوفر تغيّرت، وإرسال الطلب يحتاج اتصالاً.",
+  "@offlineBannerMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineToastMessage": "لا يوجد اتصال - تُعرض النسخة المحفوظة ({time})",
+  "@offlineToastMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "productionDateShort": "إنتاج {date}",
+  "@productionDateShort": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "expiryDateShort": "انتهاء {date}",
+  "@expiryDateShort": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bonusInsteadOf": "بونص {tiers} بدل {regular}",
+  "@bonusInsteadOf": {
+    "placeholders": {
+      "tiers": {
+        "type": "String"
+      },
+      "regular": {
+        "type": "String"
+      }
+    }
+  },
+  "alternativesLink": "البدائل",
+  "alternativesTitle": "البدائل",
+  "alternativesSubtitle": "نفس المادة الفعالة والعيار والشكل",
+  "alternativesEmpty": "لا توجد بدائل في هذا المستودع.",
+  "alternativesHereTitle": "في هذا المستودع",
+  "alternativesNoneEverywhere": "لا توجد بدائل له في هذا المستودع ولا في غيره.",
+  "alternativesElsewhereTitle": "في مستودعات أخرى",
+  "alternativesElsewhereHint": "اضغط على أي منها للانتقال إلى مستودعه.",
+  "alternativesSameMedicine": "نفس الدواء",
+  "alternativesGoToWarehouse": "انتقل إلى المستودع",
+  "offerBadgeLabel": "عرض",
+  "toggleDensityTooltip": "تبديل طريقة العرض",
+  "noProductsFound": "لم يتم العثور على منتجات.",
+  "catalogItemsCountSubtitle": "{count, plural, zero{لا توجد أصناف} one{صنف واحد} two{صنفان} few{{count} أصناف} many{{count} صنفاً} other{{count} صنف}}",
+  "@catalogItemsCountSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "currencySuffix": "ل.س",
+  "addedToCartMessage": "تمت إضافة {name} إلى السلة.",
+  "@addedToCartMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cartTitle": "السلة",
+  "cartEmptyMessage": "سلتك فارغة.",
+  "cartEmptyHint": "اختر مستودعاً وابدأ بإضافة الأدوية إلى سلتك.",
+  "browseCatalogButton": "تصفّح المنتجات",
+  "quantityLabel": "الكمية",
+  "decreaseQuantityLabel": "إنقاص الكمية",
+  "increaseQuantityLabel": "زيادة الكمية",
+  "notesLabel": "ملاحظات (اختياري)",
+  "subtotalLabel": "المجموع",
+  "submitOrderButton": "إرسال الطلب",
+  "submitOrderTitle": "إرسال الطلب؟",
+  "submitOrderConfirmation": "إرسال هذا الطلب إلى {warehouseName}؟",
+  "@submitOrderConfirmation": {
+    "placeholders": {
+      "warehouseName": {
+        "type": "String"
+      }
+    }
+  },
+  "orderSubmittedTitle": "تم إرسال الطلب",
+  "orderSubmittedMessage": "تم إرسال طلبك رقم {orderNumber}.",
+  "@orderSubmittedMessage": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "removeItemTitle": "إزالة العنصر؟",
+  "removeItemConfirmation": "إزالة {name} من سلتك؟",
+  "@removeItemConfirmation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeButton": "إزالة",
+  "clearCartButton": "مسح السلة",
+  "clearCartTitle": "مسح السلة؟",
+  "clearCartConfirmation": "هل أنت متأكد من مسح جميع محتويات السلة؟",
+  "cartIconTooltip": "السلة",
+  "reorderButton": "إعادة الطلب",
+  "addProductButton": "إضافة منتج",
+  "reorderReplaceCartTitle": "استبدال السلة؟",
+  "reorderReplaceCartMessage": "سيتم استبدال سلتك الحالية بمنتجات هذا الطلب. لا يزال بإمكانك تعديل كل شيء قبل تأكيد الطلب.",
+  "reorderReplaceCartConfirm": "استبدال السلة",
+  "reorderUnavailableTitle": "بعض المنتجات غير متوفرة",
+  "reorderNoItemsMessage": "لم يعد أي من منتجات هذا الطلب متوفراً لدى هذا المستودع.",
+  "reorderSomeItemsUnavailable": "هذه المنتجات لم يعد المستودع يبيعها ولم تُضَف: {names}",
+  "@reorderSomeItemsUnavailable": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "advertisementsSectionTitle": "سلات خاصة",
+  "advertisementPackageTotal": "سعر السلة",
+  "advertisementSavingPercent": "توفير {percent}٪",
+  "@advertisementSavingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "advertisementProductCount": "{count, plural, =1{منتج واحد} =2{منتجان} few{{count} منتجات} other{{count} منتج}}",
+  "@advertisementProductCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "advertisementItemQuantity": "× {count}",
+  "@advertisementItemQuantity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packageBadge": "سلة",
+  "packageCopiesLabel": "نسخة من السلة",
+  "advertisementDiscountLabel": "حسم السلة",
+  "advertisementTotalToPay": "المبلغ المطلوب",
+  "advertisementAddToCartButton": "إضافة إلى السلة",
+  "advertisementReplaceCartTitle": "استبدال السلة؟",
+  "advertisementReplaceCartMessage": "سيتم استبدال محتوى سلتك الحالية بمحتوى هذه السلة الجاهزة. يمكنك تعديل كل شيء قبل إتمام الطلب.",
+  "advertisementReplaceCartConfirm": "استبدال السلة",
+  "advertisementUnavailableTitle": "السلة غير متاحة",
+  "advertisementUnavailableMessage": "لم تعد هذه السلة متاحة. ربما انتهت مدتها أو تم سحبها.",
+  "packageUnavailableBanner": "هذه السلة لم تعد متاحة، لن تتمكن من إتمام الطلب بها.",
+  "packageUnavailableCheckoutMessage": "لم تعد متاحة: {names}. لم يتم إرسال الطلب — احذفها من السلة للمتابعة.",
+  "@packageUnavailableCheckoutMessage": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "errorPackageUnavailable": "هذه السلة لم تعد متاحة.",
+  "errorIdempotencyKeyReused": "سُجّل طلب من هذه السلة في محاولة سابقة قبل أن تعدّلها. راجع طلباتي، ثم أعد الإرسال لتسجيل السلة المعدّلة كطلب جديد.",
+  "removeUnavailablePackagesButton": "حذف من السلة",
+  "advertisementIncompleteMessage": "بعض منتجات هذه السلة لم يعد المستودع يبيعها، لذلك لا يمكن إضافتها: {names}",
+  "@advertisementIncompleteMessage": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "advertisementPackageBrokenMessage": "حذف منتج يُبطل سعر السلة. تُحتسب المنتجات المتبقية بسعرها العادي.",
+  "advertisementsLoading": "جارٍ تحميل السلات...",
+  "advertisementsEmpty": "لا توجد سلات متاحة حالياً.",
+  "advertisementsError": "تعذّر تحميل السلات.",
+  "notificationsTitle": "الإشعارات",
+  "noNotificationsYet": "لا توجد إشعارات بعد",
+  "noNotificationsYetHint": "ستظهر هنا تحديثات الطلبات والعروض.",
+  "markAllAsRead": "تعليم الكل كمقروء",
+  "errorInvalidRequest": "هناك خطأ في هذا الطلب. يرجى المحاولة مرة أخرى.",
+  "errorQuantityTooLarge": "لا يمكن أن تتجاوز كمية الصنف الواحد 10,000 قطعة في الطلب. يرجى تقليل الكمية.",
+  "errorInvalidCredentials": "رقم الهاتف أو كلمة المرور غير صحيحة.",
+  "errorAccountBlocked": "تم حظر هذا الحساب. يرجى التواصل مع الدعم.",
+  "errorAccountNotFound": "لا يوجد حساب مرتبط بهذا الرقم. يرجى إنشاء حساب أولاً.",
+  "errorPharmacyNotFound": "لم نتمكن من العثور على ملف صيدليتك. يرجى التواصل مع الدعم.",
+  "errorWarehouseNotFound": "هذا المستودع لم يعد متاحاً.",
+  "errorExchangeRateUnavailable": "تعذّر تأكيد الأسعار حالياً. يرجى المحاولة بعد قليل.",
+  "errorStockCheckFailedGeneric": "بعض العناصر في سلتك لم تعد متاحة كما طُلب.",
+  "errorProductUnavailable": "{name} غير متوفر حالياً.",
+  "@errorProductUnavailable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorProductNotFound": "{name} لم يعد متوفراً.",
+  "@errorProductNotFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorPriceChangedGeneric": "تغيّرت بعض الأسعار في سلتك.",
+  "errorBonusChangedGeneric": "تغيّر البونص على بعض الأصناف في سلتك.",
+  "bonusValue": "بونص {tiers}",
+  "@bonusValue": {
+    "placeholders": {
+      "tiers": {
+        "type": "String"
+      }
+    }
+  },
+  "freeUnits": "+{count} مجاناً",
+  "@freeUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noBonus": "بدون بونص",
+  "bonusChangedLine": "{name}: {bonus}",
+  "@bonusChangedLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "bonus": {
+        "type": "String"
+      }
+    }
+  },
+  "errorPriceChanged": "أصبح سعر {name} {newPrice} (كان {oldPrice}).",
+  "@errorPriceChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "newPrice": {
+        "type": "String"
+      },
+      "oldPrice": {
+        "type": "String"
+      }
+    }
+  },
+  "priceChangedConfirmHint": "أرسل الطلب مرة أخرى لتأكيده بالأسعار الجديدة.",
+  "errorRateChangedTitle": "تغيّر سعر الصرف",
+  "rateChangedTotals": "مجموع طلبك بالسعر الجديد {newTotal} بدل {oldTotal}.",
+  "@rateChangedTotals": {
+    "placeholders": {
+      "newTotal": {
+        "type": "String"
+      },
+      "oldTotal": {
+        "type": "String"
+      }
+    }
+  },
+  "rateChangedConfirmHint": "أرسل الطلب مرة أخرى لتأكيده بالسعر الجديد.",
+  "thisItemFallback": "هذا العنصر",
+  "loading": "جارِ التحميل...",
+  "orderTrackingTitle": "تتبع الطلب",
+  "orderNumberLabel": "الطلب رقم {number}",
+  "@orderNumberLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "stageSent": "تم الإرسال",
+  "stageUnderReview": "بانتظار الموافقة",
+  "stagePreparing": "قيد التحضير",
+  "stageOutForDelivery": "في الطريق",
+  "stageDelivered": "تم التسليم",
+  "stageCancelled": "ملغى",
+  "stageModified": "تم تعديل الطلب",
+  "stageUnderReviewDesc": "وصل طلبك إلى المستودع",
+  "stagePreparingDesc": "المستودع يجهّز طلبك",
+  "stageOutForDeliveryDesc": "خرج طلبك من المستودع",
+  "stageDeliveredDesc": "تم استلام الطلب",
+  "statusHistoryTitle": "سجل الحالة",
+  "lastUpdatedLabel": "آخر تحديث: {time}",
+  "@lastUpdatedLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelOrderTitle": "إلغاء الطلب؟",
+  "cancelOrderConfirmation": "هل أنت متأكد من إلغاء هذا الطلب؟",
+  "cancelOrderButton": "إلغاء الطلب",
+  "orderCancelledMessage": "تم إلغاء هذا الطلب.",
+  "contactWarehouseForChanges": "لأي تغييرات الآن، يرجى التواصل مع المستودع مباشرة.",
+  "orderModifiedBannerTitle": "تم تعديل هذا الطلب من قبل المستودع",
+  "errorOrderNotFound": "تعذر العثور على هذا الطلب.",
+  "errorOrderNotCancellable": "لم يعد بالإمكان إلغاء هذا الطلب من التطبيق.",
+  "myOrdersTitle": "طلباتي",
+  "myOrdersCountSubtitle": "{count, plural, zero{لا طلبات بعد} one{طلب واحد · اسحب للأسفل للتحديث} two{طلبان · اسحب للأسفل للتحديث} few{{count} طلبات · اسحب للأسفل للتحديث} many{{count} طلباً · اسحب للأسفل للتحديث} other{{count} طلب · اسحب للأسفل للتحديث}}",
+  "@myOrdersCountSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "refreshTooltip": "تحديث",
+  "noOrdersYet": "لم تقم بأي طلبات بعد.",
+  "browseWarehousesButton": "تصفّح المستودعات",
+  "invoiceTitle": "أصناف الطلب",
+  "discountLabel": "الخصم",
+  "invoiceTotalLabel": "الإجمالي",
+  "youSavedLabel": "💰 وفّرت {amount}",
+  "@youSavedLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "totalSavingsLabel": "💰 إجمالي التوفير: {amount} (شامل خصم العروض وحسم الشركة المصنّعة)",
+  "@totalSavingsLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "returnsTitle": "المرتجعات",
+  "returnsCountSubtitle": "{count, plural, zero{لا طلبات إرجاع} one{طلب إرجاع واحد} two{طلبا إرجاع} few{{count} طلبات إرجاع} many{{count} طلب إرجاع} other{{count} طلب إرجاع}}",
+  "@returnsCountSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noReturnsYet": "لم تقدّم أي طلب إرجاع بعد.",
+  "noReturnsYetHint": "عند تقديم طلب إرجاع على طلب تم تسليمه، سيظهر هنا لتتابع حالته.",
+  "noReturnableOrdersTitle": "لا توجد طلبات مؤهلة للإرجاع",
+  "myReturnsListSectionTitle": "طلبات الإرجاع الخاصة بك",
+  "newReturnRequestButton": "طلب مرتجع جديد",
+  "selectOrderForReturnTitle": "اختر الطلب الذي تريد إرجاع أصناف منه",
+  "noEligibleOrdersForReturn": "لا توجد طلبات مسلّمة حالياً يمكن طلب إرجاع لها.",
+  "requestReturnTitle": "طلب إرجاع",
+  "requestReturnButton": "إرسال طلب الإرجاع",
+  "requestReturnAction": "طلب مرتجع",
+  "accountHistoryTitle": "سجل الحسابات",
+  "moneySavedTitle": "المبلغ الذي وفرته عبر تطبيقنا",
+  "fromDiscountsLabel": "من الخصومات",
+  "debtsTitle": "الديون",
+  "outstandingBalanceLabel": "الرصيد المستحق",
+  "viewReturnsLabel": "عرض المرتجعات",
+  "returnsRequestsShort": "{count, plural, zero{لا طلبات} one{طلب واحد} two{طلبان} few{{count} طلبات} many{{count} طلباً} other{{count} طلب}}",
+  "@returnsRequestsShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "returnQuantityLabel": "الكمية",
+  "returnReasonLabel": "السبب",
+  "reasonDamaged": "تالف",
+  "reasonWrongItem": "منتج خاطئ",
+  "reasonOther": "سبب آخر",
+  "multipleReasonsLabel": "أسباب متعددة",
+  "customReasonLabel": "يرجى التوضيح",
+  "returnSubmittedTitle": "تم إرسال الطلب",
+  "returnSubmittedMessage": "تم إرسال طلب الإرجاع. سيقوم المستودع بمراجعته.",
+  "returnStatusPending": "قيد المراجعة",
+  "returnStatusApproved": "تمت الموافقة",
+  "returnStatusRejected": "مرفوض",
+  "returnPickItemsLabel": "اختر الأصناف التي تريد إرجاعها",
+  "returnRejectionNoteLabel": "سبب الرفض",
+  "returnCreditedLabel": "تمت إضافته لحسابك: {amount}",
+  "editButton": "تعديل",
+  "deleteReturnButton": "حذف",
+  "deleteReturnConfirmTitle": "حذف طلب الإرجاع؟",
+  "deleteReturnConfirmMessage": "هل أنت متأكد من حذف طلب الإرجاع؟",
+  "returnApprovedBanner": "تمت الموافقة على المرتجع — تمت إضافة المبلغ إلى حسابك",
+  "returnPendingReviewBanner": "تم إرسال طلب الإرجاع، بانتظار مراجعة المستودع",
+  "returnRejectedBanner": "تم رفض المرتجع",
+  "errorOrderNotDelivered": "لم يتم تسليم هذا الطلب بعد.",
+  "errorOrderNotReorderable": "يمكن إعادة طلب الطلبات المُسلَّمة فقط.",
+  "errorOrderItemNotFound": "تعذر العثور على هذا الصنف ضمن الطلب.",
+  "errorReturnQuantityExceeded": "كمية الإرجاع تتجاوز الكمية المتاحة لإرجاعها لهذا الصنف.",
+  "errorCustomReasonRequired": "يرجى وصف سبب الإرجاع.",
+  "errorTooManyReturnPhotos": "يمكنك إرفاق 5 صور كحد أقصى.",
+  "errorInvalidReturnPhoto": "إحدى الصور المرفقة ليست صورة صالحة.",
+  "errorReturnAlreadyExists": "تم إرسال طلب إرجاع لهذا الطلب من قبل.",
+  "errorReturnNotEditable": "تم اتخاذ قرار بخصوص طلب الإرجاع هذا ولم يعد بالإمكان تعديله.",
+  "errorReturnItemsEmpty": "يرجى اختيار صنف واحد على الأقل للإرجاع.",
+  "errorDuplicateReturnItem": "يمكن أن يظهر كل صنف مرة واحدة فقط في طلب الإرجاع.",
+  "errorRejectionNoteRequired": "يرجى توضيح سبب رفض هذا المرتجع.",
+  "returnPhotosLabel": "صور (اختياري)",
+  "returnPhotosHint": "يمكنك إرفاق صور للمنتج تساعد المستودع على التحقق من السبب",
+  "addPhotoButton": "إضافة صورة",
+  "cameraOption": "التقاط صورة",
+  "galleryOption": "اختيار من المعرض",
+  "permissionRequiredTitle": "الصلاحية مطلوبة",
+  "cameraPermissionDenied": "نحتاج صلاحية الكاميرا لالتقاط صورة. يمكنك تفعيلها من الإعدادات.",
+  "openSettings": "فتح الإعدادات",
+  "navWarehouses": "المستودعات",
+  "navAccounts": "الحسابات",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "increaseQuantity": "زيادة الكمية",
+  "decreaseQuantity": "إنقاص الكمية",
+  "navOrders": "طلباتي",
+  "profileTitle": "الملف الشخصي",
+  "personalInfoTitle": "المعلومات الشخصية",
+  "cityLabel": "المدينة",
+  "logoutConfirmTitle": "تسجيل الخروج؟",
+  "logoutConfirmMessage": "هل أنت متأكد من تسجيل الخروج؟",
+  "dangerZoneTitle": "منطقة الخطر",
+  "deleteAccount": "حذف الحساب",
+  "deleteAccountSubtitle": "حذف حسابك نهائياً",
+  "deleteAccountConfirmTitle": "حذف الحساب نهائياً؟",
+  "deleteAccountConfirmMessage": "سيتم حذف حسابك نهائياً ولن تتمكن من تسجيل الدخول مرة أخرى، ولا يمكن التراجع عن هذه الخطوة.\n\nستبقى طلباتك وسجلاتك المالية السابقة ضمن سجلّات المستودعات التي تعاملت معها.\n\nأدخل كلمة المرور للتأكيد.",
+  "deleteAccountPasswordLabel": "كلمة المرور",
+  "deleteAccountPasswordRequired": "أدخل كلمة المرور للمتابعة.",
+  "deleteAccountConfirmAction": "حذف نهائي",
+  "deleteAccountSuccess": "تم حذف حسابك.",
+  "errorPhoneAlreadyRegistered": "يوجد حساب مسجّل بهذا الرقم. سجّل الدخول بدل إنشاء حساب جديد.",
+  "errorInvalidCurrentPassword": "كلمة المرور غير صحيحة.",
+  "yourRatingTitle": "تقييمك",
+  "ratingsTitle": "التقييمات",
+  "viewRatingsLabel": "عرض التقييمات",
+  "noRatingsYet": "لم يقيّمك أي مستودع حتى الآن.",
+  "ratingSummary": "{average} بالمعدل ({count} تقييم)",
+  "@ratingSummary": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "myDebtsTitle": "ديوني",
+  "noDebtsYet": "لا توجد ديون حالياً.",
+  "totalDebtsLabel": "إجمالي الديون",
+  "totalOrdersLabel": "إجمالي الطلبات",
+  "totalPaidLabel": "إجمالي المدفوع",
+  "currentBalanceLabel": "الدين الحالي",
+  "creditBalanceLabel": "رصيد لصالحك",
+  "deliveredOrdersTitle": "الطلبات المسلّمة",
+  "paymentsTitle": "الدفعات",
+  "noPaymentsYet": "لا توجد دفعات مسجّلة.",
+  "rateWarehouseTitle": "قيّم المستودع",
+  "rateWarehouseCommentLabel": "تعليق (اختياري)",
+  "submitReviewButton": "إرسال التقييم",
+  "submitReviewConfirmTitle": "إرسال التقييم؟",
+  "submitReviewConfirmMessage": "لن تتمكن من تعديل هذا التقييم بعد إرساله. متابعة؟",
+  "reviewThankYouTitle": "شكراً — قيّمت هذا الطلب بـ {rating} نجوم",
+  "@reviewThankYouTitle": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "errorAlreadyReviewed": "تم تقييم هذا الطلب من قبل.",
+  "minOrderLabel": "الحد الأدنى للطلب: {amount}",
+  "maxOrderLabel": "الحد الأقصى للطلب: {amount}",
+  "addMoreToReachMinimum": "أضف {amount} للوصول إلى الحد الأدنى",
+  "removeToMeetMaximum": "تجاوزت الحد الأقصى {amount}، احذف بعض الأصناف",
+  "orderBelowMinimum": "الحد الأدنى للطلب من هذا المستودع هو {amount}.",
+  "orderAboveMaximum": "الحد الأقصى للطلب من هذا المستودع هو {amount}.",
+  "loadingOrderLimits": "جارٍ تحديث حدود الطلب",
+  "returnableSectionTitle": "طلبات مؤهلة للإرجاع",
+  "returnableSectionSubtitle": "يمكنك تقديم طلب إرجاع خلال 24 ساعة من التسليم",
+  "returnableDeliveredOnLabel": "سُلّم بتاريخ {date}",
+  "@returnableDeliveredOnLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "returnableOrderNumber": "طلب رقم {number}",
+  "returnableHoursLeft": "المتبقي {hours} ساعة",
+  "returnableEndingSoon": "ينتهي قريباً",
+  "returnableRequestButton": "طلب إرجاع",
+  "returnableMoreItems": "+{count} أصناف أخرى",
+  "returnWindowExpired": "يجب تقديم طلب الإرجاع خلال 24 ساعة من التسليم.",
+  "privacyPolicy": "سياسة الخصوصية",
+  "privacyPolicyLastUpdated": "آخر تحديث: {date}",
+  "complaintsTitle": "الشكاوى",
+  "complaintsProfileSubtitle": "قدّم شكوى بخصوص أحد المستودعات وتابع حالتها",
+  "complaintsCountSubtitle": "{count, plural, zero{لا توجد شكاوى بعد} one{شكوى واحدة} two{شكويان} few{{count} شكاوى} many{{count} شكوى} other{{count} شكوى}}",
+  "@complaintsCountSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noComplaintsYet": "لم تقدّم أي شكوى بعد.",
+  "noComplaintsYetHint": "إذا واجهت مشكلة مع أحد المستودعات، يمكنك تقديم شكوى لتقوم الإدارة بمراجعتها.",
+  "submitComplaintCta": "تقديم شكوى",
+  "submitComplaintTitle": "تقديم شكوى",
+  "submitComplaintButton": "إرسال الشكوى",
+  "complaintSubmittedMessage": "تم تقديم شكواك بنجاح. ستقوم الإدارة بمراجعتها.",
+  "complaintWarehouseLabel": "المستودع",
+  "complaintWarehouseHint": "اختر المستودع المعني بالشكوى",
+  "complaintSubjectLabel": "عنوان الشكوى",
+  "complaintSubjectHint": "لخّص المشكلة بجملة قصيرة",
+  "complaintDescriptionLabel": "تفاصيل الشكوى",
+  "complaintDescriptionHint": "اشرح المشكلة بالتفصيل",
+  "complaintOrderNumberLabel": "رقم الطلب المرتبط (اختياري)",
+  "complaintOrderNumberHint": "أدخل رقم الطلب إذا كانت الشكوى تتعلق بطلب معيّن",
+  "complaintExtraDetailsLabel": "تفاصيل إضافية (اختياري)",
+  "complaintExtraDetailsHint": "أي معلومات أخرى قد تساعد في حل الشكوى",
+  "complaintFormFooterHint": "تُرفق معلومات المستودع بشكواك تلقائياً.",
+  "complaintDetailTitle": "تفاصيل الشكوى",
+  "complaintYourComplaintTitle": "نص شكواك",
+  "complaintResponseTitle": "الرد",
+  "complaintNumberLabel": "شكوى رقم {number}",
+  "@complaintNumberLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "complaintFiledOnLabel": "قُدِّمت بتاريخ {date}",
+  "@complaintFiledOnLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "complaintRelatedOrderLabel": "الطلب المرتبط: رقم {number}",
+  "@complaintRelatedOrderLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "complaintAboutWarehouseLabel": "بخصوص هذا المستودع",
+  "complaintHasResponseHint": "تم الرد",
+  "complaintNoResponseYet": "لم تردّ الإدارة بعد. سيصلك إشعار فور توفّر الرد.",
+  "complaintAdminResponseLabel": "رد الإدارة",
+  "complaintRespondedOnLabel": "تم الرد بتاريخ {date}",
+  "@complaintRespondedOnLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "complaintRespondedByLabel": "بواسطة {name}",
+  "@complaintRespondedByLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "complaintStatusPending": "قيد الانتظار",
+  "complaintStatusInReview": "قيد المراجعة",
+  "complaintStatusResolved": "تم الحل",
+  "complaintStatusClosed": "مغلقة",
+  "errorComplaintWarehouseRequired": "يرجى اختيار المستودع المعني بالشكوى.",
+  "errorComplaintSubjectRequired": "يرجى إدخال عنوان للشكوى.",
+  "errorComplaintDescriptionRequired": "يرجى كتابة تفاصيل الشكوى.",
+  "errorComplaintOrderNotFound": "لا يوجد طلب بهذا الرقم لدى هذا المستودع.",
+  "errorComplaintTooLong": "أحد الحقول أطول من المسموح. يرجى اختصاره.",
+  "errorComplaintNotFound": "تعذّر العثور على هذه الشكوى.",
+  "errorComplaintContextMismatch": "لا يمكن ربط هذه الشكوى بذلك المستودع.",
+  "submitComplaintOnWarehouseTitle": "شكوى على المستودع",
+  "submitComplaintAboutOrderTitle": "شكوى حول الطلب",
+  "complaintContextGeneral": "شكوى عامة",
+  "complaintGeneralContextNote": "هذه الشكوى لا ترتبط بمستودع أو طلب محدّد.",
+  "complaintOnWarehouseLabel": "الشكوى على",
+  "complaintAboutOrderLabel": "الشكوى حول الطلب",
+  "complaintOrderWarehouseLine": "المستودع: {name}",
+  "@complaintOrderWarehouseLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "submitComplaintOnWarehouseCta": "تقديم شكوى على هذا المستودع",
+  "submitComplaintAboutOrderCta": "تقديم شكوى حول هذا الطلب",
+  "orderComplaintsSectionTitle": "الشكاوى المتعلقة بهذا الطلب",
+  "orderComplaintsEmptyPrompt": "لديك مشكلة بهذا الطلب؟ يمكنك تقديم شكوى وستراجعها الإدارة.",
+  "updateAvailable": "يتوفر تحديث جديد",
+  "updateAvailableMessage": "يتوفر إصدار جديد من Feniq. قم بالتحديث للحصول على أحدث الميزات والتحسينات.",
+  "updateRequired": "تحديث إجباري",
+  "updateRequiredMessage": "إصدار التطبيق الحالي لم يعد مدعوماً. يرجى تحديث التطبيق للمتابعة.",
+  "updateNow": "تحديث الآن",
+  "later": "لاحقاً",
+  "updateOpenStoreFailed": "تعذر تنزيل التحديث أو فتح مثبت أندرويد. تحقق من الاتصال والمساحة المتاحة وأعد المحاولة.",
+  "deliverySealRequiredTitle": "تأكيد التسليم",
+  "deliverySealRequiredMessage": "يطلب هذا المستودع صورة لختم الشحنة قبل إتمام الطلب. التقط صورة واضحة للختم على الطرد.",
+  "takeSealPhoto": "إضافة صورة الختم",
+  "retakeSealPhoto": "إعادة التقاط الصورة",
+  "confirmDeliveryButton": "تأكيد التسليم",
+  "sealPhotoLabel": "صورة ختم التسليم",
+  "deliverySealConfirmedOn": "تم تأكيد التسليم بتاريخ {date}",
+  "@deliverySealConfirmedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDeliverySealPhotoRequired": "يلزم إرفاق صورة الختم لتأكيد التسليم.",
+  "errorInvalidDeliverySealPhoto": "هذا الملف ليس صورة صالحة. الرجاء اختيار صورة أخرى.",
+  "errorOrderNotAwaitingDelivery": "هذا الطلب ليس بانتظار تأكيد التسليم حالياً.",
+  "statementTitle": "كشف الحساب",
+  "statementEmpty": "لا توجد حركات بعد.",
+  "statementOpening": "الرصيد الافتتاحي",
+  "statementCharges": "إجمالي المطالبات",
+  "statementPayments": "المدفوع",
+  "statementReturnCredits": "المرتجعات",
+  "statementReturnCreditApplications": "استخدام رصيد مرتجع (غير نقدي)",
+  "statementKindCharge": "تسليم طلب",
+  "statementKindChargeReversal": "إلغاء تسليم",
+  "statementKindPayment": "دفعة مستلمة",
+  "statementKindPaymentReversal": "عكس دفعة",
+  "statementKindReturnCredit": "رصيد مرتجع",
+  "statementKindReturnCreditReversal": "عكس رصيد مرتجع",
+  "statementKindReturnCreditApplication": "استخدام رصيد مرتجع (غير نقدي)",
+  "statementKindReturnCreditApplicationReversal": "عكس استخدام رصيد مرتجع",
+  "statementKindManualCredit": "إضافة رصيد",
+  "statementKindManualDebit": "إضافة مطالبة",
+  "statementKindOther": "تسوية",
+  "statementInvoiceRef": "فاتورة INV-{number}",
+  "statementPaymentRef": "دفعة PAY-{number}",
+  "creditBalanceShort": "رصيد لك: {amount}",
+  "navOffers": "العروض",
+  "offersAndAdsTitle": "العروض الاستثنائية والإعلانات",
+  "promotionsCountSubtitle": "{count, plural, zero{لا يوجد شيء حالياً} one{عرض واحد حالياً} two{عرضان حالياً} few{{count} عروض حالياً} many{{count} عرضاً حالياً} other{{count} عرض حالياً}}",
+  "promotionsAllTitle": "كل العروض الاستثنائية والسلات",
+  "promotionsFilterAllTypes": "الكل",
+  "promotionsFilterOffers": "عروض استثنائية",
+  "promotionsFilterPackages": "السلات",
+  "promotionsAllWarehouses": "كل المستودعات",
+  "promotionsWarehouseFilterTitle": "تصفية حسب المستودع",
+  "promotionsPackageBadge": "سلة",
+  "promotionsEmptyTitle": "لا توجد عروض استثنائية حالياً",
+  "promotionsEmptyMessage": "ستظهر هنا العروض والسلات من المستودعات.",
+  "promotionsNoFilterResults": "لا يوجد شيء يطابق هذه التصفية.",
+  "promotionsClearFilters": "إزالة التصفية",
+  "promotionsError": "تعذّر تحميل العروض.",
+  "offerDiscountPercent": "خصم {percent}٪",
+  "offerEndsOn": "حتى {date}",
+  "offerPermanent": "عرض دائم",
+  "addToCartFullButton": "إضافة إلى السلة",
+  "warehouseOffersTitle": "العروض الاستثنائية للمستودع",
+  "discountCodeFieldLabel": "كود الخصم",
+  "discountCodeHint": "أدخل كود الخصم",
+  "discountCodeApply": "تطبيق",
+  "discountCodeRemove": "إزالة",
+  "discountCodeApplied": "تم تطبيق الكود {code}",
+  "@discountCodeApplied": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "discountCodeLine": "كود الخصم ({code})",
+  "@discountCodeLine": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "loyaltyDiscountLine": "حسم الولاء من المستودع",
+  "creditUsedLine": "من رصيدك عند المستودع",
+  "discountCodeUpdating": "جارٍ تحديث الخصم",
+  "discountCodeChangedTitle": "تغيّر كود الخصم",
+  "discountCodeRemovedMessage": "{reason} تمت إزالة الكود من السلة، راجع الإجمالي ثم أرسل الطلب من جديد.",
+  "@discountCodeRemovedMessage": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "discountCodeEditedMessage": "تغيّرت قيمة كود الخصم {code}. الخصم الآن {discount} والإجمالي {total}.",
+  "@discountCodeEditedMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "discount": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDiscountCodeInvalid": "كود الخصم غير صحيح.",
+  "errorDiscountCodeNotStarted": "كود الخصم لم يبدأ بعد.",
+  "errorDiscountCodeExpired": "انتهت صلاحية كود الخصم.",
+  "errorDiscountCodeLimitReached": "وصل كود الخصم إلى الحد الأقصى من الاستخدامات.",
+  "errorDiscountCodePharmacyLimitReached": "استخدمت هذا الكود العدد الأقصى المسموح لصيدليتك.",
+  "errorDiscountCodeNotForPharmacy": "هذا الكود غير مخصص لصيدليتك.",
+  "errorDiscountCodeNotForWarehouse": "هذا الكود لا يعمل على طلبات هذا المستودع.",
+  "errorDiscountCodePendingApproval": "كود الخصم بانتظار موافقة الإدارة.",
+  "errorDiscountCodeStopped": "تم إيقاف كود الخصم.",
+  "errorDiscountCodeEdited": "تغيّرت قيمة كود الخصم.",
+  "cartQuoteUnavailable": "تعذّر حساب الإجمالي.",
+  "changePasswordTitle": "تغيير كلمة السر",
+  "changePasswordSubtitle": "اختر كلمة سر جديدة لا يعرفها أحد غيرك.",
+  "changePasswordForcedMessage": "تمت إعادة تعيين كلمة السر من قبل الدعم. اختر كلمة سر جديدة للمتابعة.",
+  "currentPasswordLabel": "كلمة السر الحالية",
+  "currentPasswordForcedLabel": "كلمة السر المؤقتة",
+  "newPasswordLabel": "كلمة السر الجديدة",
+  "confirmNewPasswordLabel": "تأكيد كلمة السر الجديدة",
+  "changePasswordAction": "حفظ كلمة السر الجديدة",
+  "changePasswordSuccess": "تم تغيير كلمة السر، وتم تسجيل الخروج من الأجهزة الأخرى.",
+  "newPasswordSameAsCurrent": "يجب أن تختلف كلمة السر الجديدة عن الحالية.",
+  "errorPasswordUnchanged": "يجب أن تختلف كلمة السر الجديدة عن الحالية.",
+  "errorPasswordMismatch": "كلمتا المرور غير متطابقتين.",
+  "errorInvalidPassword": "كلمة السر لا تحقق الشروط المطلوبة.",
+  "cartOtherWarehousesHint": "لديك سلة لدى كل مستودع من هذه المستودعات، وتُرسل كل سلة كطلب منفصل بفاتورة خاصة:",
+  "submitAllButton": "إرسال كل الطلبات ({count})",
+  "submitAllTitle": "إرسال كل الطلبات؟",
+  "submitAllConfirmation": "سيُرسل طلب منفصل لكل مستودع، ولكل طلب فاتورته:\n{names}",
+  "submitAllDone": "أُرسلت كل الطلبات ({count}).",
+  "submitAllPartial": "أُرسل {sent} من {total}. بقيت الطلبات التي لم تُرسل في السلة مع بيان السبب.",
+  "submitThisWarehouseOnly": "إرسال طلب هذا المستودع فقط",
+  "exceptionalOfferBadge": "عرض استثنائي",
+  "packageContentsTitle": "محتوى السلة",
+  "packageFixedNote": "السلة ثابتة: تُطلب كاملة كما حدّدها المستودع، ويمكنك اختيار عدد النسخ فقط.",
+  "packageShowContents": "عرض محتوى السلة",
+  "packageAddToCart": "إضافة إلى السلة",
+  "repNavPharmacies": "صيدلياتي",
+  "repNavVisits": "زياراتي",
+  "repSearchHint": "ابحث عن صيدلية",
+  "repScanAction": "مسح رمز الزيارة",
+  "repNoPharmaciesTitle": "لا توجد صيدليات معيّنة لك بعد",
+  "repNoPharmaciesSubtitle": "المستودع هو من يسند لك الصيدليات، وتظهر هنا فور إسنادها.",
+  "repNoSearchResults": "لا توجد صيدلية مطابقة لبحثك",
+  "repNeverVisited": "لم تُزَر بعد",
+  "repLastVisitAgo": "{days, plural, =0{آخر زيارة: اليوم} =1{آخر زيارة: أمس} =2{آخر زيارة: منذ يومين} few{آخر زيارة: منذ {days} أيام} many{آخر زيارة: منذ {days} يوماً} other{آخر زيارة: منذ {days} يوم}}",
+  "repMonthOrdersCount": "{count, plural, =0{لا طلبات هذا الشهر} =1{طلب واحد هذا الشهر} =2{طلبان هذا الشهر} few{{count} طلبات هذا الشهر} many{{count} طلباً هذا الشهر} other{{count} طلب هذا الشهر}}",
+  "repStatPharmacies": "الصيدليات",
+  "repStatVisitsWeek": "زيارات 7 أيام",
+  "repStatOrdersMonth": "طلبات الشهر",
+  "repStatSalesMonth": "قيمة طلبات الشهر",
+  "repStatCommissionMonth": "عمولتك هذا الشهر",
+  "repCommissionHint": "عمولتك {rate} من قيمة الطلبات المسلَّمة لصيدلياتك عبر فينيق.",
+  "repOwnerLabel": "المسؤول",
+  "repCallAction": "اتصال",
+  "repLogVisitAction": "سجّل زيارة",
+  "repNoLocationWarning": "هذه الصيدلية لم تحدد موقعها على الخريطة بعد، فلا يمكن توثيق الزيارة عندها.",
+  "repRecentOrders": "آخر الطلبات",
+  "repNoOrdersYet": "لا طلبات من هذه الصيدلية بعد",
+  "repRecentVisits": "آخر زياراتك هنا",
+  "repNoVisitsHere": "لم تزر هذه الصيدلية بعد",
+  "repVisitsTitle": "زياراتي",
+  "repNoVisitsTitle": "لم تسجّل أي زيارة بعد",
+  "repNoVisitsSubtitle": "امسح رمز الصيدلية عند زيارتها لتسجيل الزيارة.",
+  "repVisitVerified": "موثّقة",
+  "repVisitOutOfRange": "خارج النطاق",
+  "repVisitMockLocation": "موقع مزيّف",
+  "repVisitNoPharmacyLocation": "الصيدلية دون موقع",
+  "repDistanceMeters": "على بعد {meters} متر",
+  "repScanTitle": "مسح رمز الزيارة",
+  "repScanHint": "وجّه الكاميرا نحو رمز فينيق الموجود عند الصيدلية.",
+  "repScanNotFeniq": "هذا ليس رمز زيارة من فينيق.",
+  "repScanLocating": "جارٍ تحديد موقعك...",
+  "repScanSubmitting": "جارٍ تسجيل الزيارة...",
+  "repScanVerifiedTitle": "تم توثيق الزيارة",
+  "repScanDuplicateTitle": "سُجّلت هذه الزيارة قبل قليل",
+  "repScanUnverifiedTitle": "سُجّلت الزيارة وهي غير موثّقة",
+  "repScanOutOfRangeMessage": "هاتفك على بعد {meters} متر من الصيدلية. توجّه إلى الصيدلية وامسح الرمز مجدداً ليُوثَّق.",
+  "repScanMockMessage": "هاتفك يُبلّغ عن موقع مزيّف، لذلك لا يمكن توثيق الزيارة.",
+  "repScanNoLocationMessage": "الصيدلية لم تحدد موقعها بعد، لذلك لا يمكن توثيق الزيارة.",
+  "repScanAnother": "مسح رمز آخر",
+  "repScanTryAgain": "حاول مرة أخرى",
+  "repLocationServiceOff": "فعّل خدمة الموقع (GPS) في هاتفك ثم حاول مرة أخرى.",
+  "repLocationDenied": "نحتاج إذن الموقع لتوثيق الزيارة.",
+  "repLocationDeniedForever": "إذن الموقع محظور. اسمح به من إعدادات التطبيق.",
+  "repLocationUnavailable": "تعذّر تحديد موقعك. تأكد أن GPS يعمل وحاول مرة أخرى.",
+  "repOpenSettings": "فتح الإعدادات",
+  "repCameraDenied": "نحتاج إذن الكاميرا لمسح الرمز. اسمح به من إعدادات التطبيق.",
+  "repCameraUnavailable": "تعذّر تشغيل الكاميرا.",
+  "repWarehouseLabel": "المستودع",
+  "repProfileHint": "أنت مسجّل الدخول كمندوب. المستودع هو من يدير صيدلياتك.",
+  "errorRepPharmacyNotAssigned": "هذه الصيدلية غير معيّنة لك.",
+  "errorRepVisitCodeUnknown": "لا توجد صيدلية بهذا الرمز.",
+  "errorRepVisitCodeInvalid": "هذا ليس رمز زيارة من فينيق.",
+  "errorRepInactive": "أوقف المستودع حساب المندوب الخاص بك.",
+  "errorRepInvalidLocation": "تعذّرت قراءة موقعك. حاول مرة أخرى.",
+  "pharmacyVisitCodeTitle": "رمز الزيارة",
+  "pharmacyVisitCodeSubtitle": "للمناديب الذين يزورونك",
+  "pharmacyVisitCodeIntro": "اعرض هذا الرمز لمندوب المستودع ليمسحه عند زيارتك. تُوثَّق الزيارة فقط إذا كان هاتفه عند صيدليتك.",
+  "panelHomeTitle": "لوحة التحكم",
+  "panelHomeGreeting": "أهلاً {name}",
+  "panelHomeBody": "افتح لوحة التحكم لإدارة العمل. ستظهر الأدوات والبيانات المتاحة حسب دور حسابك وصلاحياته.",
+  "panelHomeOpenPanel": "افتح لوحة التحكم",
+  "panelHomeOpenFailed": "تعذّر فتح اللوحة. افتح {url} من المتصفح.",
+  "warehouseNavOrders": "الطلبات",
+  "warehouseNavAccount": "الحساب",
+  "warehouseFilterAll": "الكل",
+  "warehouseMarkDelivered": "تم التسليم",
+  "warehouseConfirmApproveTitle": "هل خرج الطلب للتوصيل؟",
+  "warehouseConfirmApproveBody": "سيخرج الطلب رقم {number} إلى الصيدلية، ولن تتمكن بعدها من تعديل أصنافه.",
+  "warehouseOrderTitle": "طلب رقم {number}",
+  "warehouseOrderItemsCount": "الأصناف: {count}",
+  "warehouseNewOrdersArrived": "{count, plural, =1{وصل طلب جديد} other{وصل {count} طلب جديد}}",
+  "warehouseNewOrdersSeen": "حسناً",
+  "warehouseOrderNewBadge": "جديد",
+  "warehouseNoOrdersTitle": "لا توجد طلبات هنا",
+  "warehouseNoOrdersSubtitle": "تظهر الطلبات الجديدة هنا فور وصولها، ويصلك إشعار بها.",
+  "warehouseSectionPharmacy": "الصيدلية",
+  "warehouseSectionItems": "الأصناف",
+  "warehouseSectionMoney": "المبالغ",
+  "warehouseSectionHistory": "مراحل الطلب",
+  "warehouseSectionNotes": "ملاحظات الصيدلية",
+  "warehouseCall": "اتصال",
+  "warehouseFreeUnits": "+{count} مجاناً",
+  "warehousePackageLine": "ضمن عرض",
+  "warehouseSubtotal": "المجموع",
+  "warehouseDiscounts": "الحسومات",
+  "warehousePharmacyPays": "تدفع الصيدلية",
+  "warehouseFeniqShare": "حصة فينيق",
+  "warehouseYouKeep": "الصافي لك",
+  "warehouseRepCommissionTitle": "عمولة المندوب ({rate}%)",
+  "warehouseRepShare": "للمندوب",
+  "warehouseRepSaving": "توفير لك",
+  "warehouseEditItems": "تعديل الأصناف",
+  "warehouseSaveEdits": "حفظ التعديلات",
+  "warehouseRemoveLine": "حذف",
+  "warehouseRestoreLine": "استرجاع",
+  "warehouseEditHint": "يتم تعديل العروض (الباقات) من لوحة المستودع.",
+  "warehouseAddItem": "إضافة صنف",
+  "warehouseAddItemTitle": "إضافة صنف إلى الطلب",
+  "warehouseAddItemSearchHint": "ابحث باسم الصنف أو الشركة",
+  "warehouseAddItemEmpty": "لا يوجد صنف متوفر بهذا الاسم.",
+  "warehouseAddItemFailed": "تعذّر جلب الأصناف. حاول مرة أخرى.",
+  "warehouseAddItemOnOrder": "موجود في الطلب، عدّل كميته من القائمة.",
+  "warehouseAddItemPriceNote": "السعر قبل العروض. يُحسب السعر النهائي عند الحفظ.",
+  "warehouseAddItemConfirm": "إضافة",
+  "warehouseAddItemBack": "رجوع",
+  "warehouseAddedLine": "جديد",
+  "warehouseAddedLinePriceNote": "قبل العروض",
+  "warehouseAddItemAlreadyOnOrder": "هذا الصنف موجود في الطلب أصلاً. الطلب كما هو الآن.",
+  "warehouseAddItemUnavailable": "هذا الصنف لم يعد متوفراً. اختر غيره.",
+  "warehouseConfirmSaveTitle": "حفظ التعديلات؟",
+  "warehouseConfirmSaveBody": "سيُعاد حساب سعر الطلب، وسيصل إلى الصيدلية إشعار بالتعديل.",
+  "warehouseCannotEmpty": "لا يمكنك حذف كل الأصناف. إذا تعذّر تنفيذ الطلب، تواصل مع الصيدلية.",
+  "warehouseWaitingSeal": "بانتظار صورة الختم من الصيدلية قبل التسليم.",
+  "warehouseHasReturn": "يوجد مرتجع",
+  "warehouseCancelReason": "سبب الإلغاء: {reason}",
+  "warehouseAccountPanelHint": "الأصناف والعروض والمناديب والتقارير في لوحة المستودع.",
+  "warehouseOrderAdvanced": "أصبح الطلب رقم {number}: {status}",
+  "errorCannotRemoveLastItem": "لا يمكنك إزالة آخر صنف من الطلب.",
+  "errorOrderAlreadyAdvanced": "انتقل الطلب إلى مرحلة أخرى. حدّث الصفحة.",
+  "errorOrderNotAdvanceable": "لا يمكن نقل هذا الطلب إلى مرحلة أخرى.",
+  "errorOrderNotEditable": "أُرسل الطلب ولم يعد بإمكانك تعديل أصنافه.",
+  "errorPackageItemsLocked": "تُعدَّل أصناف العرض من لوحة المستودع.",
+  "warehouseNavReturns": "المرتجعات",
+  "warehouseNavAccounts": "الحسابات",
+  "warehouseNavReps": "المناديب",
+  "warehouseReturnTitle": "مرتجع على الطلب رقم {number}",
+  "warehouseReturnNoOrder": "مرتجع",
+  "warehouseReturnUnits": "{count} قطعة",
+  "warehouseNoReturnsTitle": "لا توجد مرتجعات هنا",
+  "warehouseNoReturnsSubtitle": "تظهر طلبات الإرجاع من الصيدليات هنا.",
+  "warehouseReturnPhotos": "الصور",
+  "warehouseReturnPharmacyNotes": "ملاحظات الصيدلية",
+  "warehouseReturnCreditPreview": "عند الموافقة، يُضاف إلى حساب الصيدلية: {amount}",
+  "warehouseReturnCredited": "أُضيف إلى حساب الصيدلية: {amount}",
+  "warehouseReturnApprove": "موافقة",
+  "warehouseReturnReject": "رفض",
+  "warehouseReturnApproveTitle": "الموافقة على المرتجع؟",
+  "warehouseReturnApproveBody": "سيُضاف المبلغ إلى حساب الصيدلية، ولا يمكن عكسه من التطبيق.",
+  "warehouseReturnRejectTitle": "رفض المرتجع",
+  "warehouseReturnRejectHint": "اكتب سبب الرفض، وسيصل إلى الصيدلية.",
+  "warehouseReturnResolved": "أصبح المرتجع: {status}",
+  "warehouseNoAccountsTitle": "لا توجد حسابات بعد",
+  "warehouseNoAccountsSubtitle": "فور تسليم طلب إلى صيدلية، يظهر حسابها هنا.",
+  "warehouseAccountsSearch": "ابحث باسم الصيدلية أو الرقم",
+  "warehouseAccountOwes": "عليها {amount}",
+  "warehouseAccountInCredit": "لها {amount}",
+  "warehouseAccountSettled": "الحساب مسوّى",
+  "warehouseRecordPayment": "سجّل دفعة",
+  "warehouseRecordPaymentTitle": "دفعة من الصيدلية",
+  "warehousePaymentAmount": "المبلغ ({currency})",
+  "warehousePaymentMethod": "طريقة الدفع",
+  "warehousePaymentMethodCash": "نقداً",
+  "warehousePaymentMethodBank": "تحويل",
+  "warehousePaymentMethodCheque": "شيك",
+  "warehousePaymentMethodOther": "أخرى",
+  "warehousePaymentNote": "ملاحظة (اختياري)",
+  "warehousePaymentConfirm": "تسجيل {amount} من {pharmacy}؟",
+  "warehousePaymentRecorded": "تم تسجيل الدفعة.",
+  "warehousePaymentReverseHint": "لعكس دفعة سُجّلت بالخطأ، استخدم لوحة المستودع.",
+  "warehouseNoRepsTitle": "لا يوجد مندوبون بعد",
+  "warehouseNoRepsSubtitle": "أضف مندوباً ليدخل إلى تطبيق Feniq برقم هاتفه وكلمة السر.",
+  "warehouseAddRep": "إضافة مندوب",
+  "warehouseRepName": "الاسم",
+  "warehouseRepPhone": "رقم الهاتف",
+  "warehouseRepPassword": "كلمة السر (8 أحرف أو أكثر)",
+  "warehouseRepRate": "نسبة العمولة (%)",
+  "warehouseRepRateHint": "نصفها للمندوب، وربعها لفينيق، والباقي توفير لك. بين 0 و10.",
+  "warehouseRepInactive": "موقوف",
+  "warehouseRepStats": "{pharmacies} صيدلية · {visits} زيارة في آخر 30 يوماً",
+  "warehouseRepMonth": "هذا الشهر: {orders} طلب · عمولته {amount}",
+  "warehouseRepEditRate": "تعديل العمولة",
+  "warehouseRepEditRateHint": "تنطبق على الطلبات الجديدة فقط.",
+  "warehouseRepDeactivate": "إيقاف المندوب",
+  "warehouseRepActivate": "تفعيل المندوب",
+  "warehouseRepResetPassword": "كلمة سر جديدة",
+  "warehouseRepPasswordReset": "تم تغيير كلمة السر. أبلغ المندوب بها.",
+  "warehouseRepSaved": "تم الحفظ.",
+  "warehouseRepPharmacies": "صيدلياته",
+  "warehouseRepNoPharmacies": "لا توجد صيدليات معه. يتم توزيع الصيدليات من لوحة المستودع.",
+  "warehouseRepVisits": "زياراته",
+  "warehouseRepNoVisits": "لم يسجّل زيارات بعد.",
+  "warehouseRepLastVisit": "آخر زيارة: {date}",
+  "warehouseRepNeverVisited": "لم تتم زيارتها",
+  "warehouseFieldRequired": "هذا الحقل مطلوب",
+  "warehouseInvalidNumber": "اكتب رقماً صحيحاً",
+  "errorInvalidCommissionRate": "يجب أن تكون نسبة العمولة بين 0 و10.",
+  "errorInvalidPaymentAmount": "المبلغ غير صحيح.",
+  "errorInvalidPhoneFormat": "رقم الهاتف غير صحيح.",
+  "errorInvalidRepName": "أدخل اسم المندوب.",
+  "errorNoTradingRelationship": "لا يوجد تعامل بينك وبين هذه الصيدلية حتى الآن.",
+  "errorRepNotFound": "تعذّر العثور على المندوب.",
+  "errorReturnAlreadyResolved": "سبق البتّ في هذا المرتجع. حدّث الصفحة.",
+  "warehouseLoyaltyTitle": "حسم الولاء",
+  "warehouseLoyaltyIntro": "حسم ثابت تمنحه للصيدلية على الطلب بحسب قيمته. أنت تحدد الشرائح وأنت من يدفعه، وتأخذ فينيق حصتها من الباقي بعد الحسم.",
+  "warehouseLoyaltyEnabled": "تفعيل حسم الولاء",
+  "warehouseLoyaltyMin": "إذا كان الطلب من",
+  "warehouseLoyaltyDiscount": "الحسم",
+  "warehouseLoyaltyAddTier": "إضافة شريحة",
+  "warehouseLoyaltySave": "حفظ حسم الولاء",
+  "warehouseLoyaltySaved": "تم حفظ حسم الولاء.",
+  "warehouseLoyaltyExample": "مثال: طلب بقيمة 100,000 أو أكثر ← حسم 2,000.",
+  "warehouseLoyaltyTierError": "يجب أن تكون قيمة الطلب في كل شريحة أكبر من صفر والحسم أصغر منها.",
+  "warehouseLoyaltyOff": "متوقف",
+  "warehouseLoyaltyOnTiers": "مفعّل · {count} شرائح",
+  "warehouseLoyaltyLine": "حسم الولاء",
+  "warehouseCreditUsedLine": "من رصيد الصيدلية",
+  "warehouseRepPharmacyShare": "رصيد للصيدلية",
+  "warehouseRepWarehouseShare": "ربع المستودع",
+  "warehouseRepWarehouseShareToRep": "ربع المستودع (للمندوب)",
+  "warehouseRepShareToRep": "إعطاء ربعي للمندوب",
+  "warehouseRepShareToRepOn": "أصبح ربعك للمندوب في الطلبات الجديدة.",
+  "warehouseRepShareToRepOff": "عاد ربعك إليك في الطلبات الجديدة.",
+  "warehouseRepShareGiven": "ربعك للمندوب",
+  "warehouseRepQuartersHint": "ربع لفينيق، وربع رصيد للصيدلية، وربع للمندوب، والربع الأخير لك أو للمندوب. بين 0 و10.",
+  "errorInvalidLoyaltyTiers": "يجب أن تحتوي كل شريحة على قيمة طلب أكبر من صفر وحسم أقل منها، ولا يجوز تكرار القيمة نفسها في شريحتين.",
+  "errorLoyaltyTiersRequired": "أضف شريحة واحدة على الأقل قبل تفعيل حسم الولاء.",
+  "stageAccepted": "تم القبول",
+  "stageAcceptedDesc": "قبل المستودع طلبك",
+  "warehouseAccept": "قبول",
+  "warehouseSendOnWay": "إرسال للتوصيل",
+  "warehouseCollectTitle": "تسليم الطلب رقم {number}: هل تم تحصيل المبلغ؟",
+  "warehouseCollectTotal": "المبلغ: {amount}",
+  "warehouseCollectFull": "تم استلام المبلغ كاملاً",
+  "warehouseCollectPartial": "دفعة جزئية",
+  "warehouseCollectLater": "الدفع لاحقاً",
+  "warehouseCollectRepCollected": "تم التحصيل عن طريق المندوب",
+  "warehouseCollectCashOnlyHint": "يتعامل هذا المستودع نقداً فقط. عند التحصيل عن طريق المندوب يبقى المبلغ ديناً على الصيدلية إلى أن تُسجَّل الدفعة.",
+  "warehouseCollectPaidLabel": "المبلغ المدفوع الآن ({currency})",
+  "warehouseCollectLeft": "المتبقي: {amount}",
+  "warehouseCollectSave": "تأكيد التسليم وحفظ الدفعة",
+  "warehouseCollectPartialInvalid": "أدخل مبلغاً أكبر من صفر وأقل من المبلغ الكامل.",
+  "warehouseCollectRecorded": "تم التسليم وتسجيل دفعة بقيمة {amount}",
+  "warehouseCollectFailed": "تم التسليم، لكن لم نتأكد من تسجيل المقبوض. أعد تأكيد الدفعة من التنبيه في لوحة المستودع.",
+  "warehouseCollectNote": "دفعة عند تسليم الطلب رقم {number}",
+  "warehouseAccountPurchases": "اشترت {amount}",
+  "warehouseAccountPaid": "دفعت {amount}",
+  "warehouseAccountLastPayment": "آخر دفعة {date}",
+  "warehouseAccountNoPayment": "لم تدفع بعد",
+  "warehouseAccountPayFull": "دفع كامل",
+  "warehouseAccountPayPartial": "دفعة جزئية",
+  "warehouseAccountPayFullConfirm": "تسجيل دفعة نقدية {amount}؟",
+  "warehouseAccountPayOwes": "عليها: {amount}",
+  "warehouseAccountPaySave": "سجّل الدفعة",
+  "warehouseAccountPayInvalid": "اكتب مبلغاً أكبر من صفر وأقل من المبلغ المطلوب.",
+  "warehouseAccountPayRecorded": "تم تسجيل دفعة {amount}",
+  "warehouseAccountPayFailed": "لم نتأكد من تسجيل الدفعة. أعد المحاولة لتأكيد نفس الدفعة بأمان.",
+  "warehouseVoiceTitle": "تسجيل دفعة بالصوت",
+  "warehouseVoiceHint": "قل مثلاً: «صيدلية النور دفعت خمسين ألف» أو «صيدلية الأمل دفعت المبلغ كامل».",
+  "warehouseVoiceSpeak": "اضغط وتحدّث",
+  "warehouseVoiceStop": "إيقاف",
+  "warehouseVoiceHeard": "ما تم سماعه (يمكنك تعديله)",
+  "warehouseVoiceNoMic": "الصوت غير متاح على هذا الهاتف. اكتب الجملة في الخانة.",
+  "warehouseVoiceNotUnderstood": "لم نفهم الجملة. جرّب: اسم الصيدلية + دفعت + المبلغ.",
+  "warehouseVoiceNoPharmacy": "لم نجد هذه الصيدلية. عدّل الاسم.",
+  "warehouseVoiceOwes": "عليها {amount}",
+  "warehouseVoiceWillRecord": "ستُسجَّل دفعة {amount}",
+  "warehouseVoiceLeftAfter": "سيبقى عليها {amount}",
+  "warehouseVoiceCannotRecord": "المبلغ لا يتوافق مع حساب هذه الصيدلية (إما صفر وإما أكبر من المطلوب).",
+  "warehouseVoiceConfirm": "تأكيد وتسجيل",
+  "warehouseSummaryTitle": "ملخص المستودع",
+  "warehouseSummaryToday": "اليوم",
+  "warehouseSummaryWeek": "آخر 7 أيام",
+  "warehouseSummaryMonth": "هذا الشهر",
+  "warehouseSummarySales": "المبيعات",
+  "warehouseSummaryCollections": "التحصيل",
+  "warehouseSummaryReturns": "المرتجعات",
+  "warehouseSummaryTotalDebts": "إجمالي الديون",
+  "warehouseSummaryInvoices": "{count} فاتورة",
+  "warehouseSummaryPayments": "{count} دفعة",
+  "warehouseSummaryDebtors": "{count} صيدلية عليها دين",
+  "warehouseSummaryCreditHeld": "رصيد الصيدليات لديك: {amount}",
+  "warehouseSummaryChangeUp": "زيادة {percent}% عن الفترة السابقة",
+  "warehouseSummaryChangeDown": "نقصان {percent}% عن الفترة السابقة",
+  "warehouseSummaryChangeFlat": "مثل الفترة السابقة",
+  "warehouseSummaryChangeNew": "لم يكن هناك شيء في الفترة السابقة",
+  "warehouseSummaryTopBuyers": "أكثر الصيدليات شراءً",
+  "warehouseSummaryTopDebtors": "أكبر الديون",
+  "warehouseSummaryNoBuyers": "لا توجد مبيعات في هذه الفترة.",
+  "warehouseSummaryNoDebtors": "لا توجد ديون.",
+  "warehouseSummaryDeliveredNote": "تُحتسب في المبيعات الطلبات المسلَّمة فقط.",
+  "paymentUnconfirmed": "لم نتأكد من تسجيل الدفعة. أعد المحاولة لتأكيد نفس الدفعة بأمان.",
+  "dataLastUpdated": "آخر تحديث: {time}",
+  "dataCached": "البيانات المعروضة من آخر تحديث ناجح.",
+  "@dataLastUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownloading": "جارٍ تنزيل التحديث",
+  "updateInstallPermission": "اسمح لفينيق بتثبيت التطبيقات من شاشة إعدادات أندرويد، ثم ارجع واضغط «تحديث الآن». لن تحتاج لتنزيل الملف مرة أخرى.",
+  "updateCancelDownload": "إلغاء التنزيل",
+  "offlineCatalogsReady": "محفوظ للتصفح بلا إنترنت: {ready}/{total}",
+  "@offlineCatalogsReady": {
+    "placeholders": {
+      "ready": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineCatalogsSaving": "جارٍ حفظ الكتالوجات على هذا الجهاز…",
+  "offlineCatalogsRetry": "لم يكتمل الحفظ. تحتاج إنترنت ومساحة كافية؛ النسخة السابقة محفوظة.",
+  "offlineCatalogsLastSync": "آخر مزامنة: {time}",
+  "@offlineCatalogsLastSync": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "locationPermissionPurpose": "السماح بالموقع يساعدنا على تحديد موقع الصيدلية والتحقق من الزيارة عند مسح رمزها. يمكنك التصفح دون منحه؛ لا نتتبع تحركاتك في الخلفية.",
+  "locationPermissionPermanent": "إذن الموقع موقوف. افتح إعدادات التطبيق واسمح بالموقع أثناء الاستخدام لتتمكن من إثبات الزيارة.",
+  "locationServiceDisabled": "خدمة الموقع غير مفعّلة. فعّل GPS قبل تسجيل الزيارة.",
+  "locationOpenSettings": "فتح الإعدادات",
+  "locationAllow": "السماح بالموقع",
+  "repVisitLocationUnapproved": "موقع الصيدلية بانتظار الاعتماد",
+  "repVisitPoorAccuracy": "دقة الموقع غير كافية",
+  "repVisitStaleLocation": "قراءة الموقع قديمة",
+  "repScanLocationUnapprovedMessage": "لم يُعتمد موقع هذه الصيدلية بعد. تواصل مع إدارة فينيق لتثبيته؛ هذه المحاولة لا تُحتسب زيارة مؤكدة.",
+  "repScanPoorAccuracyMessage": "دقة GPS غير كافية. اقترب من مدخل الصيدلية أو مكان مفتوح ثم أعد المسح.",
+  "repScanStaleLocationMessage": "انتهت صلاحية قراءة الموقع. فعّل الوقت التلقائي والموقع في الهاتف ثم أعد المسح للحصول على قراءة جديدة.",
+  "warehouseLoyaltyMode": "طريقة الولاء",
+  "warehouseLoyaltyPerOrder": "حسب قيمة الطلب الواحد",
+  "warehouseLoyaltyMonthly": "حسب مجموع المشتريات الشهرية",
+  "warehouseMonthlyLoyaltyHelp": "تُجمع الفواتير المسلّمة بقيمتها الصافية بعد الحسومات والرصيد، ضمن شهر بتوقيت دمشق. يُضاف فرق الحافز مرة واحدة لرصيد الطلب القادم. المرتجعات تخفض الاستحقاق، وإذا صُرف الحافز يُسوّى من حوافز الولاء القادمة دون المساس بعمولة الصيدلية أو تسجيل دين نقدي. تُثبّت شرائح الشهر عند أول تسليم فيه.",
+  "pharmacyMonthlyLoyaltyProgress": "مشترياتك المسلّمة هذا الشهر: {amount}. يُضاف فرق حافز الولاء بعد التسليم لرصيد طلبك القادم؛ المرتجعات تخفض الاستحقاق.",
+  "@pharmacyMonthlyLoyaltyProgress": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "warehouseMonthlyLoyaltyExample": "مثال: مشتريات مسلّمة صافية 100,000 → رصيد 1,000؛ وعند 200,000 → مجموع رصيد 5,000، أي فرق إضافي 4,000.",
+  "warehouseMonthlyLoyaltyMin": "مجموع الشهر من",
+  "warehouseMonthlyLoyaltyReward": "الرصيد المستحق",
+  "pharmacyMonthlyLoyaltyOffset": "حافز مرتجع صُرف سابقاً: {amount}، سيُسوّى من حوافز الولاء القادمة؛ ليس ديناً نقدياً.",
+  "@pharmacyMonthlyLoyaltyOffset": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLoyaltyChanged": "تغيّرت إعدادات الولاء. ارجع وأعد فتح الإعدادات قبل الحفظ.",
+  "warehouseInsightsTitle": "أداء المستودع والمتابعة",
+  "warehouseInsightsScope": "هذه الأرقام تخص عمليات فينيق فقط. صافي المبيعات بعد المرتجعات لا يعني الربح؛ لا يشمل تكلفة البضاعة أو المصاريف.",
+  "warehouseInsightsNetSales": "صافي المبيعات",
+  "warehouseInsightsCollections": "التحصيل",
+  "warehouseInsightsReturns": "المرتجعات",
+  "warehouseInsightsDebts": "الديون الحالية",
+  "warehouseInsightsTrend": "المبيعات والتحصيل عبر الأيام",
+  "warehouseInsightsInspectDay": "اختر يوماً لعرض أرقامه",
+  "warehouseInsightsPeriod": "الفترة",
+  "warehouseInsightsRefresh": "تحديث",
+  "warehouseInsightsAsOf": "آخر تحديث:",
+  "warehouseInsightsDamascus": "توقيت دمشق",
+  "warehouseInsightsAging": "أعمار الديون — بالأيام",
+  "warehouseInsightsAgingMethod": "تُسوّى الحركات الأقدم أولاً. المرتجع يُنقص فاتورته الأصلية، وإلغاء الدفعة يعيد عمر الدين الأصلي. هذا تقدير للمتابعة؛ الدفعات غير مربوطة بفواتير محددة.",
+  "warehouseInsightsDailyTable": "جدول التفاصيل اليومية",
+  "warehouseInsightsDate": "التاريخ",
+  "warehouseInsightsPharmacy": "الصيدلية",
+  "warehouseInsightsPhone": "الهاتف",
+  "warehouseInsightsCity": "المدينة",
+  "warehouseInsightsDays": "الأيام",
+  "warehouseInsightsAction": "المتابعة",
+  "warehouseInsightsOpenStatement": "فتح الكشف",
+  "warehouseInsightsOpenStatements": "كشوف الحسابات",
+  "warehouseInsightsSettings": "مدة متابعة الديون والانقطاع",
+  "warehouseInsightsOverdueDays": "يتأخر الدين بعد — يوم",
+  "warehouseInsightsInactiveDays": "صيدلية دون طلب منذ — يوم",
+  "warehouseInsightsSaveSettings": "حفظ المدة",
+  "warehouseInsightsEmpty": "لا توجد حالات تستدعي المتابعة بهذه المدة.",
+  "warehouseInsightsLoadMore": "عرض المزيد",
+  "warehouseInsightsInactiveFeature": "هذه الميزات غير مفعلة للمستودع. تواصل مع فينيق لتفعيلها.",
+  "warehouseInsightsNoAlerts": "لا توجد حالات تستدعي التنبيه الآن.",
+  "warehouseInsightsOverview": "نظرة عامة",
+  "warehouseInsightsOverdue": "ديون متأخرة",
+  "warehouseInsightsInactive": "صيدليات منقطعة",
+  "warehouseInsightsAlerts": "تنبيهات المتابعة",
+  "warehouseInsightsInvalidDays": "اختر مدة من 1 إلى 180 يوماً.",
+  "warehouseInsightsSaved": "تم حفظ مدة المتابعة.",
+  "warehouseInsightsResults": "النتائج: {count}",
+  "@warehouseInsightsResults": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "warehouseInsightsNoPreviousOrder": "لا توجد طلبات سابقة؛ المدة منذ تعيين الصيدلية.",
+  "errorFeatureUnavailable": "هذه الميزات غير مفعلة للمستودع. تواصل مع فينيق لتفعيلها.",
+  "errorFollowUpChanged": "تغيّرت مدة المتابعة. حدّث الصفحة قبل الحفظ.",
+  "warehouseInsightsAlertOrders": "طلبات معلّقة منذ 48 ساعة: {count}",
+  "@warehouseInsightsAlertOrders": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "warehouseInsightsAlertReturns": "مرتجعات بانتظار القرار منذ 48 ساعة: {count}",
+  "@warehouseInsightsAlertReturns": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "warehouseInsightsAlertOverdue": "صيدليات لها مبالغ متأخرة: {count}",
+  "@warehouseInsightsAlertOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "warehouseInsightsAlertInactive": "صيدليات بحاجة متابعة طلباتها: {count}",
+  "@warehouseInsightsAlertInactive": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "warehouseInsightsScopeShort": "عمليات فينيق فقط؛ صافي المبيعات ليس الربح.",
+  "warehouseInsightsAbout": "عن هذه الأرقام",
+  "warehouseInsightsOverdueAmount": "المبلغ المتأخر",
+  "deliveryTitle": "مناطق ومواعيد التوزيع",
+  "deliveryExplanation": "فعّل المواعيد بعد ضبط المناطق وربط الصيدليات. التقدير بتوقيت دمشق بهامش ±12 ساعة ويثبت عند إرسال الطلب؛ ليس ضماناً لساعة وصول محددة.",
+  "deliveryEnable": "إظهار موعد التوصيل للصيدلي",
+  "deliveryFeatureOff": "الميزة غير مفعلة في اشتراك المستودع. المواعيد السابقة تبقى محفوظة.",
+  "deliveryZoneName": "اسم منطقة التوزيع",
+  "deliveryPreparation": "مهلة التجهيز بالساعات",
+  "deliveryZoneActive": "المنطقة فعالة",
+  "deliveryDay": "يوم الانطلاق",
+  "deliveryDepartureTime": "وقت الانطلاق — دمشق",
+  "deliveryArrivalHours": "ساعات الوصول بعد الانطلاق",
+  "deliveryCutoffHours": "إغلاق الطلب قبل الانطلاق بساعات",
+  "deliveryAddTrip": "إضافة يوم توزيع",
+  "deliveryRemoveTrip": "حذف يوم التوزيع",
+  "deliveryExceptions": "استثناءات الأيام",
+  "deliveryDate": "التاريخ — YYYY-MM-DD",
+  "deliveryCancelTrip": "إلغاء توزيع هذا اليوم",
+  "deliveryRemoveException": "حذف الاستثناء",
+  "deliveryAddException": "إضافة استثناء",
+  "deliveryPauseZone": "إيقاف المنطقة",
+  "deliveryAddZone": "إضافة منطقة",
+  "deliverySave": "حفظ الجدول",
+  "deliverySaved": "تم الحفظ",
+  "deliveryReload": "إعادة تحميل الإعدادات",
+  "deliveryAssignTitle": "ربط الصيدليات بمناطق التوزيع",
+  "deliveryAssignHint": "احفظ الجدول أولاً، ثم ابحث عن الصيدلية وحدد منطقتها. هذا الربط لا يخفي المستودعات من الكتالوج.",
+  "deliverySearch": "اسم الصيدلية أو الهاتف",
+  "deliverySearchButton": "بحث",
+  "deliveryUnassigned": "دون منطقة — الموعد غير محدد",
+  "deliveryPaused": "موقوفة",
+  "deliveryArrivalTitle": "التوصيل المتوقع",
+  "deliveryUnavailable": "موعد التوصيل غير محدد لهذه الصيدلية حالياً.",
+  "deliveryPreview": "تقدير أولي؛ يثبت الموعد عند إرسال الطلب.",
+  "deliveryRange": "متوقع بين",
+  "deliveryLate": "تأخر عن نافذة الوصول؛ تواصل مع المستودع. انتهاء الوقت لا يعني تسليم الطلب.",
+  "deliveryDelivered": "تم التسليم",
+  "deliveryCancelled": "الطلب ملغى — انتهى تقدير الوصول",
+  "deliveryUntil": "الوقت المتبقي لنهاية النافذة",
+  "deliveryReschedule": "تعديل موعد هذا الطلب",
+  "deliveryNewTime": "الموعد الجديد — توقيت دمشق",
+  "deliveryReason": "سبب تعديل الموعد — يظهر للصيدلي",
+  "deliveryChanged": "تم تعديل الموعد",
+  "deliveryInvalid": "راجع أسماء المناطق والأيام والأوقات. الساعات من 0 إلى 168، وساعات الوصول حتى 72. لا تكرر اليوم في المنطقة.",
+  "deliveryUnsaved": "لديك تعديلات غير محفوظة. احفظها أو أعد تحميل الإعدادات قبل ربط الصيدليات.",
+  "deliveryNoResults": "لا توجد صيدليات مطابقة",
+  "deliveryDays0": "الأحد",
+  "deliveryDays1": "الاثنين",
+  "deliveryDays2": "الثلاثاء",
+  "deliveryDays3": "الأربعاء",
+  "deliveryDays4": "الخميس",
+  "deliveryDays5": "الجمعة",
+  "deliveryDays6": "السبت",
+  "deliveryHoursMinutes": "{hours} ساعة و {minutes} دقيقة",
+  "@deliveryHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "warehouseInsightsUnknownAge": "رصيد دون عمر فاتورة موثق؛ داخل إجمالي الدين، وخارج شرائح التأخر حتى يتوفر تاريخ موثوق.",
+  "manualAddressLabel": "العنوان التفصيلي",
+  "areaNameLabel": "المنطقة أو القرية",
+  "optionalLocationLabel": "موقع الصيدلية على الخريطة (اختياري)",
+  "registrationUnconfirmed": "لم نتمكن من تأكيد نتيجة التسجيل. قد يكون حسابك أُنشئ؛ جرّب تسجيل الدخول بنفس الهاتف وكلمة المرور قبل إعادة التسجيل.",
+  "editProfileTitle": "تعديل بيانات الصيدلية",
+  "saveProfileButton": "حفظ البيانات",
+  "launchUnknown": "تعذر التحقق من مرحلة التشغيل. يمكنك التصفح؛ إرسال الطلبات متوقف حتى عودة الاتصال.",
+  "launchPreparing": "التسجيل والتصفح متاحان. استقبال الطلبات لم يبدأ بعد.",
+  "launchRetry": "إعادة التحقق",
+  "featurePreferencesTitle": "تفضيلات الميزات",
+  "featurePreferencesHelp": "تشغيل التفضيل لا يمنح حقاً جديداً. تبقى الإتاحة حسب صلاحيات حسابك وحقوق المستودع وإعدادات المنصة. المحاسبة المتقدمة قيد الاعتماد؛ القبض الأساسي يبقى للمحاسب.",
+  "featurePreferencesOwnerOnly": "تعديل هذه التفضيلات متاح لصاحب المستودع فقط.",
+  "featurePreferencesSaved": "تم حفظ التفضيلات وتحديث الإتاحة.",
+  "featurePreferencesAvailable": "متاحة حالياً",
+  "featurePreferencesUnavailable": "غير متاحة حالياً",
+  "featurePreferencesReason": "سبب التعديل",
+  "featurePreferencesSave": "حفظ التفضيلات",
+  "featurePreferencesRepTracking": "متابعة زيارات المندوب",
+  "featurePreferencesLoyalty": "الولاء",
+  "featurePreferencesAccounting": "المحاسبة المتقدمة — نطاقها قيد الاعتماد",
+  "featurePreferencesSalesReports": "تقارير المبيعات",
+  "featurePreferencesOwnerInsights": "تقرير المالك",
+  "featurePreferencesOverdue": "الديون المتأخرة",
+  "featurePreferencesInactive": "الصيدليات المنقطعة",
+  "featurePreferencesAlerts": "تنبيهات المالك داخل الشاشة",
+  "featurePreferencesDelivery": "جدولة التوصيل",
+  "errorFeatureControlChanged": "تغيّرت إعدادات الميزات. أعد تحميلها قبل الحفظ.",
+  "appPermissionsTitle": "صلاحيات التطبيق",
+  "appPermissionsIntro": "هنا كل ما يطلبه فينيق من هاتفك وسبب ذلك. لا نطلب إلا ما نحتاجه، ويمكنك تغيير أي إذن من هنا.",
+  "appPermissionsWhy": "لماذا؟",
+  "permNotificationsTitle": "الإشعارات",
+  "permNotificationsWhyWarehouse": "ليصلك صوت واهتزاز مع كل طلب جديد، حتى والتطبيق مغلق.",
+  "permNotificationsWhyOther": "ليصلك إشعار عند تغيّر حالة طلبك أو ظهور عرض جديد.",
+  "permBatteryTitle": "بلا قيود على البطارية",
+  "permBatteryWhy": "يؤدي توفير البطارية في أجهزة شاومي وهواوي وسامسونج إلى تجميد التطبيق وتأخير إشعارات الطلبات. هذا الخيار يضمن وصولها في وقتها.",
+  "permAutostartTitle": "التشغيل التلقائي",
+  "permAutostartWhy": "في هذا الهاتف مفتاح «تشغيل تلقائي» مغلق من المصنع. فعّله لفينيق لتصل الإشعارات بعد إغلاق التطبيق أو إعادة تشغيل الهاتف.",
+  "permAutostartSteps": "في شاومي: الإعدادات ← التطبيقات ← إدارة التطبيقات ← Feniq ← فعّل «التشغيل التلقائي»، وفي «توفير البطارية» اختر «بلا قيود».",
+  "permLocationTitle": "الموقع",
+  "permLocationWhy": "لتحديد مكان الصيدلية على الخريطة، ولتسجيل زيارات المندوب ومسار السائق.",
+  "permBackgroundLocationTitle": "الموقع في الخلفية",
+  "permBackgroundLocationWhy": "فقط أثناء رحلة توزيع جارية، ليبقى موقعك محدَّثاً والهاتف في الجيب. اختر «السماح طوال الوقت».",
+  "permCameraTitle": "الكاميرا",
+  "permCameraWhy": "لتصوير المرتجعات وختم التسليم ومسح رمز الزيارة. الصور من المعرض لا تحتاج إذناً.",
+  "permMicrophoneTitle": "المايكروفون",
+  "permMicrophoneWhy": "لتسجيل الدفعة بالصوت بدل الكتابة.",
+  "permStateGranted": "مفعّلة",
+  "permStateDenied": "غير مفعّلة",
+  "permStateBlocked": "مرفوضة، فعّلها من الإعدادات",
+  "permStateUnknown": "تحقق بنفسك",
+  "permActionEnable": "تفعيل",
+  "permActionOpenSettings": "فتح الإعدادات",
+  "permActionOpenPage": "فتح الصفحة",
+  "permAutostartOpenFailed": "تعذّر فتح الصفحة. افتحها من الإعدادات حسب الخطوات.",
+  "pushDelayedBannerText": "قد تتأخر إشعارات الطلبات على هذا الهاتف.",
+  "pushDelayedBannerAction": "إصلاح",
+  "invoicePdfAction": "حفظ الفاتورة PDF",
+  "invoicePdfShare": "مشاركة أو حفظ في الملفات",
+  "invoicePdfShareHint": "واتساب، Drive، أو «الملفات» في هاتفك",
+  "invoicePdfPrint": "طباعة أو «حفظ كـ PDF»",
+  "invoicePdfFailed": "تعذّر تجهيز الفاتورة. حاول مرة أخرى.",
+  "invoicePdfItem": "الصنف",
+  "invoicePdfQuantity": "الكمية",
+  "invoicePdfUnitPrice": "سعر الوحدة",
+  "invoicePdfLineTotal": "المجموع",
+  "invoicePdfFree": "مجاني",
+  "invoicePdfFrom": "المستودع: {name}",
+  "invoicePdfTo": "الصيدلية: {name}",
+  "invoicePdfFooter": "فاتورة من تطبيق فينيق",
+  "invoicePdfTitle": "فاتورة",
+  "warehouseAutoDeliverHours": "{hours, plural, =1{سيُسجَّل مُسلَّماً تلقائياً بعد ساعة} =2{سيُسجَّل مُسلَّماً تلقائياً بعد ساعتين} few{سيُسجَّل مُسلَّماً تلقائياً بعد {hours} ساعات} other{سيُسجَّل مُسلَّماً تلقائياً بعد {hours} ساعة}}",
+  "warehouseAutoDeliverMinutes": "{minutes, plural, =1{سيُسجَّل مُسلَّماً تلقائياً بعد دقيقة} =2{سيُسجَّل مُسلَّماً تلقائياً بعد دقيقتين} few{سيُسجَّل مُسلَّماً تلقائياً بعد {minutes} دقائق} other{سيُسجَّل مُسلَّماً تلقائياً بعد {minutes} دقيقة}}",
+  "warehouseAutoDeliverDue": "سيُسجَّل مُسلَّماً تلقائياً خلال ساعة",
+  "warehouseAutoDeliverExplain": "إذا لم تسجّل التسليم بنفسك، سيعلّم النظام الطلب مُسلَّماً تلقائياً بعد يوم من خروجه، ويُسجَّل مبلغه ديناً على الصيدلية. تأجيل موعد التوصيل لا يوقف هذا العدّاد.",
+  "dailyReceiptsTitle": "مقبوضات اليوم",
+  "dailyReceiptsNet": "الصافي",
+  "dailyReceiptsReceived": "المقبوض: {amount} · عدد الدفعات {count}",
+  "dailyReceiptsReversed": "الملغى: −{amount}",
+  "dailyReceiptsNone": "لم يُقبض أي مبلغ اليوم.",
+  "dailyReceiptsFailed": "تعذّر تحميل مقبوضات اليوم.",
+  "dailyReceiptsCash": "نقداً",
+  "dailyReceiptsTransfer": "تحويل",
+  "dailyReceiptsCheque": "شيك",
+  "dailyReceiptsOther": "غير ذلك",
+  "dailyReceiptsRoleOwner": "مدير",
+  "dailyReceiptsRoleAccountant": "محاسب",
+  "dailyReceiptsRoleLegacy": "حساب المستودع",
+  "dailyReceiptsToday": "اليوم",
+  "dailyReceiptsYesterday": "أمس",
+  "dailyReceiptsVsYesterday": "الصافي مقارنة بالأمس",
+  "orderPipelineTitle": "الطلبات الآن",
+  "orderPipelinePending": "بانتظار الموافقة",
+  "orderPipelineAccepted": "مقبولة",
+  "orderPipelineOnTheWay": "في الطريق",
+  "orderPipelineDelivered": "سُلّمت اليوم",
+  "orderPipelineStale": "بانتظار الموافقة منذ أكثر من 48 ساعة: {count}",
+  "orderPipelineFailed": "تعذّر تحميل طلبات اليوم.",
+  "orderPipelineNone": "لا توجد طلبات مفتوحة، ولم يُسلَّم شيء اليوم.",
+  "warehouseInsightsAgeBand": "من {from} إلى {to} يوماً",
+  "warehouseInsightsAgeBandOver": "{from} يوماً فأكثر"
+}

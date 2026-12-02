@@ -1,0 +1,105 @@
+# عمليات المالك على قاعدة الإنتاج، يشغّلها Claude بدل ما عمار يفوت على لوحة
+# الأدمن (قرار عمار 2026-12-01: «إنت بتعملهن، أنا بقلك شو بدي»).
+# كل مهمة بتستدعي نفس الخدمة اللي بتستدعيها لوحة الأدمن، بنفس القواعد.
+#
+#   purge-preview     شو رح ينحذف (ما بيكتب شي)، وبيعطي planToken
+#   purge-execute     الحذف نفسه: بدّه planToken من المعاينة، وبيرفض إذا ما
+#                     في نسخة احتياطية ناجحة (Database backup) بآخر 3 ساعات
+#   catalog-import    استيراد كتالوج الأدمن من ملف xlsx بالريبو
+#   warehouse-import  استيراد أصناف وأسعار مستودع (برقم صاحبه) من ملف xlsx بالريبو
+#   warehouse-logo    لوغو مستودع (برقم صاحبه) من صورة png/jpg/webp بالريبو
+#   warehouse-featured-manufacturers  الشركات اللي بتطلع أول بقائمة المستودع (NAMES، برقم صاحبه)
+#
+# الأسرار: MONGODB_URI، وCLOUDINARY_* للوغو (موجودين). النتيجة بملخص التشغيل (JSON)، بلا كلمات سر.
+name: Ops
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'المهمة'
+        type: choice
+        options: [purge-preview, purge-execute, catalog-import, warehouse-import, warehouse-logo, warehouse-featured-manufacturers]
+        required: true
+      scope:
+        description: 'نطاق الحذف (all = كل المستودعات، demo = التجريبية التلاتة)'
+        type: choice
+        options: [all, demo]
+        default: all
+      plan_token:
+        description: 'planToken من purge-preview (للحذف بس)'
+        required: false
+      file:
+        description: 'مسار الملف بالريبو (xlsx للاستيراد، صورة للوغو)'
+        required: false
+      warehouse_phone:
+        description: 'رقم صاحب المستودع (لاستيراد أصنافه)'
+        required: false
+      names:
+        description: 'الشركات اللي بتطلع أول بقائمة المستودع، بالترتيب (مفصولة بفاصلة؛ فاضي = بلا ترتيب)'
+        required: false
+      confirm_new_manufacturers:
+        description: 'شركات جديدة موافَق عليها (مفصولة بفاصلة)'
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+# One production operation at a time.
+concurrency:
+  group: ops-production
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: A fresh backup before any delete
+        if: inputs.task == 'purge-execute'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '3 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          last=$(gh api "repos/${{ github.repository }}/actions/workflows/db-backup.yml/runs?status=success&per_page=1" \
+            --jq '.workflow_runs[0].updated_at // ""')
+          echo "Last successful backup: ${last:-none}"
+          if [ -z "$last" ] || [[ "$last" < "$since" ]]; then
+            echo "::error::No successful Database backup in the last 3 hours. Run it first."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --omit=dev
+
+      - name: Run the task
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          # Image storage, for warehouse-logo (the same secrets "Link
+          # manufacturer logos" uses).
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+          # The config insists on a secret this script never uses for tokens.
+          JWT_SECRET: ${{ github.run_id }}-${{ github.run_attempt }}-ops-only-not-used-for-tokens-pad
+          TASK: ${{ inputs.task }}
+          SCOPE: ${{ inputs.scope }}
+          PLAN_TOKEN: ${{ inputs.plan_token }}
+          FILE: ${{ inputs.file }}
+          WAREHOUSE_PHONE: ${{ inputs.warehouse_phone }}
+          CONFIRM_NEW_MANUFACTURERS: ${{ inputs.confirm_new_manufacturers }}
+          NAMES: ${{ inputs.names }}
+        run: |
+          if [ -z "$MONGODB_URI" ]; then echo "::error::Add the MONGODB_URI repository secret."; exit 1; fi
+          node scripts/ops/run.js

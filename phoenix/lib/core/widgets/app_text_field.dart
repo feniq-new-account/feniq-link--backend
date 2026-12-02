@@ -1,0 +1,148 @@
+import 'package:feniq/core/utils/number_input.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../constants/app_colors.dart';
+import '../constants/app_padding.dart';
+import '../constants/app_radius.dart';
+import '../constants/app_sizes.dart';
+import '../extensions/build_context_extensions.dart';
+import 'package:feniq/generated/app_localizations.dart';
+
+/// The eye button a password [AppTextField] shows; tests find it by this key.
+const appTextFieldVisibilityToggleKey = Key('appTextField.visibilityToggle');
+
+// Label sits above the field (not floating inside its border, Material's
+// default) - every field in the reference design uses this shape, and it
+// reads more clearly in Arabic than a floating label does. `hint` is the
+// grey example text shown inside the empty field itself (e.g. "مثال: ...") -
+// optional, so existing call sites that don't pass one just render label +
+// plain field, same behavior as before.
+//
+// A password field (obscureText) gets an eye button at its end that shows and
+// hides what was typed, so a mistyped password can be seen before submitting.
+// A caller that passes its own suffixIcon keeps it and manages visibility
+// itself (registration_view.dart does).
+class AppTextField extends StatefulWidget {
+  const AppTextField({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.hint,
+    this.obscureText = false,
+    this.validator,
+    this.keyboardType,
+    this.inputFormatters,
+    this.prefixIcon,
+    this.suffixIcon,
+    this.maxLines = 1,
+    this.onChanged,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String? hint;
+  final bool obscureText;
+  final String? Function(String?)? validator;
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
+  final Widget? prefixIcon;
+  final Widget? suffixIcon;
+  final int maxLines;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  State<AppTextField> createState() => _AppTextFieldState();
+}
+
+class _AppTextFieldState extends State<AppTextField> {
+  bool _revealed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final obscured = widget.obscureText && !_revealed;
+    final suffixIcon =
+        widget.suffixIcon ??
+        (widget.obscureText
+            ? IconButton(
+                key: appTextFieldVisibilityToggleKey,
+                // Read without `!`: the field is also used outside the app's
+                // localizations (tests, previews), where it has no label.
+                tooltip: _revealed
+                    ? AppLocalizations.of(context)?.hidePassword
+                    : AppLocalizations.of(context)?.showPassword,
+                onPressed: () => setState(() => _revealed = !_revealed),
+                icon: Icon(
+                  _revealed ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                  color: AppColors.textSecondaryOf(context),
+                ),
+              )
+            : null);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.label,
+          style: context.textTheme.bodySmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: AppColors.textSecondaryOf(context),
+          ),
+        ),
+        const SizedBox(height: AppSizes.spacingXSmall),
+        TextFormField(
+          controller: widget.controller,
+          obscureText: obscured,
+          keyboardType: widget.keyboardType,
+          inputFormatters:
+              !widget.obscureText &&
+                  (widget.keyboardType?.index == TextInputType.number.index ||
+                      widget.keyboardType == TextInputType.phone)
+              ? [const WesternDigitsFormatter(), ...?widget.inputFormatters]
+              : widget.inputFormatters,
+          validator: widget.validator,
+          onChanged: widget.onChanged,
+          maxLines: widget.obscureText ? 1 : widget.maxLines,
+          style: context.textTheme.bodyMedium,
+          decoration: InputDecoration(
+            hintText: widget.hint,
+            hintStyle: context.textTheme.bodyMedium?.copyWith(
+              color: AppColors.textSecondaryOf(context).withValues(alpha: 0.7),
+            ),
+            prefixIcon: widget.prefixIcon,
+            suffixIcon: suffixIcon,
+            isDense: true,
+            // Same content padding and minHeight floor regardless of
+            // maxLines, so single-line fields all render at exactly
+            // AppSizes.inputHeight - a multi-line field just grows past
+            // that floor as needed, it never shrinks below it either.
+            contentPadding: AppPadding.input,
+            constraints: const BoxConstraints(minHeight: AppSizes.inputHeight),
+            filled: true,
+            fillColor: AppColors.surfaceOf(context),
+            border: OutlineInputBorder(
+              borderRadius: AppRadius.small,
+              borderSide: BorderSide(color: AppColors.borderOf(context)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: AppRadius.small,
+              borderSide: BorderSide(color: AppColors.borderOf(context)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: AppRadius.small,
+              borderSide: BorderSide(color: AppColors.primaryOf(context), width: 1.5),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: AppRadius.small,
+              borderSide: BorderSide(color: AppColors.errorOf(context)),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: AppRadius.small,
+              borderSide: BorderSide(color: AppColors.errorOf(context), width: 1.5),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

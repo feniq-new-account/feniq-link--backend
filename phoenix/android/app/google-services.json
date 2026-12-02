@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "79724749557",
+    "project_id": "feniq-link",
+    "storage_bucket": "feniq-link.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:79724749557:android:c385d0425e36259e0ddbbc",
+        "android_client_info": {
+          "package_name": "com.example.phoenix"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAil1ufVTR5ahQse2Mnu7z5Fw3hFcsf1E0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:79724749557:android:8c8c8ff7f90566960ddbbc",
+        "android_client_info": {
+          "package_name": "com.feniq.link"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAil1ufVTR5ahQse2Mnu7z5Fw3hFcsf1E0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

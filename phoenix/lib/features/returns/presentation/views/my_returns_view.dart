@@ -1,0 +1,745 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:feniq/core/widgets/app_refresh_indicator.dart';
+import 'package:feniq/core/constants/app_colors.dart';
+import 'package:feniq/core/constants/app_radius.dart';
+import 'package:feniq/core/constants/app_sizes.dart';
+import 'package:feniq/core/error/error_translator.dart';
+import 'package:feniq/core/extensions/build_context_extensions.dart';
+import 'package:feniq/core/theme/app_text_theme.dart';
+import 'package:feniq/core/utils/currency_formatter.dart';
+import 'package:feniq/core/utils/date_formatter.dart';
+import 'package:feniq/core/widgets/app_dialog.dart';
+import 'package:feniq/core/widgets/app_skeleton.dart';
+import 'package:feniq/core/widgets/app_snackbar.dart';
+import 'package:feniq/core/widgets/failure_widget.dart';
+import 'package:feniq/core/widgets/status_badge.dart';
+import 'package:feniq/features/returns/data/models/return_model.dart';
+import 'package:feniq/features/returns/data/models/returnable_order_model.dart';
+import 'package:feniq/features/returns/presentation/managers/my_returns_cubit.dart';
+import 'package:feniq/features/returns/presentation/managers/my_returns_state.dart';
+import 'package:feniq/features/returns/presentation/widgets/request_return_sheet.dart';
+import 'package:feniq/features/returns/presentation/widgets/return_list_tile.dart';
+import 'package:feniq/core/widgets/full_text.dart';
+
+// Extra room under the scrolling content so the floating "Request Return"
+// button never sits on top of the last card or a page-level empty/error
+// state.
+const double _kFabClearance = 96;
+
+class MyReturnsView extends StatefulWidget {
+  const MyReturnsView({super.key});
+
+  @override
+  State<MyReturnsView> createState() => _MyReturnsViewState();
+}
+
+class _MyReturnsViewState extends State<MyReturnsView> with SingleTickerProviderStateMixin {
+  final _scrollController = ScrollController();
+  // The two sections of this page - the pharmacy's own return requests and
+  // the delivered orders still eligible for one - are shown as two tabs.
+  // Held in the State so the selected tab survives cubit rebuilds.
+  late final TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.maxScrollExtent > 0 && position.pixels >= position.maxScrollExtent * 0.8) {
+      context.read<MyReturnsCubit>().loadMore();
+    }
+  }
+
+  Future<void> _edit(BuildContext context, ReturnModel returnRequest) async {
+    final result = await showRequestReturnSheet(
+      context,
+      orderId: returnRequest.orderId,
+      existingReturn: returnRequest,
+    );
+    if (result != null && context.mounted) {
+      context.read<MyReturnsCubit>().load();
+    }
+  }
+
+  // Reuses the same sheet the order-tracking screen opens - it loads the
+  // order's own items from orderId, so nothing extra has to be threaded in.
+  Future<void> _requestReturn(BuildContext context, ReturnableOrderModel order) async {
+    final result = await showRequestReturnSheet(context, orderId: order.id);
+    if (result != null && context.mounted) {
+      context.read<MyReturnsCubit>().load();
+    }
+  }
+
+  // The floating "Request Return" action. It is only a new entry point into
+  // the exact flow the eligible-order cards below already use (_requestReturn
+  // -> showRequestReturnSheet): pick an order when there's more than one,
+  // skip straight to the sheet when there's exactly one, and explain when
+  // there are none.
+  Future<void> _startReturnFromFab(BuildContext context) async {
+    final l10n = context.l10n;
+    final orders = context.read<MyReturnsCubit>().state.returnableOrders;
+
+    if (orders.isEmpty) {
+      AppSnackbar.show(context, l10n.noEligibleOrdersForReturn);
+      return;
+    }
+    if (orders.length == 1) {
+      await _requestReturn(context, orders.first);
+      return;
+    }
+
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final selected = await showModalBottomSheet<ReturnableOrderModel>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.spacingLarge,
+                AppSizes.spacingSmall,
+                AppSizes.spacingLarge,
+                AppSizes.spacingSmall,
+              ),
+              child: Text(
+                l10n.selectOrderForReturnTitle,
+                style: sheetContext.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+            for (final order in orders)
+              ListTile(
+                leading: Icon(Icons.storefront_outlined, color: AppColors.textOf(sheetContext)),
+                title: Text(l10n.returnableOrderNumber('${order.orderNumber}')),
+                subtitle: FullText(
+                  (isArabic ? order.warehouseNameAr : order.warehouseNameEn) ??
+                      order.warehouseNameAr ??
+                      order.warehouseNameEn ??
+                      ''),
+                trailing: Text(formatSyp(order.finalPrice, l10n.currencySuffix)),
+                onTap: () => Navigator.pop(sheetContext, order),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (selected != null && context.mounted) {
+      await _requestReturn(context, selected);
+    }
+  }
+
+  Future<void> _delete(BuildContext context, ReturnModel returnRequest) async {
+    final l10n = context.l10n;
+    final cubit = context.read<MyReturnsCubit>();
+
+    await AppDialog.show(
+      context: context,
+      title: l10n.deleteReturnConfirmTitle,
+      content: l10n.deleteReturnConfirmMessage,
+      actionLabel: l10n.deleteReturnButton,
+      // AppDialog's own action button already pops this confirmation dialog
+      // - an extra Navigator.pop(context) here has nothing left of its own
+      // to pop and throws, silently aborting this callback before delete()
+      // ever runs.
+      onAction: () => cubit.delete(returnRequest.id),
+    );
+  }
+
+  // Tab 1: the pharmacy's own return requests (paginated). Same list, same
+  // per-row actions and same pull-to-refresh as before - only lifted into a
+  // tab.
+  Widget _buildMyReturnsTab(BuildContext context, MyReturnsState state) {
+    if (state.returns.isEmpty) {
+      return AppRefreshIndicator(
+        onRefresh: () => context.read<MyReturnsCubit>().load(),
+        child: _EmptyReturns(onRequest: () => _startReturnFromFab(context)),
+      );
+    }
+
+    final rows = <Widget>[
+      for (final returnRequest in state.returns)
+        ReturnListTile(
+          returnRequest: returnRequest,
+          onEdit: returnRequest.isPending ? () => _edit(context, returnRequest) : null,
+          onDelete: returnRequest.isPending ? () => _delete(context, returnRequest) : null,
+        ),
+      _PaginationFooter(hasMore: state.hasMore, isLoadingMore: state.isLoadingMore),
+    ];
+
+    return AppRefreshIndicator(
+      onRefresh: () => context.read<MyReturnsCubit>().load(),
+      child: ListView.separated(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.spacingMedium,
+          AppSizes.spacingMedium,
+          AppSizes.spacingMedium,
+          _kFabClearance,
+        ),
+        itemCount: rows.length,
+        separatorBuilder: (context, index) => const SizedBox(height: AppSizes.spacingSmall),
+        itemBuilder: (context, index) => rows[index],
+      ),
+    );
+  }
+
+  // Tab 2: delivered orders still inside the 48-hour return window. Same
+  // cards, same request action, same pull-to-refresh - only lifted into a
+  // tab, with the section's supporting line kept as a lead-in.
+  Widget _buildReturnableTab(BuildContext context, MyReturnsState state) {
+    final l10n = context.l10n;
+
+    if (state.returnableOrders.isEmpty) {
+      return AppRefreshIndicator(
+        onRefresh: () => context.read<MyReturnsCubit>().load(),
+        child: const _ReturnableEmpty(),
+      );
+    }
+
+    return AppRefreshIndicator(
+      onRefresh: () => context.read<MyReturnsCubit>().load(),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.spacingMedium,
+          AppSizes.spacingMedium,
+          AppSizes.spacingMedium,
+          _kFabClearance,
+        ),
+        children: [
+          Text(
+            l10n.returnableSectionSubtitle,
+            style: context.textTheme.bodySmall?.copyWith(color: AppColors.textSecondaryOf(context)),
+          ),
+          const SizedBox(height: AppSizes.spacingMedium),
+          for (final order in state.returnableOrders) ...[
+            _ReturnableOrderCard(order: order, onRequest: () => _requestReturn(context, order)),
+            const SizedBox(height: AppSizes.spacingSmall),
+          ],
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Scaffold(
+      backgroundColor: AppColors.surfaceOf(context),
+      appBar: AppBar(
+        backgroundColor: AppColors.navyOf(context),
+        foregroundColor: Colors.white,
+        toolbarHeight: 64,
+        title: BlocBuilder<MyReturnsCubit, MyReturnsState>(
+          buildWhen: (previous, current) => previous.returns.length != current.returns.length,
+          builder: (context, state) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FullText(l10n.returnsTitle, minScale: 0.6),
+                FullText(
+                  l10n.returnsCountSubtitle(state.returns.length),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.normal, color: Colors.white70), minScale: 0.6),
+              ],
+            );
+          },
+        ),
+      ),
+      // Section 6.9: the "Request Return" action, now a floating button at the
+      // bottom of the screen instead of a per-card button. Hidden only during
+      // the very first load, when there's nothing to act on yet.
+      floatingActionButton: BlocBuilder<MyReturnsCubit, MyReturnsState>(
+        buildWhen: (previous, current) => previous.status != current.status,
+        builder: (context, state) {
+          final firstLoad = state.status == MyReturnsStatus.initial ||
+              (state.status == MyReturnsStatus.loading &&
+                  state.returns.isEmpty &&
+                  state.returnableOrders.isEmpty);
+          if (firstLoad) return const SizedBox.shrink();
+          return FloatingActionButton.extended(
+            onPressed: () => _startReturnFromFab(context),
+            backgroundColor: AppColors.primaryOf(context),
+            foregroundColor: AppColors.onPrimaryOf(context),
+            icon: const Icon(Icons.assignment_return_rounded),
+            label: Text(l10n.requestReturnAction),
+          );
+        },
+      ),
+      body: BlocConsumer<MyReturnsCubit, MyReturnsState>(
+        listenWhen: (previous, current) =>
+            current.loadMoreErrorMessage != null &&
+            previous.loadMoreErrorMessage != current.loadMoreErrorMessage,
+        listener: (context, state) {
+          AppSnackbar.show(
+            context,
+            translateErrorCode(l10n, state.loadMoreErrorCode, state.loadMoreErrorMessage!),
+            actionLabel: l10n.retryButton,
+            onAction: () => context.read<MyReturnsCubit>().loadMore(),
+          );
+        },
+        builder: (context, state) {
+          if (state.status == MyReturnsStatus.initial ||
+              (state.status == MyReturnsStatus.loading && state.returns.isEmpty)) {
+            return const SkeletonCardList(
+              key: ValueKey('returnsLoadingSkeleton'),
+              lines: 2,
+              padding: EdgeInsets.fromLTRB(
+                AppSizes.spacingMedium,
+                AppSizes.spacingMedium,
+                AppSizes.spacingMedium,
+                _kFabClearance,
+              ),
+            );
+          }
+          if (state.status == MyReturnsStatus.error && state.returns.isEmpty) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: _kFabClearance),
+              child: FailureWidget(
+                message: translateErrorCode(l10n, state.errorCode, state.errorMessage ?? l10n.errorState),
+                onRetry: () => context.read<MyReturnsCubit>().load(),
+              ),
+            );
+          }
+
+          // The two sections are now tabs - only the active tab's content is
+          // shown. Both read the same already-loaded state.
+          return Column(
+            children: [
+              _ReturnsTabBar(controller: _tabController),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _buildMyReturnsTab(context, state),
+                    _buildReturnableTab(context, state),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+// The two-tab selector at the top of the page - navy indicator + navy active
+// label on the app's surface, matching the rest of the Feniq palette in
+// both light and dark mode. Labels wrap to two lines rather than clip on a
+// narrow phone.
+class _ReturnsTabBar extends StatelessWidget {
+  const _ReturnsTabBar({required this.controller});
+
+  final TabController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Material(
+      color: AppColors.backgroundOf(context),
+      child: TabBar(
+        controller: controller,
+        labelColor: AppColors.textOf(context),
+        unselectedLabelColor: AppColors.textSecondaryOf(context),
+        indicatorColor: AppColors.textOf(context),
+        indicatorWeight: 3,
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: AppColors.borderOf(context),
+        labelStyle: context.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+        unselectedLabelStyle: context.textTheme.titleSmall?.copyWith(fontWeight: AppTextTheme.semiBold),
+        tabs: [
+          Tab(
+            height: 52,
+            child: Text(
+              l10n.myReturnsListSectionTitle,
+              textAlign: TextAlign.center,
+            ),
+          ),
+          Tab(
+            height: 52,
+            child: Text(
+              l10n.returnableSectionTitle,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PaginationFooter extends StatelessWidget {
+  const _PaginationFooter({required this.hasMore, required this.isLoadingMore});
+
+  final bool hasMore;
+  final bool isLoadingMore;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoadingMore) {
+      // One more card-shaped placeholder at the tail of the list, so the next
+      // page arrives into the shape it is about to fill rather than under a
+      // spinner.
+      return const Padding(
+        padding: EdgeInsets.only(top: AppSizes.spacingSmall),
+        child: SkeletonPulse(child: SkeletonListCard(lines: 2)),
+      );
+    }
+    if (!hasMore) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSizes.spacingSmall),
+        child: Center(
+          child: Text(
+            context.l10n.noMoreResultsText,
+            style: context.textTheme.bodySmall?.copyWith(color: AppColors.textSecondaryOf(context)),
+          ),
+        ),
+      );
+    }
+    return const SizedBox.shrink();
+  }
+}
+
+// Tab 1's empty state: a friendly icon, a short title, one line of
+// explanation and the same "Request Return" action the FAB triggers.
+class _EmptyReturns extends StatelessWidget {
+  const _EmptyReturns({required this.onRequest});
+
+  final VoidCallback onRequest;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.spacingLarge,
+                AppSizes.spacingLarge,
+                AppSizes.spacingLarge,
+                _kFabClearance + AppSizes.spacingLarge,
+              ),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(
+                        color: AppColors.textOf(context).withValues(alpha: 0.08),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.assignment_return_outlined,
+                        size: 44,
+                        color: AppColors.textOf(context),
+                      ),
+                    ),
+                    const SizedBox(height: AppSizes.spacingMedium),
+                    Text(
+                      l10n.noReturnsYet,
+                      style: context.textTheme.titleLarge,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppSizes.spacingSmall),
+                    Text(
+                      l10n.noReturnsYetHint,
+                      style: context.textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSecondaryOf(context),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppSizes.spacingLarge),
+                    FilledButton.icon(
+                      onPressed: onRequest,
+                      icon: const Icon(Icons.assignment_return_rounded, size: 18),
+                      label: Text(l10n.requestReturnAction),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primaryOf(context),
+                        foregroundColor: AppColors.onPrimaryOf(context),
+                        shape: const RoundedRectangleBorder(borderRadius: AppRadius.medium),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSizes.spacingLarge,
+                          vertical: 14,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+// Tab 2's empty state: no delivered order is currently inside the return
+// window. Scrollable so pull-to-refresh still works on a short screen.
+class _ReturnableEmpty extends StatelessWidget {
+  const _ReturnableEmpty();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.spacingLarge,
+                AppSizes.spacingLarge,
+                AppSizes.spacingLarge,
+                _kFabClearance + AppSizes.spacingLarge,
+              ),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(
+                        color: AppColors.textOf(context).withValues(alpha: 0.08),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.autorenew_rounded,
+                        size: 44,
+                        color: AppColors.textOf(context),
+                      ),
+                    ),
+                    const SizedBox(height: AppSizes.spacingMedium),
+                    Text(
+                      l10n.noReturnableOrdersTitle,
+                      style: context.textTheme.titleLarge,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppSizes.spacingSmall),
+                    Text(
+                      l10n.returnableSectionSubtitle,
+                      style: context.textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSecondaryOf(context),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ReturnableOrderCard extends StatelessWidget {
+  const _ReturnableOrderCard({required this.order, required this.onRequest});
+
+  final ReturnableOrderModel order;
+  final VoidCallback onRequest;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    // Orange once the window is nearly up, so a card about to expire reads
+    // differently at a glance from one with a day and a half left.
+    final accent = order.isEndingSoon
+        ? AppColors.primaryOf(context)
+        : AppColors.textOf(context);
+    final warehouseName =
+        (isArabic ? order.warehouseNameAr : order.warehouseNameEn) ??
+        order.warehouseNameAr ??
+        order.warehouseNameEn ??
+        '';
+    final shownItems = order.items.take(3).toList();
+    final hiddenCount = order.items.length - shownItems.length;
+    final itemsText = shownItems
+        .map((item) => item.displayName)
+        .join(isArabic ? '، ' : ', ');
+
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceElevatedOf(context),
+        borderRadius: AppRadius.large,
+        border: Border.all(
+          color: order.isEndingSoon
+              ? accent.withValues(alpha: 0.6)
+              : AppColors.borderOf(context),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // A thin accent strip pins the card's urgency to its top edge.
+          Container(height: 3, color: accent),
+          Padding(
+            padding: const EdgeInsets.all(AppSizes.spacingMedium),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.storefront_rounded, size: 18, color: AppColors.textOf(context)),
+                    const SizedBox(width: AppSizes.spacingXSmall),
+                    Expanded(
+                      child: FullText(
+                        warehouseName,
+                        style: context.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    ),
+                    const SizedBox(width: AppSizes.spacingSmall),
+                    _OrderNumberPill(label: l10n.returnableOrderNumber('${order.orderNumber}')),
+                  ],
+                ),
+                const SizedBox(height: AppSizes.spacingXSmall),
+                Row(
+                  children: [
+                    Icon(Icons.event_outlined, size: 14, color: AppColors.textSecondaryOf(context)),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: FullText(
+                        l10n.returnableDeliveredOnLabel(DateFormatter.formatDate(order.deliveredAt)),
+                        style: context.textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondaryOf(context),
+                        )),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSizes.spacingSmall),
+                Divider(color: AppColors.borderOf(context), height: 1),
+                const SizedBox(height: AppSizes.spacingSmall),
+                if (itemsText.isNotEmpty)
+                  Text(
+                    itemsText,
+                    style: context.textTheme.bodyMedium,
+                  ),
+                if (hiddenCount > 0) ...[
+                  const SizedBox(height: AppSizes.spacingXSmall),
+                  Text(
+                    l10n.returnableMoreItems('$hiddenCount'),
+                    style: context.textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondaryOf(context),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSizes.spacingMedium),
+                FullText(
+                  formatSyp(order.finalPrice, l10n.currencySuffix),
+                  style: context.textTheme.titleSmall?.copyWith(
+                    color: AppColors.textOf(context),
+                    fontWeight: FontWeight.w800,
+                  )),
+                const SizedBox(height: AppSizes.spacingSmall),
+                Row(
+                  children: [
+                    Icon(Icons.timer_outlined, size: 16, color: accent),
+                    const SizedBox(width: AppSizes.spacingXSmall),
+                    Flexible(
+                      child: FullText(
+                        l10n.returnableHoursLeft('${order.hoursRemaining}'),
+                        style: context.textTheme.bodySmall?.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w700,
+                        )),
+                    ),
+                    if (order.isEndingSoon) ...[
+                      const SizedBox(width: AppSizes.spacingSmall),
+                      StatusBadge(
+                        label: l10n.returnableEndingSoon,
+                        tone: StatusBadgeTone.pending,
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: AppSizes.spacingMedium),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: onRequest,
+                    icon: const Icon(Icons.assignment_return_rounded, size: 18),
+                    label: Text(l10n.returnableRequestButton),
+                    style: ElevatedButton.styleFrom(
+                      // Navy by day. At night navy is the card's own fill, so the button
+                      // takes the brand orange with the dark ink that reads on it.
+                      backgroundColor: context.isDarkMode ? AppColors.primaryOf(context) : AppColors.navyOf(context),
+                      foregroundColor: context.isDarkMode ? AppColors.onPrimaryOf(context) : Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: const RoundedRectangleBorder(borderRadius: AppRadius.small),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OrderNumberPill extends StatelessWidget {
+  const _OrderNumberPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceOf(context),
+        borderRadius: AppRadius.full,
+        border: Border.all(color: AppColors.borderOf(context)),
+      ),
+      child: Text(
+        label,
+        style: context.textTheme.bodySmall?.copyWith(
+          color: AppColors.textSecondaryOf(context),
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
