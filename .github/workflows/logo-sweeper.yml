@@ -4,6 +4,9 @@
 name: Logo sweeper
 
 on:
+  push:
+    branches-ignore: [main, logo-sweep-data]
+    paths: [tools/logo-sweeper/brands.json, tools/logo-sweeper/sweep.py, .github/workflows/logo-sweeper.yml]
   workflow_dispatch:
     inputs:
       only:
