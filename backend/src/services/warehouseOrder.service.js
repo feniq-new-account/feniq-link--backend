@@ -16,9 +16,12 @@ const { financialReadSnapshot } = require('../utils/financialReadSnapshot');
 const notificationService = require('./notification.service');
 const {
   bonusSnapshotFor,
+  bonusSnapshotForTerms,
   advertisementDiscountSyp,
   rollUpOrderMoney,
 } = require('./order.service');
+const { bonusTermsFor } = require('../utils/bonus');
+const { loadBonusGifts } = require('./bonusGift.service');
 const { getRate } = require('./exchangeRate.service');
 const { applyResolvedIdentity } = require('./productCatalog.service');
 const {
@@ -107,7 +110,7 @@ async function listOrdersForWarehouse(
   const [items, pharmacies, reviews] = await Promise.all([
     // serializeOrderItem (list variant) reads everything but savingsUsd.
     OrderItem.find({ orderId: { $in: orderIds } })
-      .select('orderId productId productNameAr productNameEn manufacturerAr manufacturerEn quantity unitPrice discountPrice packageGroupId freeQuantity bonusApplied'),
+      .select('orderId productId productNameAr productNameEn manufacturerAr manufacturerEn quantity unitPrice discountPrice packageGroupId freeQuantity bonusApplied gift'),
     // serializePharmacy (auth.viewmodel) field set.
     Pharmacy.find({ _id: { $in: pharmacyIds } })
       .select('nameAr nameEn ownerName address city phone verificationPhoto'),
@@ -365,7 +368,7 @@ async function getOrderDetailForWarehouse(orderId, warehouseId, session = null) 
   }
 
   const items = await OrderItem.find({ orderId: order._id })
-    .select('productId productNameAr productNameEn manufacturerAr manufacturerEn quantity unitPrice discountPrice savingsUsd packageGroupId freeQuantity bonusApplied').session(session);
+    .select('productId productNameAr productNameEn manufacturerAr manufacturerEn quantity unitPrice discountPrice savingsUsd packageGroupId freeQuantity bonusApplied gift').session(session);
   const pharmacy = await Pharmacy.findById(order.pharmacyId)
     .select('nameAr nameEn ownerName address city phone verificationPhoto').session(session);
   const returnRequest = await Return.findOne({ orderId: order._id }).select('_id').session(session);
@@ -605,8 +608,9 @@ async function editOrderItemsInTransaction(orderId, warehouseId, userId, payload
     line.quantity = quantity;
     // Catalog overhaul Phase 8 (owner decision): the free units follow the
     // new quantity, under the bonus terms frozen on this line at order time -
-    // never the product's current ones.
-    Object.assign(line, bonusSnapshotFor(line.bonusTiers, quantity));
+    // never the product's current ones. A gift line keeps its gift product
+    // and recounts it per whole `buy` (2026-12-02); an older line has none.
+    Object.assign(line, bonusSnapshotFor(line.bonusTiers, quantity, line.gift?.productId ? line.gift : null));
   }
   const changedExisting = updateItems
     .filter(({ orderItemId }) => !removeIdSet.has(orderItemId))
@@ -712,6 +716,7 @@ async function editOrderItemsInTransaction(orderId, warehouseId, userId, payload
     ]);
     // The one deterministic "offer for this product" (offer.service.js).
     const offerByProductId = offerMapFor(offers);
+    const giftById = await loadBonusGifts(products, warehouseId, { session });
 
     const newItemsData = addItems.map((item) => {
       const product = productById.get(item.productId);
@@ -742,8 +747,10 @@ async function editOrderItemsInTransaction(orderId, warehouseId, userId, payload
         unitPrice,
         discountPrice,
         savingsUsd,
-        // A line added now takes the product's bonus as it is now.
-        ...bonusSnapshotFor(product.bonuses, item.quantity),
+        // A line added now takes the product's bonus as it is now - a
+        // running bonus offer's, or a gift in another product while that
+        // gift is available - exactly as checkout would (bonusTermsFor).
+        ...bonusSnapshotForTerms(bonusTermsFor(product, offer, giftById), item.quantity),
       };
     });
     newItems = await OrderItem.insertMany(newItemsData, { session });

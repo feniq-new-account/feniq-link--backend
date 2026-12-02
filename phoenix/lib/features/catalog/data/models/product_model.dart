@@ -32,6 +32,7 @@ class ProductModel {
     this.unit,
     this.bonuses = const [],
     this.regularBonuses = const [],
+    this.giftBonus,
   });
 
   final String id;
@@ -103,6 +104,10 @@ class ProductModel {
   // The product's own bonus. Differs from [bonuses] only while a bonus offer
   // runs ("10+3 instead of 10+2").
   final List<BonusTier> regularBonuses;
+  // A bonus paid in another product ("6+1 نيو كريب كيور", 2026-12-02). While
+  // it is set [bonuses] is empty: the server keeps `bonuses` for free units of
+  // this product only. Null when there is none, or the gift is unavailable.
+  final GiftBonus? giftBonus;
 
   /// The lira price of one unit at [usdToSyp] - see core/utils/pricing.dart.
   int? finalSypAt(double? usdToSyp) => displayedPriceSyp(
@@ -167,6 +172,7 @@ class ProductModel {
       unit: json['unit'] as String?,
       bonuses: BonusTier.listFromJson(json['bonuses']),
       regularBonuses: BonusTier.listFromJson(json['regularBonuses']),
+      giftBonus: GiftBonus.fromJson(json['giftBonus']),
     );
   }
 }

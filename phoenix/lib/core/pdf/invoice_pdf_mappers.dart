@@ -15,6 +15,7 @@ InvoicePdfHeaders _headers(AppLocalizations l10n) => InvoicePdfHeaders(
       unitPrice: l10n.invoicePdfUnitPrice,
       lineTotal: l10n.invoicePdfLineTotal,
       free: l10n.invoicePdfFree,
+      gift: l10n.invoicePdfGift,
     );
 
 /// The pharmacy's own order (order tracking) - mirrors OrderInvoiceSection.
@@ -37,6 +38,8 @@ InvoicePdfData pharmacyInvoicePdf(AppLocalizations l10n, OrderModel order, {requ
           manufacturer: item.displayManufacturer,
           quantity: item.quantity,
           freeQuantity: item.freeQuantity,
+          giftName: item.gift?.displayName,
+          giftQuantity: item.gift?.quantity ?? 0,
           unitPriceSyp: item.discountPrice,
           lineTotalSyp: item.lineTotal,
         ),
@@ -77,6 +80,8 @@ InvoicePdfData warehouseInvoicePdf(AppLocalizations l10n, WarehouseOrderDetail o
           manufacturer: englishFirstOrNull(item.manufacturerEn, item.manufacturerAr),
           quantity: item.quantity,
           freeQuantity: item.freeQuantity,
+          giftName: item.gift?.displayName,
+          giftQuantity: item.gift?.quantity ?? 0,
           unitPriceSyp: item.discountPrice,
           lineTotalSyp: item.lineTotal,
         ),

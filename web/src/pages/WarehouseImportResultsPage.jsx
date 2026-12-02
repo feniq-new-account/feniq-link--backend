@@ -172,7 +172,10 @@ function ReviewRow({ batchId, row, units, onResolved }) {
   const touched = useRef(false);
 
   const needsUnit = row.reasons.includes('unknown_unit');
-  const needsBonus = row.reasons.includes('bad_bonus');
+  // An unreadable bonus, or one naming a gift ("6+1 نيو كريب كيور") that is
+  // not exactly one of the warehouse's products: the bonus text is fixed here
+  // (resent as is, it is matched again - the gift may exist by now).
+  const needsBonus = row.reasons.includes('bad_bonus') || row.reasons.includes('unknown_bonus_product');
   const needsDate = row.reasons.includes('bad_date');
   const needsCurrency = row.reasons.includes('missing_currency') || row.reasons.includes('unknown_currency');
   const isDuplicate = row.reasons.includes('duplicate_in_file');
@@ -213,7 +216,7 @@ function ReviewRow({ batchId, row, units, onResolved }) {
       await fn();
       onResolved();
     } catch (err) {
-      setError(err.message);
+      setError(err?.code === 'INVALID_BONUS_PRODUCT' ? t('importResults.errorBonusProduct') : err.message);
       setBusy(false);
     }
   };
@@ -256,7 +259,11 @@ function ReviewRow({ batchId, row, units, onResolved }) {
           {needsBonus && (
             <label>
               {t('importResults.bonus')}
-              <input value={bonus} onChange={(e) => setBonus(e.target.value)} placeholder="10+1" />
+              <input
+                value={bonus}
+                onChange={(e) => setBonus(e.target.value)}
+                placeholder={row.reasons.includes('unknown_bonus_product') ? t('importResults.bonusGiftPlaceholder') : '10+1'}
+              />
             </label>
           )}
           {needsDate && (

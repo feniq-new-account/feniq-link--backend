@@ -24,7 +24,9 @@ OrderModel _pharmacyOrder() => OrderModel.fromJson({
           'manufacturerAr': 'جي إس كي', 'quantity': 2, 'unitPrice': 10000, 'discountPrice': 9000,
           'lineTotal': 18000, 'freeQuantity': 1},
         {'id': 'i2', 'productId': 'p2', 'productNameAr': 'سيتامول', 'quantity': 3,
-          'unitPrice': 4000, 'discountPrice': 4000, 'lineTotal': 12000},
+          'unitPrice': 4000, 'discountPrice': 4000, 'lineTotal': 12000,
+          // A bonus paid in another product (2026-12-02).
+          'gift': {'productId': 'g1', 'nameAr': 'نيو كريب كيور', 'nameEn': null, 'quantity': 1}},
       ],
     });
 
@@ -37,7 +39,8 @@ WarehouseOrderDetail _warehouseOrder() => WarehouseOrderDetail.fromJson({
         'repCommission': {'rate': 0.02, 'repAmount': 300, 'feniqAmount': 600},
         'items': [
           {'id': 'i1', 'productNameAr': 'بنادول', 'productNameEn': 'Panadol', 'quantity': 2,
-            'unitPrice': 10000, 'discountPrice': 9000, 'freeQuantity': 1},
+            'unitPrice': 10000, 'discountPrice': 9000, 'freeQuantity': 1,
+            'gift': {'productId': 'g1', 'nameAr': 'نيو كريب كيور', 'nameEn': null, 'quantity': 2}},
         ],
       },
     });
@@ -80,6 +83,12 @@ void main() {
     }
     expect(data.lines.first.name, 'Panadol');
     expect(data.lines.first.freeQuantity, 1);
+    // The gift is printed under its line, never priced.
+    expect(data.lines.first.giftQuantity, 0);
+    expect(data.lines.last.giftName, 'نيو كريب كيور');
+    expect(data.lines.last.giftQuantity, 1);
+    expect(data.lines.last.lineTotalSyp, 12000);
+    expect(data.headers.gift, 'هدية');
     expect(data.totals.map((t) => t.amountSyp).toList(), [30000, -1500, -500, 28000]);
     expect(data.totals.last.emphasized, isTrue);
     // Subtotal minus every discount row lands exactly on the total.
@@ -91,6 +100,8 @@ void main() {
     final data = warehouseInvoicePdf(l10n, _warehouseOrder(), arabic: true);
     expect(data.toLabel, 'الصيدلية: صيدلية النور');
     expect(data.lines.single.lineTotalSyp, 18000);
+    expect(data.lines.single.giftName, 'نيو كريب كيور');
+    expect(data.lines.single.giftQuantity, 2);
     final labels = data.totals.map((t) => t.label).toList();
     expect(labels, isNot(contains(l10n.warehouseFeniqShare)));
     expect(labels, isNot(contains(l10n.warehouseRepShare)));

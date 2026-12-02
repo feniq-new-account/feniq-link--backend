@@ -1011,9 +1011,15 @@ async function readImportWorkbook(file, { explicitMapping = null, savedMapping =
     }
 
     if (parsedRow.bonusGiven) {
-      const bonus = parseBonus(raw.bonus);
-      if (bonus.ok) parsedRow.bonuses = bonus.tiers;
-      else parsedRow.problems.push('bad_bonus');
+      // "6+1 نيو كريب كيور": a bonus paid in another of the warehouse's
+      // products (2026-12-02) - the name is resolved by the import itself.
+      const bonus = parseBonus(raw.bonus, { allowGift: true });
+      if (bonus.ok) {
+        parsedRow.bonuses = bonus.tiers;
+        parsedRow.bonusGiftName = bonus.giftName;
+      } else {
+        parsedRow.problems.push('bad_bonus');
+      }
     }
 
     for (const [field, kind] of [['productionDate', 'production'], ['expiryDate', 'expiry']]) {

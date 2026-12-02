@@ -93,6 +93,7 @@ async function fulfil(request, catalogItem, adminId, session) {
     unitGiven: Boolean(request.unit),
     bonuses: request.bonuses.map((tier) => ({ buy: tier.buy, free: tier.free })),
     bonusGiven: true,
+    bonusProductId: request.bonusProductId ?? null,
     productionDate: request.productionDate ?? undefined,
     expiryDate: request.expiryDate ?? undefined,
   });

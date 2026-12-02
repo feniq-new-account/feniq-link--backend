@@ -137,6 +137,7 @@ class CartDraftStore {
     'previousBonuses': item.previousBonuses
         ?.map((bonus) => bonus.toJson())
         .toList(),
+    'giftBonus': item.giftBonus?.toJson(),
     'packageContents': [
       for (final content in item.packageContents)
         {
@@ -186,6 +187,8 @@ class CartDraftStore {
       previousBonuses: json['previousBonuses'] == null
           ? null
           : BonusTier.listFromJson(json['previousBonuses']),
+      // A draft saved before gifts existed has none.
+      giftBonus: GiftBonus.fromJson(json['giftBonus']),
       packageContents: [
         for (final raw in json['packageContents'] as List? ?? const [])
           CartPackageContent(

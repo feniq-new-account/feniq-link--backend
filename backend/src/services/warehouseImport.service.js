@@ -3,7 +3,7 @@ const { ApiError } = require('../utils/ApiError');
 const { runInTransaction } = require('../utils/transaction');
 const { normalizeText } = require('../utils/normalizeText');
 const { trigramSimilarity } = require('../utils/fuzzy');
-const { normalizeBonusTiers } = require('../utils/bonus');
+const { normalizeBonusTiers, parseBonus } = require('../utils/bonus');
 const { parsePriceCell } = require('../utils/importValues');
 const { parseDateCell } = require('../utils/dateCell');
 const { UNIT_CODES, unitNameAr, unitNameEn } = require('../config/units');
@@ -44,6 +44,7 @@ const SUGGESTION_ROWS_UP_FRONT = 500;
 
 const ERROR_REASONS = new Set(['missing_name', 'invalid_price']);
 const REVIEW_PROBLEMS = new Set(['missing_currency', 'unknown_currency', 'unknown_unit', 'bad_bonus', 'bad_date']);
+const { resolveGiftByName, loadGiftCandidates } = require('./bonusGift.service');
 
 // ---------------------------------------------------------------------------
 // Suggestions (Phase 4.4)
@@ -191,6 +192,9 @@ function buildProductWrite({
   unitGiven = false,
   bonuses,
   bonusGiven = false,
+  // The product the bonus is paid in when it is not this one (2026-12-02).
+  // Written with the bonus: a bonus cell without a gift clears an old one.
+  bonusProductId = null,
   productionDate,
   expiryDate,
   now = new Date(),
@@ -208,7 +212,9 @@ function buildProductWrite({
     priceSyp: sypPriced ? priceSyp : null,
   };
   const unitFields = unitGiven && unit ? { unit, unitAr: unitNameAr(unit), unitEn: unitNameEn(unit) } : {};
-  const bonusFields = bonusGiven ? { bonuses: bonuses ?? [] } : {};
+  const giftFor = (selfId) =>
+    (bonuses ?? []).length > 0 && bonusProductId && String(bonusProductId) !== String(selfId) ? bonusProductId : null;
+  const bonusFields = bonusGiven ? { bonuses: bonuses ?? [], bonusProductId: giftFor(existing?._id) } : {};
   // A date is only set when the file gave one: an empty cell leaves the
   // product's own date alone.
   const dateFields = {
@@ -284,6 +290,7 @@ function buildProductWrite({
           ...unitFields,
           ...dateFields,
           bonuses: bonuses ?? [],
+          bonusProductId: giftFor(null),
           manuallyDisabled: zeroPrice,
           isAvailable: !zeroPrice,
           isActive: true,
@@ -319,6 +326,8 @@ function rowRecord(batchId, warehouseId, row, extra) {
       unit: row.unit ?? null,
       bonuses: row.bonuses,
       bonusGiven: row.bonusGiven,
+      bonusGiftName: row.bonusGiftName ?? null,
+      bonusProductId: row.bonusProductId ?? null,
       productionDate: row.productionDate ?? null,
       expiryDate: row.expiryDate ?? null,
     },
@@ -349,6 +358,21 @@ async function importWarehouseFile(warehouseId, userId, file, { mapping = null }
     candidates.push(row);
   }
   const { exchangeRateUsed, convertedFromSyp } = await priceRowsInUsd(candidates);
+
+  // A bonus paid in another product ("6+1 نيو كريب كيور", 2026-12-02): the
+  // gift must be exactly one of this warehouse's products already - never a
+  // guess. One read of the warehouse's names for the whole file, only when a
+  // row names a gift; a gift added by this same file is not there yet, so its
+  // row waits in review and resolves once the gift exists.
+  const giftRows = candidates.filter((row) => row.bonusGiftName);
+  if (giftRows.length > 0) {
+    const giftCandidates = await loadGiftCandidates(warehouseId);
+    for (const row of giftRows) {
+      const found = await resolveGiftByName(warehouseId, row.bonusGiftName, { products: giftCandidates });
+      if (found.product) row.bonusProductId = found.product._id;
+      else row.reviewReasons.push('unknown_bonus_product');
+    }
+  }
   // A price that converted below a cent is unreadable too.
   for (let i = candidates.length - 1; i >= 0; i -= 1) {
     if (candidates[i].problems.includes('invalid_price')) {
@@ -509,6 +533,7 @@ async function importWarehouseFile(warehouseId, userId, file, { mapping = null }
       unitGiven: row.unitGiven,
       bonuses: row.bonuses,
       bonusGiven: row.bonusGiven,
+      bonusProductId: row.bonusProductId ?? null,
       productionDate: row.productionDate,
       expiryDate: row.expiryDate,
       now,
@@ -697,14 +722,23 @@ async function resolutionValues(row, body) {
 
   let bonuses;
   let bonusGiven = false;
+  let bonusProductId = null;
   if (body.bonus !== undefined) {
-    const parsed = normalizeBonusTiers(body.bonus);
+    // The corrected bonus may name a gift too ("6+1 نيو كريب كيور").
+    const parsed =
+      typeof body.bonus === 'string' ? parseBonus(body.bonus, { allowGift: true }) : normalizeBonusTiers(body.bonus);
     if (!parsed.ok) throw ApiError.badRequest('Invalid bonus.', undefined, 'INVALID_BONUS');
     bonuses = parsed.tiers;
     bonusGiven = true;
+    if (parsed.giftName) bonusProductId = await giftIdOrThrow(row.warehouseId, parsed.giftName);
   } else if (row.parsed.bonusGiven && !row.reasons.includes('bad_bonus')) {
     bonuses = row.parsed.bonuses ?? [];
     bonusGiven = true;
+    // Matched at import time, or matched now - the gift may have been added
+    // since (by the same file, say). Still no match: the warehouse corrects
+    // the bonus text.
+    if (row.parsed.bonusProductId) bonusProductId = row.parsed.bonusProductId;
+    else if (row.parsed.bonusGiftName) bonusProductId = await giftIdOrThrow(row.warehouseId, row.parsed.bonusGiftName);
   }
 
   // The dates the warehouse typed in to fix an unreadable one, else what the
@@ -720,7 +754,31 @@ async function resolutionValues(row, body) {
   const productionDate = dateFor('productionDate', 'production');
   const expiryDate = dateFor('expiryDate', 'expiry');
 
-  return { priceUsd, priceCurrency, priceSyp, exchangeRateUsed, unit, unitGiven, bonuses, bonusGiven, productionDate, expiryDate };
+  return {
+    priceUsd,
+    priceCurrency,
+    priceSyp,
+    exchangeRateUsed,
+    unit,
+    unitGiven,
+    bonuses,
+    bonusGiven,
+    bonusProductId,
+    productionDate,
+    expiryDate,
+  };
+}
+
+// The gift a bonus names, among this warehouse's products, or 400
+// INVALID_BONUS_PRODUCT with the names it could have meant.
+async function giftIdOrThrow(warehouseId, giftName) {
+  const found = await resolveGiftByName(warehouseId, giftName);
+  if (found.product) return found.product._id;
+  throw ApiError.badRequest(
+    'The gift in this bonus is not exactly one of your products.',
+    { giftName, problem: found.problem, candidates: found.candidates.map((c) => String(c._id)) },
+    'INVALID_BONUS_PRODUCT'
+  );
 }
 
 async function adjustBatchCounts(batchId, resolvedCount, session) {
@@ -857,6 +915,7 @@ async function requestCatalogItemFromRow(warehouseId, userId, batchId, rowId, bo
           priceCurrency: values.priceCurrency,
           priceSyp: values.priceSyp,
           bonuses: values.bonusGiven ? values.bonuses : [],
+          bonusProductId: values.bonusGiven ? values.bonusProductId ?? null : null,
           productionDate: values.productionDate ?? null,
           expiryDate: values.expiryDate ?? null,
           importBatchId: batchId,

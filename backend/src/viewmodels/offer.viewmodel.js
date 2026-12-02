@@ -33,7 +33,11 @@ function serializeActiveOffer({ offer, product, warehouse, manufacturerDiscountP
     offerType: offer.offerType || 'discount',
     discountPercentage: offer.discountPercentage,
     bonuses: (offer.bonuses ?? []).map((tier) => ({ buy: tier.buy, free: tier.free })),
-    regularBonuses: (product.bonuses ?? []).map((tier) => ({ buy: tier.buy, free: tier.free })),
+    // A usual bonus paid in another product (a gift) is not "the product's
+    // usual one" to an app that reads these as its own free units - left out.
+    regularBonuses: product.bonusProductId
+      ? []
+      : (product.bonuses ?? []).map((tier) => ({ buy: tier.buy, free: tier.free })),
     startDate: offer.startDate,
     // null on a permanent offer - `isPermanent` is what the client checks, so
     // it never has to infer "no expiry" from a missing date.

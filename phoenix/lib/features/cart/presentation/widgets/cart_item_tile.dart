@@ -147,6 +147,21 @@ class CartItemTile extends StatelessWidget {
                           ),
                         ),
                       ),
+                    // A bonus paid in another product (2026-12-02): which one,
+                    // and how many this quantity earns - per whole `buy` only.
+                    if (!item.isPackage && item.giftBonus != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSizes.spacingXSmall),
+                        child: Text(
+                          item.giftQuantity > 0
+                              ? '${l10n.giftBonusValue(BonusTier.format(item.giftBonus!.tiers), item.giftBonus!.displayName)} · ${l10n.giftUnits(item.giftQuantity)}'
+                              : l10n.giftBonusValue(BonusTier.format(item.giftBonus!.tiers), item.giftBonus!.displayName),
+                          style: context.textTheme.bodySmall?.copyWith(
+                            color: AppColors.secondaryOf(context),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                     // What the package actually delivers, at the current copy
                     // count - so "x2 copies" is never an abstraction the
                     // pharmacist has to do the arithmetic on.

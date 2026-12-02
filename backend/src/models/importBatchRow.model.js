@@ -19,6 +19,9 @@ const REVIEW_REASONS = [
   'unknown_manufacturer',
   'duplicate_in_file',
   'bad_bonus',
+  // The bonus names a gift ("6+1 نيو كريب كيور") that is not exactly one of
+  // this warehouse's products (2026-12-02).
+  'unknown_bonus_product',
   'bad_date',
   'unknown_unit',
   'unknown_currency',
@@ -71,6 +74,11 @@ const importBatchRowSchema = new Schema(
       // True when the bonus cell was present (an empty cell clears the bonus,
       // a missing column leaves it untouched).
       bonusGiven: { type: Boolean, default: false },
+      // A bonus paid in another product: the name the file gave, and the
+      // product it was matched to (null when it was not - the row is then in
+      // review for 'unknown_bonus_product').
+      bonusGiftName: { type: String, default: null },
+      bonusProductId: { type: Schema.Types.ObjectId, ref: 'Product', default: null },
       // Null: the cell was empty or unreadable - the product keeps its date.
       productionDate: { type: Date, default: null },
       expiryDate: { type: Date, default: null },

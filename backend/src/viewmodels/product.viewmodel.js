@@ -1,7 +1,7 @@
 const { effectiveImage } = require('../utils/productImage');
 const { computeProductPrice } = require('../services/manufacturerDiscount.service');
 const { priceCurrencyFields } = require('../utils/productPrice');
-const { effectiveBonuses } = require('../utils/bonus');
+const { bonusTermsFor, legacyBonusTiers, giftBonusPayload } = require('../utils/bonus');
 
 // Section 15: `discountPriceUsd` is the one number the Flutter catalog
 // renders - it already has the manufacturer discount (if any) stacked with an
@@ -19,7 +19,17 @@ const { effectiveBonuses } = require('../utils/bonus');
 //  - `offerDiscountPercentage` / `manufacturerDiscountPercentage`: the two
 //    inputs, so the app can re-price the same way should the rate move.
 //  - `unit` (config/units.js code) and `bonuses` ([{ buy, free }]).
-function serializeProductWithOffer({ product, offer, manufacturerDiscountPercentage }, usdToSyp = null) {
+//  - `giftBonus` (2026-12-02): a bonus paid in another product of the same
+//    warehouse - { productId, nameAr, nameEn, tiers } - else null. Earned per
+//    whole `buy` only. While it is set, `bonuses` is [] (and `regularBonuses`
+//    leaves the gift out): an older build reads `bonuses` as free units of
+//    THIS product and must not show a gift as one. A gift that ran out
+//    suspends the bonus - both are then empty.
+function serializeProductWithOffer({ product, offer, manufacturerDiscountPercentage, bonusTerms }, usdToSyp = null) {
+  // The caller loads the gift products (product.service.js
+  // attachOffersAndDiscounts); without them a gift bonus reads as suspended -
+  // never as a bonus in this product.
+  const terms = bonusTerms ?? bonusTermsFor(product, offer, null);
   // A lira-priced product's lira figures are its own; its USD figures are
   // that lira price at `usdToSyp` (utils/productPrice.js).
   const price = computeProductPrice({
@@ -61,8 +71,11 @@ function serializeProductWithOffer({ product, offer, manufacturerDiscountPercent
     // The bonus in force: a running bonus offer's tiers, else the product's
     // own. `regularBonuses` is the product's own, so a card can show
     // "10+3 instead of 10+2" while a bonus offer runs.
-    bonuses: effectiveBonuses(product, offer),
-    regularBonuses: (product.bonuses ?? []).map((tier) => ({ buy: tier.buy, free: tier.free })),
+    bonuses: legacyBonusTiers(terms),
+    regularBonuses: product.bonusProductId
+      ? []
+      : (product.bonuses ?? []).map((tier) => ({ buy: tier.buy, free: tier.free })),
+    giftBonus: giftBonusPayload(terms),
   };
 
   if (offer) {

@@ -3,7 +3,8 @@ const { ApiError } = require('../utils/ApiError');
 const Product = require('../models/product.model');
 const Offer = require('../models/offer.model');
 const { offerMapFor } = require('./offer.service');
-const { freeQuantityFor, sameBonus, effectiveBonuses } = require('../utils/bonus');
+const { freeQuantityFor, sameBonus, bonusTermsFor, legacyBonusTiers, giftBonusPayload } = require('../utils/bonus');
+const { loadBonusGifts } = require('./bonusGift.service');
 const Order = require('../models/order.model');
 const OrderItem = require('../models/orderItem.model');
 const Warehouse = require('../models/warehouse.model');
@@ -90,6 +91,9 @@ function mergeDuplicateItems(items) {
         displayedUnitPriceSyp: item.displayedUnitPriceSyp ?? null,
         // Same reasoning: both lines showed the same bonus.
         displayedBonuses: item.displayedBonuses ?? null,
+        // The gift bonus the cart showed (2026-12-02): undefined from an
+        // older app build (not checked), null when it showed none.
+        displayedGiftBonus: item.displayedGiftBonus,
       });
     }
   }
@@ -97,13 +101,38 @@ function mergeDuplicateItems(items) {
 }
 
 // The bonus fields of an order line (OrderItem.freeQuantity / bonusApplied /
-// bonusTiers) for `quantity` units under `tiers` - also used when a warehouse
-// edit changes a line's quantity (warehouseOrder.service.js), with the tiers
-// frozen on the line.
-function bonusSnapshotFor(tiers, quantity) {
+// bonusTiers / gift) for `quantity` units under `tiers` - also used when a
+// warehouse edit changes a line's quantity (warehouseOrder.service.js), with
+// the terms frozen on the line.
+//
+// `gift` ({ productId, nameAr, nameEn }) is the other product the free units
+// are paid in (2026-12-02): earned per whole `buy` only, counted on
+// `gift.quantity`, and `freeQuantity` stays 0 - that field only ever counts
+// this line's own product. Without a gift, exactly the old behaviour.
+function bonusSnapshotFor(tiers, quantity, gift = null) {
   const bonusTiers = (tiers ?? []).map((tier) => ({ buy: tier.buy, free: tier.free }));
+  if (gift && bonusTiers.length > 0) {
+    const { freeQuantity, tier } = freeQuantityFor(bonusTiers, quantity, { wholeMultiples: true });
+    return {
+      freeQuantity: 0,
+      bonusApplied: tier,
+      bonusTiers,
+      gift: { productId: gift.productId, nameAr: gift.nameAr, nameEn: gift.nameEn ?? null, quantity: freeQuantity },
+    };
+  }
   const { freeQuantity, tier } = freeQuantityFor(bonusTiers, quantity);
-  return { freeQuantity, bonusApplied: tier, bonusTiers };
+  return { freeQuantity, bonusApplied: tier, bonusTiers, gift: null };
+}
+
+// The gift bonus the cart showed ({ productId, tiers } or null) against the
+// one in force (giftBonusPayload).
+function sameGiftBonus(displayed, current) {
+  if (!displayed || !current) return !displayed && !current;
+  return String(displayed.productId) === String(current.productId) && sameBonus(displayed.tiers, current.tiers);
+}
+
+function bonusSnapshotForTerms(terms, quantity) {
+  return bonusSnapshotFor(terms.tiers, quantity, terms.gift);
 }
 
 async function nextOrderNumber(session = null) {
@@ -515,6 +544,9 @@ function priceOrderLines({
   offerByProductId,
   manufacturerDiscountByName,
   usdToSyp,
+  // The gift products the lines' bonuses point at (bonusGift.service.js
+  // loadBonusGifts). A gift missing from it suspends that bonus.
+  giftById = new Map(),
 }) {
   let totalPrice = 0;
   // Accumulated natively in USD rather than back-converted from the SYP
@@ -590,8 +622,9 @@ function priceOrderLines({
       packageGroupId: null,
       // Phase 8: the free units this quantity earns under the product's bonus
       // (on top of - never taken off - the discounts above), and the terms,
-      // frozen. `quantity` stays the charged quantity.
-      ...bonusSnapshotFor(effectiveBonuses(product, offer), item.quantity),
+      // frozen. `quantity` stays the charged quantity. A bonus paid in
+      // another product freezes that product too (2026-12-02).
+      ...bonusSnapshotForTerms(bonusTermsFor(product, offer, giftById), item.quantity),
     };
   });
 
@@ -987,14 +1020,28 @@ async function createOrder({
   // product's bonus has changed since (BONUS_CHANGED, the current tiers
   // returned) - the pharmacist confirms the new terms, exactly as for a price.
   // A line that sent none (an older app build, approveReturn) skips it.
+  //
+  // A gift bonus (2026-12-02) is compared on its own field: `bonuses` keeps
+  // meaning "free units of this product" for older app builds, which never
+  // showed a gift (legacyBonusTiers) and so are never refused over one - their
+  // order still gets it. A newer build sends displayedGiftBonus (null when it
+  // showed none) and is refused when the gift, its product or its tiers moved,
+  // including when the gift ran out and the bonus is suspended.
+  const giftById = await loadBonusGifts([...productById.values()], warehouseId);
   const bonusProblems = [];
   for (const item of merged) {
-    if (item.displayedBonuses === null || item.displayedBonuses === undefined) continue;
+    const checksTiers = item.displayedBonuses !== null && item.displayedBonuses !== undefined;
+    const checksGift = item.displayedGiftBonus !== undefined;
+    if (!checksTiers && !checksGift) continue;
     const product = productById.get(item.productId);
-    // A running bonus offer's tiers are the ones in force (effectiveBonuses).
-    const currentBonuses = effectiveBonuses(product, offerByProductId.get(item.productId));
-    if (!sameBonus(item.displayedBonuses, currentBonuses)) {
-      bonusProblems.push({ code: 'BONUS_CHANGED', productId: item.productId, currentBonuses });
+    // A running bonus offer's tiers are the ones in force (bonusTermsFor).
+    const terms = bonusTermsFor(product, offerByProductId.get(item.productId), giftById);
+    const currentBonuses = legacyBonusTiers(terms);
+    const currentGiftBonus = giftBonusPayload(terms);
+    const tiersMoved = checksTiers && !sameBonus(item.displayedBonuses, currentBonuses);
+    const giftMoved = checksGift && !sameGiftBonus(item.displayedGiftBonus, currentGiftBonus);
+    if (tiersMoved || giftMoved) {
+      bonusProblems.push({ code: 'BONUS_CHANGED', productId: item.productId, currentBonuses, currentGiftBonus });
     }
   }
   if (bonusProblems.length > 0) {
@@ -1028,6 +1075,7 @@ async function createOrder({
       offerByProductId,
       manufacturerDiscountByName,
       usdToSyp,
+      giftById,
     });
 
   // Section: the warehouse's own order-size limits (warehouse.model.js).
@@ -1327,6 +1375,8 @@ async function quoteOrder({ pharmacyId, warehouseId, items, packages = null, dis
     merged.map((item) => item.productId),
     now
   );
+  // Free units - a gift included - are never charged, so the quote needs no
+  // gift products: the bonus does not move a single lira of it.
   const { totalPrice, advertisementDiscountAmount } = priceOrderLines({
     merged,
     advertisements,
@@ -1482,7 +1532,7 @@ async function getOrderForPharmacy(orderId, pharmacyId) {
   const [warehouse, items, returnRequest, myReview, complaints] = await Promise.all([
     Warehouse.findById(order.warehouseId).select('nameAr nameEn').lean(),
     OrderItem.find({ orderId: order._id })
-      .select('productId productNameAr productNameEn manufacturerAr manufacturerEn quantity unitPrice discountPrice savingsUsd freeQuantity bonusApplied')
+      .select('productId productNameAr productNameEn manufacturerAr manufacturerEn quantity unitPrice discountPrice savingsUsd freeQuantity bonusApplied gift')
       .lean(),
     Return.findOne({ orderId: order._id }).select('status rejectionNote creditSyp creditUsd').lean(),
     Review.findOne({ orderId: order._id, reviewerType: 'pharmacy' })
@@ -1814,7 +1864,7 @@ async function prepareReorder(orderId, pharmacyId) {
         ...Product.VISIBLE_TO_PHARMACIES,
       })
         .select(
-          'categoryId nameAr nameEn manufacturerAr manufacturerEn manufacturerId image unitAr unitEn price priceCurrency priceSyp isAvailable masterProductId'
+          'categoryId nameAr nameEn manufacturerAr manufacturerEn manufacturerId image unitAr unitEn unit bonuses bonusProductId price priceCurrency priceSyp isAvailable masterProductId'
         )
         .populate({ path: 'masterProductId', select: 'nameAr nameEn manufacturerAr manufacturerEn imageUrl' })
         .lean()
@@ -1822,7 +1872,7 @@ async function prepareReorder(orderId, pharmacyId) {
   products.forEach(applyResolvedIdentity);
 
   const now = new Date();
-  const [offers, manufacturerDiscountByName, warehouse] = await Promise.all([
+  const [offers, manufacturerDiscountByName, warehouse, giftById] = await Promise.all([
     products.length
       ? Offer.find({
           warehouseId: order.warehouseId,
@@ -1836,17 +1886,25 @@ async function prepareReorder(orderId, pharmacyId) {
       : [],
     getDiscountMapForWarehouse(order.warehouseId),
     Warehouse.findById(order.warehouseId).select('nameAr nameEn').lean(),
+    loadBonusGifts(products, order.warehouseId),
   ]);
   // The one deterministic "offer for this product" (offer.service.js) - never
   // last-one-wins over an unsorted query.
   const offerByProductId = offerMapFor(offers);
 
-  const items = products.map((product) => ({
-    product,
-    offer: offerByProductId.get(product._id.toString()) ?? null,
-    manufacturerDiscountPercentage: discountPercentageFor(manufacturerDiscountByName, product),
-    quantity: quantityByProductId.get(product._id.toString()),
-  }));
+  // The bonus in force, as the catalog sends it (product.service.js
+  // attachOffersAndDiscounts) - so the cart this rebuilds shows the same bonus,
+  // a gift included, and checkout does not refuse it as BONUS_CHANGED.
+  const items = products.map((product) => {
+    const offer = offerByProductId.get(product._id.toString()) ?? null;
+    return {
+      product,
+      offer,
+      manufacturerDiscountPercentage: discountPercentageFor(manufacturerDiscountByName, product),
+      bonusTerms: bonusTermsFor(product, offer, giftById),
+      quantity: quantityByProductId.get(product._id.toString()),
+    };
+  });
 
   // Items on the original order that this warehouse no longer sells (deleted,
   // deactivated, or the product moved warehouse). Reported to the client so it
@@ -1883,6 +1941,7 @@ module.exports = {
   normalizePackageRequests,
   computeOrderFingerprint,
   bonusSnapshotFor,
+  bonusSnapshotForTerms,
   // Tests only.
   _notifyWarehouseOfOrder: notifyWarehouseOfOrder,
 };

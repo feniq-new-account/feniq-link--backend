@@ -16,12 +16,18 @@ class InvoicePdfLine {
     required this.lineTotalSyp,
     this.freeQuantity = 0,
     this.manufacturer,
+    this.giftName,
+    this.giftQuantity = 0,
   });
 
   final String name;
   final String? manufacturer;
   final int quantity;
   final int freeQuantity;
+  // A bonus paid in another product (2026-12-02): its name and units, never
+  // charged. Printed under the line's name.
+  final String? giftName;
+  final int giftQuantity;
   final num unitPriceSyp;
   final num lineTotalSyp;
 }
@@ -83,6 +89,7 @@ class InvoicePdfHeaders {
     required this.unitPrice,
     required this.lineTotal,
     required this.free,
+    this.gift = 'Gift',
   });
 
   final String item;
@@ -92,6 +99,9 @@ class InvoicePdfHeaders {
 
   /// Prefix for the bonus units, e.g. "+2 free".
   final String free;
+
+  /// Prefix for a gift in another product, e.g. "Gift: 1 x New Crepe Cure".
+  final String gift;
 }
 
 final NumberFormat _grouped = NumberFormat('#,##0', 'en');
@@ -296,6 +306,9 @@ Future<Uint8List> buildInvoicePdf(InvoicePdfData data, InvoicePdfFonts fonts) as
                       t(line.name, style: const pw.TextStyle(fontSize: 10)),
                       if (line.manufacturer != null && line.manufacturer!.isNotEmpty)
                         t(line.manufacturer!, style: pw.TextStyle(fontSize: 8, color: grey)),
+                      if (line.giftQuantity > 0 && line.giftName != null)
+                        t('${data.headers.gift}: ${line.giftQuantity} × ${line.giftName}',
+                            style: pw.TextStyle(fontSize: 8, color: grey)),
                     ],
                   ),
                 ),

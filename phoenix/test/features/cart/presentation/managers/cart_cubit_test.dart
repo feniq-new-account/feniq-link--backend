@@ -1452,6 +1452,86 @@ void main() {
       expect(await cubit.submitOrder(acceptPriceChanges: true), isNotNull);
       expect(sentItems.last.single.bonuses, const [BonusTier(buy: 10, free: 1)]);
     });
+
+    // A bonus paid in another product (2026-12-02): the refusal carries the
+    // gift in force now, and the line takes it - or drops it when it ran out.
+    test('a gift bonus that changed is taken from currentGiftBonus, and dropped when it is gone', () async {
+      nextFailures.add(
+        ServerFailure(
+          'The bonus changed.',
+          code: 'BONUS_CHANGED',
+          details: {
+            'problems': [
+              {
+                'code': 'BONUS_CHANGED',
+                'productId': 'p1',
+                'currentBonuses': <Object>[],
+                'currentGiftBonus': {
+                  'productId': 'g1',
+                  'nameAr': 'نيو كريب كيور',
+                  'nameEn': null,
+                  'tiers': [
+                    {'buy': 6, 'free': 1},
+                  ],
+                },
+              },
+            ],
+          },
+          statusCode: 400,
+        ),
+      );
+      expect(await cubit.submitOrder(), isNull);
+      var line = cubit.state.items.single;
+      expect(line.giftBonus?.productId, 'g1');
+      expect(line.giftBonus?.nameAr, 'نيو كريب كيور');
+      expect(line.bonuses, isEmpty);
+      expect(line.hasUnconfirmedBonusChange, isTrue);
+      expect(line.giftQuantity, 4); // 25 -> 4 whole sixes
+      expect(line.freeQuantity, 0);
+
+      // Confirmed and refused again: the gift ran out - none now.
+      nextFailures.add(
+        ServerFailure(
+          'The bonus changed.',
+          code: 'BONUS_CHANGED',
+          details: {
+            'problems': [
+              {'code': 'BONUS_CHANGED', 'productId': 'p1', 'currentBonuses': <Object>[], 'currentGiftBonus': null},
+            ],
+          },
+          statusCode: 400,
+        ),
+      );
+      expect(await cubit.submitOrder(acceptPriceChanges: true), isNull);
+      line = cubit.state.items.single;
+      expect(line.giftBonus, isNull);
+      expect(line.giftQuantity, 0);
+      expect(sentItems.last.single.giftBonus?.productId, 'g1', reason: 'what it had shown when it was sent');
+    });
+
+    test('an older server (no currentGiftBonus key) leaves the line\'s gift as it was', () async {
+      nextFailures.add(
+        ServerFailure(
+          'The bonus changed.',
+          code: 'BONUS_CHANGED',
+          details: {
+            'problems': [
+              {
+                'code': 'BONUS_CHANGED',
+                'productId': 'p1',
+                'currentBonuses': [
+                  {'buy': 10, 'free': 1},
+                ],
+              },
+            ],
+          },
+          statusCode: 400,
+        ),
+      );
+      expect(await cubit.submitOrder(), isNull);
+      expect(cubit.state.items.single.giftBonus, isNull);
+      expect(cubit.state.items.single.bonuses, const [BonusTier(buy: 10, free: 1)]);
+    });
   });
 
   group('Send all orders', () {
