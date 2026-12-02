@@ -3,9 +3,10 @@ const { ApiError } = require('../utils/ApiError');
 const Product = require('../models/product.model');
 const Category = require('../models/category.model');
 const ProductCatalog = require('../models/productCatalog.model');
-const { applyResolvedIdentity, buildProductFilter, findProductPage } = require('./productCatalog.service');
+const { applyResolvedIdentity, buildProductFilter, findProductPage, sypPriceInUsd } = require('./productCatalog.service');
 const { importWarehouseFile } = require('./warehouseImport.service');
-const { assertRateUsedIsCurrent } = require('./exchangeRate.service');
+const { assertRateUsedIsCurrent, getRate } = require('./exchangeRate.service');
+const { isSypPriced } = require('../utils/productPrice');
 const { runInTransaction } = require('../utils/transaction');
 const { UNIT_CODES, unitNameAr, unitNameEn } = require('../config/units');
 const { normalizeBonusTiers } = require('../utils/bonus');
@@ -124,6 +125,34 @@ function validatePrice(priceUsd) {
   if (typeof priceUsd !== 'number' || !Number.isFinite(priceUsd) || priceUsd <= 0) {
     throw ApiError.badRequest('Invalid price.', undefined, 'INVALID_PRICE');
   }
+}
+
+// Fixed lira prices (owner's decision, 2026-12-01/02): a price sent as
+// `priceSyp` is kept as that exact lira figure and never converted - the
+// product is lira-priced from then on (utils/productPrice.js). A whole lira
+// amount above 0, like every lira figure an order charges.
+function hasPriceSyp(data) {
+  return data.priceSyp !== undefined && data.priceSyp !== null;
+}
+
+function validatePriceSyp(priceSyp) {
+  if (typeof priceSyp !== 'number' || !Number.isInteger(priceSyp) || priceSyp <= 0) {
+    throw ApiError.badRequest('Invalid price.', undefined, 'INVALID_PRICE');
+  }
+}
+
+// The USD equivalent Product.price keeps for a lira price, at today's rate.
+// `fallbackUsd` (the stored figure, on an edit) when no rate is configured; a
+// new product needs a rate.
+async function usdEquivalentOf(priceSyp, fallbackUsd = null) {
+  const rate = await getRate();
+  if (rate?.usdToSyp > 0) return { priceUsd: sypPriceInUsd(priceSyp, rate.usdToSyp), rate: rate.usdToSyp };
+  if (fallbackUsd !== null) return { priceUsd: fallbackUsd, rate: null };
+  throw ApiError.badRequest(
+    'Exchange rate is not available yet - add one from the admin panel first.',
+    undefined,
+    'EXCHANGE_RATE_UNAVAILABLE'
+  );
 }
 
 function validateRequiredStrings(data) {
@@ -246,12 +275,30 @@ async function createProduct(warehouseId, data, { requireRateUsed = false, userI
   validateRequiredStrings(data);
   await validateMasterProductId(data.masterProductId);
   await validateCategoryId(data.categoryId);
-  validatePrice(data.priceUsd);
+  // A lira price (`priceSyp`) is stored as is and needs no rate check - it
+  // was not converted. A USD price converted from lira in the panel carries
+  // the rate it used, as before.
+  let priceFields;
+  if (hasPriceSyp(data)) {
+    validatePriceSyp(data.priceSyp);
+  } else {
+    validatePrice(data.priceUsd);
+  }
   unitFieldsFrom(data);
   bonusesFrom(data);
   batchDatesFrom(data);
   imageUrlInput(data.image);
-  await assertRateUsedIsCurrent(data.rateUsed, { required: requireRateUsed });
+  if (hasPriceSyp(data)) {
+    const { priceUsd } = await usdEquivalentOf(data.priceSyp);
+    priceFields = { price: priceUsd, priceCurrency: 'SYP', priceSyp: data.priceSyp };
+  } else {
+    // A price typed in dollars (`priceCurrency: 'USD'`) was not converted
+    // either - only an older panel's lira-converted priceUsd carries a rate.
+    if (data.priceCurrency !== 'USD') {
+      await assertRateUsedIsCurrent(data.rateUsed, { required: requireRateUsed });
+    }
+    priceFields = { price: data.priceUsd, priceCurrency: 'USD', priceSyp: null };
+  }
 
   const manuallyDisabled = data.manuallyDisabled === true;
   const hiddenByWarehouse = data.hiddenByWarehouse === true;
@@ -280,7 +327,7 @@ async function createProduct(warehouseId, data, { requireRateUsed = false, userI
             bonuses: data.bonuses !== undefined ? data.bonuses : data.bonus,
             description: data.description,
             image: data.image,
-            priceUsd: data.priceUsd,
+            ...(hasPriceSyp(data) ? { priceSyp: data.priceSyp } : { priceUsd: data.priceUsd, priceCurrency: 'USD' }),
             productionDate: data.productionDate,
             expiryDate: data.expiryDate,
             manuallyDisabled,
@@ -304,7 +351,7 @@ async function createProduct(warehouseId, data, { requireRateUsed = false, userI
             description:
               typeof data.description === 'string' && data.description.trim() ? data.description.trim() : null,
             image: imageUrlInput(data.image) ?? null,
-            price: data.priceUsd,
+            ...priceFields,
             manuallyDisabled,
             isAvailable: computeIsAvailable(manuallyDisabled),
             hiddenByWarehouse,
@@ -414,26 +461,53 @@ async function applyProductUpdate(
     product.image = image;
   }
 
-  if (changes.priceUsd !== undefined) {
+  // The history entry for a price change, in the currencies on each side.
+  const recordPriceChange = (newPrice, currency, exchangeRateUsed = null) => {
+    const wasSyp = isSypPriced(product);
+    product.priceHistory.push({
+      oldPrice: wasSyp ? product.priceSyp : product.price,
+      oldCurrency: wasSyp ? 'SYP' : 'USD',
+      newPrice,
+      currency,
+      changedBy: userId,
+      changedAt: new Date(),
+      exchangeRateUsed,
+    });
+    // Same cap the import path applies via $slice - kept here in JS because
+    // this path goes through .save() on a hydrated document rather than a
+    // bulkWrite. Oldest entries go first; the tail is what anything reads.
+    if (product.priceHistory.length > PRICE_HISTORY_LIMIT) {
+      product.priceHistory = product.priceHistory.slice(-PRICE_HISTORY_LIMIT);
+    }
+    product.lastPriceUpdate = new Date();
+  };
+
+  if (hasPriceSyp(changes)) {
+    // A lira price: kept exactly, never converted, so no rate check. Re-sent
+    // unchanged it changes nothing.
+    validatePriceSyp(changes.priceSyp);
+    if (!isSypPriced(product) || changes.priceSyp !== product.priceSyp) {
+      const { priceUsd, rate } = await usdEquivalentOf(changes.priceSyp, product.price);
+      recordPriceChange(changes.priceSyp, 'SYP', rate);
+      product.price = priceUsd;
+      product.priceCurrency = 'SYP';
+      product.priceSyp = changes.priceSyp;
+    }
+  } else if (changes.priceUsd !== undefined) {
     validatePrice(changes.priceUsd);
+    // An untouched form re-sends the stored USD figure - for a lira-priced
+    // product too, whose lira price must then stay exactly as it is.
     if (changes.priceUsd !== product.price) {
       // Before the history entry or anything else lands - a refusal here
-      // leaves the document unsaved.
-      await assertRateUsedIsCurrent(changes.rateUsed, { required: requireRateUsed });
-      product.priceHistory.push({
-        oldPrice: product.price,
-        newPrice: changes.priceUsd,
-        changedBy: userId,
-        changedAt: new Date(),
-      });
-      // Same cap the import path applies via $slice - kept here in JS because
-      // this path goes through .save() on a hydrated document rather than a
-      // bulkWrite. Oldest entries go first; the tail is what anything reads.
-      if (product.priceHistory.length > PRICE_HISTORY_LIMIT) {
-        product.priceHistory = product.priceHistory.slice(-PRICE_HISTORY_LIMIT);
+      // leaves the document unsaved. A price typed in dollars
+      // (`priceCurrency: 'USD'`) was not converted, so it has no rate to check.
+      if (changes.priceCurrency !== 'USD') {
+        await assertRateUsedIsCurrent(changes.rateUsed, { required: requireRateUsed });
       }
+      recordPriceChange(changes.priceUsd, 'USD');
       product.price = changes.priceUsd;
-      product.lastPriceUpdate = new Date();
+      product.priceCurrency = 'USD';
+      product.priceSyp = null;
     }
   }
 

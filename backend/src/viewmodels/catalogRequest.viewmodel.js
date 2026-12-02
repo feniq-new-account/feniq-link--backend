@@ -10,6 +10,8 @@ function serializeCatalogRequest({ request, warehouse }) {
     manufacturerId: request.manufacturerId ?? null,
     unit: request.unit ?? null,
     priceUsd: request.priceUsd,
+    priceCurrency: request.priceCurrency ?? 'USD',
+    priceSyp: request.priceSyp ?? null,
     bonuses: (request.bonuses ?? []).map((tier) => ({ buy: tier.buy, free: tier.free })),
     status: request.status,
     rejectReason: request.rejectReason ?? null,

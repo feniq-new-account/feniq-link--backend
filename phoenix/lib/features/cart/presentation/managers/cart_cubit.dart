@@ -14,6 +14,7 @@ import 'package:feniq/features/cart/data/repositories/cart_draft_store.dart';
 import 'package:feniq/features/catalog/data/models/product_model.dart';
 
 import 'cart_state.dart';
+import 'package:feniq/core/utils/pricing.dart';
 
 /// How long the warehouse's own order-size limits (CartState.minOrderAmountUsd
 /// / maxOrderAmountUsd) are treated as current before an app-resume is worth
@@ -824,9 +825,16 @@ class CartCubit extends Cubit<CartState> implements SessionScoped {
     var changed = false;
     final items = state.items.map((item) {
       final currentPriceUsd = currentPriceByProductId[item.productId];
+      // A lira-priced line is refused on its lira price (fixed lira prices,
+      // 2026-12-02), which can move by a lira while its USD figure stays the
+      // same - so it reprices when the lira moved too.
+      final currentSyp = problemByProductId[item.productId]?['currentPriceSyp'];
+      final liraMoved = item.fixedPriceSyp != null &&
+          currentSyp is num &&
+          currentSyp.round() != item.unitSypAt(null);
       if (item.isPackage ||
           currentPriceUsd == null ||
-          currentPriceUsd == item.discountPriceUsd) {
+          (currentPriceUsd == item.discountPriceUsd && !liraMoved)) {
         return item;
       }
       changed = true;
@@ -835,6 +843,7 @@ class CartCubit extends Cubit<CartState> implements SessionScoped {
       return item.copyWith(
         discountPriceUsd: currentPriceUsd,
         previousPriceUsd: item.previousPriceUsd ?? item.discountPriceUsd,
+        previousPriceSyp: item.fixedPriceSyp != null ? (item.previousPriceSyp ?? item.unitSypAt(null)) : null,
         finalPriceSyp: problem['currentPriceSyp'] as num?,
         priceRate: problem['priceRate'] as num?,
         // The undiscounted price as the server sent it; an older backend sent
@@ -844,6 +853,14 @@ class CartCubit extends Cubit<CartState> implements SessionScoped {
         offerDiscountPercentage: problem['offerDiscountPercentage'] as num?,
         manufacturerDiscountPercentage:
             problem['manufacturerDiscountPercentage'] as num?,
+        // Fixed lira prices: a lira-priced product's new exact lira price
+        // (null - a dollar price - clears it; an older backend sends neither
+        // and the line keeps what it had).
+        fixedPriceSyp: problem.containsKey('priceCurrency')
+            ? fixedPriceSypFromJson(problem.cast<String, dynamic>())
+            : null,
+        clearFixedPriceSyp: problem.containsKey('priceCurrency') &&
+            fixedPriceSypFromJson(problem.cast<String, dynamic>()) == null,
       );
     }).toList();
     return (items: items, changed: changed);

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../api/client';
 import { LoadMoreControl } from './LoadMoreControl';
 import { usePaginatedData } from '../hooks/usePaginatedData';
-import { formatSyp, formatUsd, formatMoneyFromUsd, sypFromUsd } from '../utils/currency';
+import { formatSyp, sypFromUsd, productUnitSyp, formatPackageLine } from '../utils/currency';
 import { displayName } from '../utils/displayName';
 import { submitWithRateCheck, withRateUsed } from '../utils/exchangeRate';
 import { useExchangeRateActions } from '../context/ExchangeRateContext';
@@ -162,18 +162,26 @@ export function AdvertisementFormModal({
   const rateActions = useExchangeRateActions();
   const isEdit = Boolean(advertisement);
 
-  // On edit: the stored USD total, and the SYP it was shown as. A total still
-  // showing that SYP was never touched and is re-sent as the stored USD,
-  // exactly - never re-converted, so a moved rate cannot silently re-price a
-  // package nobody edited (same rule as ProductFormModal's price).
-  const [initialTotal, setInitialTotal] = useState(() =>
-    advertisement
-      ? {
-          usd: advertisement.totalPriceUsd,
-          syp: String(sypFromUsd(advertisement.totalPriceUsd, usdToSyp) ?? ''),
-        }
-      : null
-  );
+  // Packages are priced in lira (owner's decision, 2026-12-02): the total
+  // typed here is saved as that exact lira figure (`totalPriceSyp`) and never
+  // moves with the dollar.
+  //
+  // On edit: a lira package opens on its own lira total. An older package
+  // priced in USD opens on its USD total at today's rate; left untouched it is
+  // re-sent as the stored USD, exactly - so a moved rate cannot silently
+  // re-price a package nobody edited. Typing a new total makes it a lira
+  // package.
+  const [initialTotal, setInitialTotal] = useState(() => {
+    if (!advertisement) return null;
+    if (advertisement.totalPriceSyp != null) {
+      return { usd: null, syp: String(advertisement.totalPriceSyp), lira: true };
+    }
+    return {
+      usd: advertisement.totalPriceUsd,
+      syp: String(sypFromUsd(advertisement.totalPriceUsd, usdToSyp) ?? ''),
+      lira: false,
+    };
+  });
   const [form, setForm] = useState(() =>
     advertisement
       ? {
@@ -188,10 +196,11 @@ export function AdvertisementFormModal({
   // Set by a RATE_CHANGED refusal until the next submit - see RateChangedNotice.
   const [rateChange, setRateChange] = useState(null);
 
-  // When the rate moves, an untouched total follows it (re-derived from the
-  // stored USD, and still untouched); a total the user typed stays as typed.
+  // When the rate moves, an untouched USD total follows it (re-derived from
+  // the stored USD, and still untouched); a lira total, or a total the user
+  // typed, stays as it is.
   useEffect(() => {
-    if (!initialTotal) return;
+    if (!initialTotal || initialTotal.lira) return;
     const nextSyp = String(sypFromUsd(initialTotal.usd, usdToSyp) ?? '');
     if (nextSyp === initialTotal.syp) return;
     const previousSyp = initialTotal.syp;
@@ -212,6 +221,8 @@ export function AdvertisementFormModal({
           nameAr: item.productNameAr,
           nameEn: item.productNameEn,
           priceUsd: item.priceUsd,
+          priceCurrency: item.priceCurrency ?? null,
+          priceSyp: item.priceSyp ?? null,
           quantity: item.quantity ?? 1,
         }))
       : []
@@ -227,7 +238,7 @@ export function AdvertisementFormModal({
   // the package total represents against it. Informational - the backend never
   // constrains the total (a total at/above the sum just means "no saving").
   const calculatedTotalSyp = selected.reduce(
-    (sum, item) => sum + (sypFromUsd(item.priceUsd, usdToSyp) ?? 0) * (Number(item.quantity) || 1),
+    (sum, item) => sum + (productUnitSyp(item, usdToSyp) ?? 0) * (Number(item.quantity) || 1),
     0
   );
   // What actually gets submitted / measured against: the typed value once the
@@ -256,6 +267,8 @@ export function AdvertisementFormModal({
         nameAr: product.nameAr,
         nameEn: product.nameEn,
         priceUsd: product.priceUsd,
+        priceCurrency: product.priceCurrency ?? null,
+        priceSyp: product.priceSyp ?? null,
         quantity: 1,
       },
     ]);
@@ -292,39 +305,26 @@ export function AdvertisementFormModal({
       setError(t('common.endAfterStart'));
       return;
     }
-    // An edit whose total still shows what it opened with re-sends the stored
-    // USD and needs no rate. Anything else is converted here.
-    const totalUntouched =
-      isEdit && initialTotal.syp !== '' && String(form.totalPrice) === initialTotal.syp;
+    // An older USD package whose total still shows what it opened with
+    // re-sends the stored USD and needs no rate. Anything else is a lira
+    // total, sent as is - nothing is converted, so no rate is sent either.
+    const legacyUntouched =
+      isEdit && !initialTotal.lira && initialTotal.syp !== '' && String(form.totalPrice) === initialTotal.syp;
 
-    let totalPriceUsd;
-    // The rate the total was converted at, sent so the server can refuse it if
-    // that rate is no longer current. None for an untouched total.
-    let rateUsed = null;
-    if (totalUntouched) {
-      totalPriceUsd = initialTotal.usd;
+    let price;
+    if (legacyUntouched) {
+      price = { totalPriceUsd: initialTotal.usd };
     } else {
-      // The package total is typed in SYP, so without a rate it can't be
-      // converted into the USD the API stores.
-      if (usdToSyp == null || !(Number(usdToSyp) > 0)) {
-        setError(t('advertisements.rateRequired'));
-        return;
-      }
-
       // The typed value, or the auto-filled calculated sum if the field was
       // never touched.
       const totalSyp = totalTouched ? Number(form.totalPrice) : Math.round(calculatedTotalSyp);
-      if (!Number.isFinite(totalSyp) || totalSyp <= 0) {
+      if (!Number.isInteger(totalSyp) || totalSyp <= 0) {
         setError(t('advertisements.totalPositive'));
         return;
       }
-      rateUsed = Number(usdToSyp);
-      totalPriceUsd = Math.round((totalSyp / rateUsed) * 100) / 100;
-      if (totalPriceUsd < 0.01) {
-        setError(t('advertisements.totalPositive'));
-        return;
-      }
+      price = { totalPriceSyp: totalSyp };
     }
+    const rateUsed = null;
 
     // A total at/above the products' sum is allowed - the field was warned
     // about above but is not blocked.
@@ -333,7 +333,7 @@ export function AdvertisementFormModal({
         titleAr: form.titleAr.trim(),
         titleEn: form.titleEn.trim(),
         items: selected.map((item) => ({ productId: item.productId, quantity: Number(item.quantity) })),
-        totalPriceUsd,
+        ...price,
         startDate: form.startDate,
         endDate: form.endDate,
       },
@@ -432,10 +432,7 @@ export function AdvertisementFormModal({
                   <span className="wh-ad-selected-price">
                     <span className="wh-ad-price-caption">{t('advertisements.catalogPrice')}</span>
                     <span className="wh-num">
-                      {formatMoneyFromUsd(
-                        (item.priceUsd ?? 0) * (Number(item.quantity) || 1),
-                        usdToSyp
-                      )}
+                      {formatPackageLine(item, usdToSyp)}
                     </span>
                   </span>
                   <button type="button" className="btn-reject" onClick={() => handleRemove(item.productId)}>
@@ -469,12 +466,10 @@ export function AdvertisementFormModal({
             <p className="wh-ad-saving">{t('advertisements.savingPercent', { percent: savingPercent })}</p>
           )}
           {noSavingWarning && <p className="wh-ad-warn">{t('advertisements.totalNotBelowSum')}</p>}
-          {usdToSyp != null && effectiveTotalSyp > 0 && (
-            <p className="hint">
-              {t('productForm.approxUsd', { amount: formatUsd(effectiveTotalSyp / usdToSyp) })}
-            </p>
+          <p className="hint">{t('productForm.sypFixedHint')}</p>
+          {usdToSyp == null && selected.some((item) => productUnitSyp(item, null) == null) && (
+            <p className="hint">{t('advertisements.rateRequired')}</p>
           )}
-          {usdToSyp == null && <p className="hint">{t('advertisements.rateRequired')}</p>}
 
           <div className="form-row">
             <label>

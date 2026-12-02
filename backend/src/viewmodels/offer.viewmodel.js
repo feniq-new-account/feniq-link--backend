@@ -1,5 +1,6 @@
 const { effectiveImage } = require('../utils/productImage');
-const { computeFinalPrice } = require('../services/manufacturerDiscount.service');
+const { computeProductPrice } = require('../services/manufacturerDiscount.service');
+const { priceCurrencyFields } = require('../utils/productPrice');
 
 // The pharmacist-facing shape of a warehouse product offer, as the Offers &
 // Ads tab lists it.
@@ -17,8 +18,8 @@ const { computeFinalPrice } = require('../services/manufacturerDiscount.service'
 // order charges, from the order's own function at `priceRate` - plus the two
 // discount percentages, exactly as the catalog product carries them.
 function serializeActiveOffer({ offer, product, warehouse, manufacturerDiscountPercentage }, usdToSyp = null) {
-  const price = computeFinalPrice({
-    priceUsd: product.price,
+  const price = computeProductPrice({
+    product,
     offerDiscountPercentage: offer.discountPercentage,
     manufacturerDiscountPercentage,
     usdToSyp,
@@ -53,8 +54,10 @@ function serializeActiveOffer({ offer, product, warehouse, manufacturerDiscountP
     image: effectiveImage(product),
     unitAr: product.unitAr,
     unitEn: product.unitEn,
-    priceUsd: product.price,
+    priceUsd: price.priceUsd,
     discountPriceUsd: price.finalUsd,
+    // Fixed lira prices, exactly as product.viewmodel.js sends them.
+    ...priceCurrencyFields(product),
     isAvailable: product.isAvailable,
     finalPriceSyp: price.finalSyp,
     priceRate: usdToSyp > 0 ? usdToSyp : null,

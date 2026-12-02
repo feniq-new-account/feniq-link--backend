@@ -11,6 +11,10 @@ router.get('/', (req, res) => {
     success: ready,
     message: ready ? 'Feniq API is ready.' : 'Feniq API is not ready.',
     db: dbStates[mongoose.connection.readyState] || 'unknown',
+    // The commit this server runs (Render sets RENDER_GIT_COMMIT) - so a
+    // production operation that needs new code (e.g. a re-import) can check
+    // the deploy really landed first. Null off Render.
+    commit: process.env.RENDER_GIT_COMMIT ? String(process.env.RENDER_GIT_COMMIT).slice(0, 12) : null,
     time: new Date().toISOString(),
   });
 });

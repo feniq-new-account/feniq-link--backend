@@ -109,9 +109,8 @@ class _AddOrderItemSheetState extends State<AddOrderItemSheet> {
     }
   }
 
-  String _price(WarehouseProductHit product) => formatMoneyFromUsd(
-    product.priceUsd,
-    widget.usdToSyp,
+  String _price(WarehouseProductHit product) => formatMoneySyp(
+    product.unitSypAt(widget.usdToSyp),
     context.l10n.currencySuffix,
   );
 

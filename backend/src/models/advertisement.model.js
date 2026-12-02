@@ -40,6 +40,17 @@ const advertisementSchema = new Schema(
     // alongside it as context, and as a saving %). Editable after approval,
     // see the service.
     totalPriceUsd: { type: Number, required: true, min: 0 },
+    // The package price in lira (owner's decision, 2026-12-02): when set, THIS
+    // is the price - exact, whole lira, never moving with the dollar - and
+    // totalPriceUsd above is only its USD equivalent on the day it was saved.
+    // Null on a package priced in USD (every package saved before this).
+    // Always read through utils/productPrice.js (packageTotalSyp/Usd).
+    totalPriceSyp: {
+      type: Number,
+      min: 0,
+      default: null,
+      validate: { validator: (v) => v === null || Number.isInteger(v), message: 'totalPriceSyp must be a whole lira amount' },
+    },
     // Optional - same Cloudinary mechanism as Banner's imageUrl (see
     // warehouseAdvertisement.service.js/adminAdvertisement.service.js), but a
     // package can exist without one, unlike a Banner where the image IS the

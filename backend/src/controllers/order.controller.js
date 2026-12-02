@@ -82,7 +82,19 @@ function validateItems(items) {
       displayedBonuses = parsed.tiers;
     }
 
-    return { productId: item.productId, quantity, displayedUnitPriceUsd, displayedBonuses };
+    // The lira price the cart showed for a lira-priced product (fixed lira
+    // prices, 2026-12-02) - compared in lira, so a one-lira change that the
+    // USD figure hides is still reported. Optional, like the USD one.
+    let displayedUnitPriceSyp = null;
+    if (item.displayedUnitPriceSyp !== undefined && item.displayedUnitPriceSyp !== null) {
+      const price = Number(item.displayedUnitPriceSyp);
+      if (!Number.isFinite(price) || price < 0) {
+        throw ApiError.badRequest('Invalid price in cart.', undefined, 'INVALID_PRICE');
+      }
+      displayedUnitPriceSyp = price;
+    }
+
+    return { productId: item.productId, quantity, displayedUnitPriceUsd, displayedUnitPriceSyp, displayedBonuses };
   });
 }
 

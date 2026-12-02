@@ -78,7 +78,7 @@ async function findPendingRequestOrThrow(id, session = null) {
 // caller's transaction.
 async function fulfil(request, catalogItem, adminId, session) {
   const existing = await Product.findOne({ warehouseId: request.warehouseId, masterProductId: catalogItem._id })
-    .select('masterProductId price isActive deactivatedBy manuallyDisabled')
+    .select('masterProductId price priceCurrency priceSyp isActive deactivatedBy manuallyDisabled')
     .session(session)
     .lean();
   const write = buildProductWrite({
@@ -87,6 +87,8 @@ async function fulfil(request, catalogItem, adminId, session) {
     warehouseId: request.warehouseId,
     userId: adminId,
     priceUsd: request.priceUsd,
+    priceCurrency: request.priceCurrency ?? 'USD',
+    priceSyp: request.priceSyp ?? null,
     unit: request.unit,
     unitGiven: Boolean(request.unit),
     bonuses: request.bonuses.map((tier) => ({ buy: tier.buy, free: tier.free })),

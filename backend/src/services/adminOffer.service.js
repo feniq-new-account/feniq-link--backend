@@ -21,7 +21,7 @@ const { emitToAdmins, emitToWarehouse, EVENTS } = require('../realtime');
 // pendingUpdate/createdAt; off the product: its resolved nameAr/nameEn and
 // price; off the warehouse: nameAr/nameEn. productId/warehouseId are the join
 // keys.
-const OFFER_PRODUCT_SELECT = 'nameAr nameEn manufacturerAr manufacturerEn price masterProductId';
+const OFFER_PRODUCT_SELECT = 'nameAr nameEn manufacturerAr manufacturerEn price priceCurrency priceSyp masterProductId';
 const CATALOG_IDENTITY_SELECT = 'nameAr nameEn manufacturerAr manufacturerEn imageUrl';
 const OFFER_WAREHOUSE_SELECT = 'nameAr nameEn';
 

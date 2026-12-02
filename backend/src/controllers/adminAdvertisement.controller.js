@@ -5,6 +5,13 @@ const viewModel = require('../viewmodels/adminAdvertisement.viewmodel');
 const { parseCursorQuery, parseObjectIdCursor, paginationMeta } = require('../utils/pagination');
 const { verifyImageMagicBytes } = require('../middlewares/upload.middleware');
 const { uploadImage, deleteImageByUrl } = require('../services/upload.service');
+const { getRate } = require('../services/exchangeRate.service');
+
+// The day's rate, for the lira and USD figures of a package (utils/
+// productPrice.js). Null when none is configured.
+async function currentRate() {
+  return (await getRate())?.usdToSyp ?? null;
+}
 
 // `items` (an array) and `totalPriceUsd` (a number) travel as plain JSON on
 // every existing caller. An optional image turns the request into
@@ -23,6 +30,11 @@ function normalizeAdvertisementBody(body) {
   if (typeof normalized.totalPriceUsd === 'string') {
     normalized.totalPriceUsd = Number(normalized.totalPriceUsd);
   }
+  // The lira package price (warehouseAdvertisement.service.js). An empty
+  // multipart field means "not sent".
+  if (typeof normalized.totalPriceSyp === 'string') {
+    normalized.totalPriceSyp = normalized.totalPriceSyp.trim() === '' ? undefined : Number(normalized.totalPriceSyp);
+  }
   return normalized;
 }
 
@@ -33,7 +45,7 @@ function normalizeAdvertisementBody(body) {
 const listPending = asyncHandler(async (req, res) => {
   if (req.query.limit === undefined) {
     const rows = await service.listPendingAdvertisements();
-    res.json({ success: true, ...viewModel.toPendingAdvertisementsResponse(rows) });
+    res.json({ success: true, ...viewModel.toPendingAdvertisementsResponse(rows, await currentRate()) });
     return;
   }
 
@@ -50,7 +62,7 @@ const listPending = asyncHandler(async (req, res) => {
   });
   res.json({
     success: true,
-    ...viewModel.toPendingAdvertisementsResponse(rows),
+    ...viewModel.toPendingAdvertisementsResponse(rows, await currentRate()),
     pagination: paginationMeta(hasMore, nextCursor),
     totalCount,
   });
@@ -62,7 +74,7 @@ const listPending = asyncHandler(async (req, res) => {
 // caller that wants the full unfiltered set.
 const listAll = asyncHandler(async (req, res) => {
   const rows = await service.listAllAdvertisements();
-  res.json({ success: true, ...viewModel.toAdvertisementsResponse(rows) });
+  res.json({ success: true, ...viewModel.toAdvertisementsResponse(rows, await currentRate()) });
 });
 
 const approve = asyncHandler(async (req, res) => {

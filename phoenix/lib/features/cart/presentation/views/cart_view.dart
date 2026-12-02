@@ -113,6 +113,7 @@ class _CartViewState extends State<CartView> {
           problems,
           state.items,
           (amount) => formatMoneyFromUsd(amount, usdToSyp, l10n.currencySuffix),
+          formatLira: (amount) => formatMoneySyp(amount, l10n.currencySuffix),
         );
       }
     }
@@ -207,6 +208,7 @@ class _CartViewState extends State<CartView> {
         cubit.state.unconfirmedPriceChanges,
         cubit.state.items,
         (amount) => formatMoneyFromUsd(amount, usdToSyp, l10n.currencySuffix),
+        formatLira: (amount) => formatMoneySyp(amount, l10n.currencySuffix),
       ),
       actionLabel: l10n.submitOrderButton,
       onAction: () => _submit(cubit, acceptPriceChanges: true),
