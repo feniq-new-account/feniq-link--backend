@@ -17,6 +17,18 @@ function stubModule(relativePath, exportsValue) {
 }
 stubModule('realtime/index.js', { emitToWarehouse: () => {}, emitToAdmins: () => {}, emitToUser: () => {}, EVENTS: {} });
 stubModule('services/notification.service.js', { sendToUser: async () => {}, sendToAll: async () => {} });
+// No Cloudinary in tests: an upload returns a fake address and is recorded.
+const uploads = [];
+stubModule('services/upload.service.js', {
+  uploadImage: async (buffer, folder) => {
+    uploads.push({ size: buffer.length, folder });
+    return `https://res.cloudinary.test/${folder}/logo-${uploads.length}.png`;
+  },
+  uploadMedia: async () => 'https://res.cloudinary.test/media',
+  deleteImage: async () => {},
+  deleteImageByUrl: async () => {},
+  publicIdFromUrl: () => null,
+});
 
 const User = require('../src/models/user.model');
 const Warehouse = require('../src/models/warehouse.model');
@@ -85,6 +97,25 @@ test('warehouse import finds the warehouse by its owner phone and imports its pr
   assert.equal(result.warehouse.nameEn, 'Aljaded');
   assert.equal(result.counts.errors, 0);
   assert.ok(result.counts.added + result.counts.review + result.counts.addedDisabled >= 1);
+});
+
+test('warehouse logo: an image from the repository becomes the warehouse logo', async () => {
+  await assert.rejects(ops.run({ task: 'warehouse-logo', file: 'data/aljaded/2-prices-import.xlsx', warehousePhone: '0941111501' }), /png, \.jpg or \.webp/);
+  await assert.rejects(ops.run({ task: 'warehouse-logo', file: '../outside.png', warehousePhone: '0941111501' }), /inside the repository/);
+  await assert.rejects(ops.run({ task: 'warehouse-logo', file: 'data/warehouse-logos/aljaded.png', warehousePhone: '0999999999' }), /No warehouse/);
+
+  const result = await ops.run({ task: 'warehouse-logo', file: 'data/warehouse-logos/aljaded.png', warehousePhone: '0941111501' });
+  assert.equal(result.warehouse.nameEn, 'Aljaded');
+  assert.equal(uploads.at(-1).folder, 'warehouses');
+  const warehouse = await Warehouse.findOne({ nameEn: 'Aljaded' }).lean();
+  assert.equal(warehouse.logo, result.logo);
+
+  // A file that only pretends to be an image is refused before any upload.
+  fs.mkdirSync(TMP_DIR, { recursive: true });
+  fs.writeFileSync(path.join(TMP_DIR, 'fake.png'), 'not an image at all');
+  const before = uploads.length;
+  await assert.rejects(ops.run({ task: 'warehouse-logo', file: rel('fake.png'), warehousePhone: '0941111501' }), /not a valid image/);
+  assert.equal(uploads.length, before);
 });
 
 test('purge: the preview prints no phones, and the delete needs that preview', async () => {

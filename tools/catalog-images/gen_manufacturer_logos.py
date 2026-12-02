@@ -141,5 +141,33 @@ def main():
     print(f'{len(real)} real, {len(generated)} generated')
 
 
+def add(names):
+    """Appends a generated logo for each name the manifest does not have yet -
+    nothing else is regenerated, renamed or removed (a warehouse's own
+    companies, e.g. data/aljaded). Real rows can replace them later by hand."""
+    manifest_path = PACK / 'manifest.json'
+    rows = json.loads(manifest_path.read_text(encoding='utf8'))
+    have = {row['manufacturerAr'] for row in rows} | {alias for row in rows for alias in row.get('aliases', [])}
+    added = []
+    for name in names:
+        name = name.strip()
+        if not name or name in have:
+            continue
+        buffer = io.BytesIO()
+        make_logo(name).save(buffer, 'WEBP', quality=88, method=6)
+        file = hashlib.sha256(buffer.getvalue()).hexdigest()[:16] + '.webp'
+        (PACK / 'images' / file).write_bytes(buffer.getvalue())
+        rows.append({'manufacturerAr': name, 'file': file, 'generated': True, 'source': None})
+        have.add(name)
+        added.append(name)
+    manifest_path.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding='utf8')
+    print(f'added {len(added)}: {", ".join(added)}')
+
+
 if __name__ == '__main__':
-    main()
+    import sys
+    # python3 gen_manufacturer_logos.py --add "Rozana" "العاصي" ...
+    if len(sys.argv) > 1 and sys.argv[1] == '--add':
+        add(sys.argv[2:])
+    else:
+        main()

@@ -9,6 +9,7 @@
 //   purge-execute      the purge itself; needs the previewed plan token
 //   catalog-import     the admin catalog Excel import (names + companies)
 //   warehouse-import   a warehouse's products/prices Excel import
+//   warehouse-logo     a warehouse's logo, from an image file in the repository
 //
 // Inputs come from the environment (see ops.yml). Output: one JSON object on
 // stdout, also written to the job summary when GITHUB_STEP_SUMMARY is set.
@@ -36,6 +37,20 @@ function repoFile(relativePath) {
   if (!fs.existsSync(resolved)) fail(`FILE not found: ${relativePath}`);
   const buffer = fs.readFileSync(resolved);
   return { buffer, originalname: path.basename(resolved), mimetype: XLSX_MIME, size: buffer.length };
+}
+
+// An image committed in this repository (png / jpg / webp), checked by its
+// content like any upload the panel accepts.
+function repoImage(relativePath) {
+  if (!relativePath) fail('FILE is required (a path inside the repository).');
+  const resolved = path.resolve(REPO_ROOT, relativePath);
+  if (!resolved.startsWith(REPO_ROOT + path.sep)) fail('FILE must stay inside the repository.');
+  if (!/\.(png|jpe?g|webp)$/i.test(resolved)) fail('FILE must be a .png, .jpg or .webp image.');
+  if (!fs.existsSync(resolved)) fail(`FILE not found: ${relativePath}`);
+  const buffer = fs.readFileSync(resolved);
+  const { verifyImageMagicBytes } = require('../../src/middlewares/upload.middleware');
+  if (!verifyImageMagicBytes(buffer)) fail('FILE is not a valid image.');
+  return buffer;
 }
 
 function list(value) {
@@ -83,6 +98,19 @@ const TASKS = {
       newManufacturersWaiting: result.newManufacturers.map((m) => ({ name: m.name, rows: m.rows.length })),
       newCategories: result.newCategories, errors: result.errors,
     };
+  },
+
+  // Same storage as every other warehouse image (Cloudinary, or this server's
+  // disk when MEDIA_DIR is set). The old logo is reported, not deleted.
+  async 'warehouse-logo'(input) {
+    const Warehouse = require('../../src/models/warehouse.model');
+    const { uploadImage } = require('../../src/services/upload.service');
+    const buffer = repoImage(input.file);
+    const warehouse = await warehouseByPhone(input.warehousePhone);
+    const before = await Warehouse.findById(warehouse._id).select('logo').lean();
+    const logo = await uploadImage(buffer, 'warehouses');
+    await Warehouse.updateOne({ _id: warehouse._id }, { $set: { logo } });
+    return { warehouse: { nameAr: warehouse.nameAr, nameEn: warehouse.nameEn }, logo, previousLogo: before?.logo ?? null };
   },
 
   async 'warehouse-import'(input) {
@@ -137,4 +165,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { run, readInput, repoFile, TASKS };
+module.exports = { run, readInput, repoFile, repoImage, TASKS };

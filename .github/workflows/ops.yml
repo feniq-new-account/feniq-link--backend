@@ -7,8 +7,9 @@
 #                     في نسخة احتياطية ناجحة (Database backup) بآخر 3 ساعات
 #   catalog-import    استيراد كتالوج الأدمن من ملف xlsx بالريبو
 #   warehouse-import  استيراد أصناف وأسعار مستودع (برقم صاحبه) من ملف xlsx بالريبو
+#   warehouse-logo    لوغو مستودع (برقم صاحبه) من صورة png/jpg/webp بالريبو
 #
-# الأسرار: MONGODB_URI (موجود). النتيجة بملخص التشغيل (JSON)، بلا كلمات سر.
+# الأسرار: MONGODB_URI، وCLOUDINARY_* للوغو (موجودين). النتيجة بملخص التشغيل (JSON)، بلا كلمات سر.
 name: Ops
 
 on:
@@ -17,7 +18,7 @@ on:
       task:
         description: 'المهمة'
         type: choice
-        options: [purge-preview, purge-execute, catalog-import, warehouse-import]
+        options: [purge-preview, purge-execute, catalog-import, warehouse-import, warehouse-logo]
         required: true
       scope:
         description: 'نطاق الحذف (all = كل المستودعات، demo = التجريبية التلاتة)'
@@ -28,7 +29,7 @@ on:
         description: 'planToken من purge-preview (للحذف بس)'
         required: false
       file:
-        description: 'مسار ملف xlsx بالريبو (للاستيراد)'
+        description: 'مسار الملف بالريبو (xlsx للاستيراد، صورة للوغو)'
         required: false
       warehouse_phone:
         description: 'رقم صاحب المستودع (لاستيراد أصنافه)'
@@ -81,6 +82,11 @@ jobs:
       - name: Run the task
         env:
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          # Image storage, for warehouse-logo (the same secrets "Link
+          # manufacturer logos" uses).
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
           # The config insists on a secret this script never uses for tokens.
           JWT_SECRET: ${{ github.run_id }}-${{ github.run_attempt }}-ops-only-not-used-for-tokens-pad
           TASK: ${{ inputs.task }}
