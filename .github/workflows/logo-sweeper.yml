@@ -1,0 +1,45 @@
+# كاسحة لوغوهات الشركات: لكل شركة بـ tools/logo-sweeper/brands.json بتجيب
+# مرشحين للوغو من موقعها الرسمي ومن بحث الصور، وبتحطهن بفرع logo-sweep-data
+# (out/<key>/NN.png + out/index.json). Claude بيختار بالعين؛ ما بتلمس القاعدة.
+name: Logo sweeper
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'مفاتيح الشركات بس (مفصولة بمسافة؛ فاضي = الكل)'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: logo-sweeper
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tools/logo-sweeper
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q -r requirements.txt
+      - name: Sweep
+        env:
+          ONLY: ${{ inputs.only }}
+        run: python sweep.py $ONLY
+      - name: Save to the logo-sweep-data branch
+        run: |
+          cp -r out /tmp/out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin logo-sweep-data || true
+          if git rev-parse --verify -q origin/logo-sweep-data; then git checkout -B logo-sweep-data origin/logo-sweep-data; else git checkout --orphan logo-sweep-data && git rm -rfq . ; fi
+          rm -rf out && cp -r /tmp/out out
+          git add out && git commit -qm "logo sweep ${GITHUB_RUN_ID}" && git push -q origin logo-sweep-data
