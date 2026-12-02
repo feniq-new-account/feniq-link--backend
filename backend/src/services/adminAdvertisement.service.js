@@ -18,7 +18,7 @@ const ADMIN_ADVERTISEMENTS_DEFAULT_LIMIT = 20;
 // the join key. isAvailable has to be listed here like any other field: left
 // out of the projection, a paused package would serialize as available.
 const PENDING_ADVERTISEMENT_FIELDS =
-  'titleAr titleEn items totalPriceUsd imageUrl startDate endDate status rejectionNote isAvailable createdAt warehouseId';
+  'titleAr titleEn items totalPriceUsd totalPriceSyp imageUrl startDate endDate status rejectionNote isAvailable createdAt warehouseId';
 
 // The three lists the management page can show. `pending` is the moderation
 // queue; `approved` is where an admin finds a live package to pause or
@@ -30,7 +30,7 @@ const PENDING_ADVERTISEMENT_FIELDS =
 // Advertisement is kept (not deleted) along with its rejectionNote, so it can
 // be listed and paged exactly like any other status.
 const LISTABLE_STATUSES = ['pending', 'approved', 'rejected'];
-const ADVERTISEMENT_PRODUCT_SELECT = 'nameAr nameEn manufacturerAr manufacturerEn masterProductId';
+const ADVERTISEMENT_PRODUCT_SELECT = 'nameAr nameEn manufacturerAr manufacturerEn price priceCurrency priceSyp masterProductId';
 const CATALOG_IDENTITY_SELECT = 'nameAr nameEn manufacturerAr manufacturerEn imageUrl';
 
 // Joins each page's advertisements to the products they advertise and the

@@ -4,6 +4,7 @@ const { serializePharmacy } = require('./auth.viewmodel');
 const { FEATURES } = require('../config/features');
 const { collectionOrderFields } = require('./collectionOrder.viewmodel');
 const { shownAutoDeliverAt } = require('../utils/autoDelivery');
+const { packageGroupTotalSyp } = require('../utils/productPrice');
 
 function serializeOrderItem(item) {
   return {
@@ -41,11 +42,7 @@ function serializePackageGroups(order) {
     // Per copy, and for all copies - both in USD, as stored.
     unitPriceUsd: group.advertisementSnapshot?.totalPriceUsd ?? 0,
     totalPriceUsd: group.totalPriceUsd,
-    totalPriceSyp: Math.round(
-      (group.advertisementSnapshot?.totalPriceUsd ?? 0) *
-        group.copies *
-        (group.advertisementSnapshot?.usdToSyp ?? 0)
-    ),
+    totalPriceSyp: packageGroupTotalSyp(group.advertisementSnapshot, group.copies),
     // What one copy contains - the panel shows units as quantity x copies.
     items: (group.advertisementSnapshot?.items ?? []).map((item) => ({
       productId: item.productId,

@@ -700,6 +700,60 @@ void main() {
       expect(sentItems.last.every((item) => !item.hasUnconfirmedPriceChange), isTrue);
     });
 
+    // Fixed lira prices (2026-12-02): a lira-priced line is refused on its lira
+    // price, and a one-lira change can leave the USD figure equal (329 and
+    // 330 are both $2.06 at 159.875). It must still reprice - else every
+    // resubmit would be refused again - and say so in lira.
+    test('a lira line whose lira price moved reprices even when the USD figure is equal', () async {
+      cubit.addProduct(
+        const ProductModel(
+          id: 'lira',
+          nameAr: 'ببرونة',
+          manufacturerAr: 'THF',
+          priceUsd: 2.06,
+          discountPriceUsd: 2.06,
+          isAvailable: true,
+          hasActiveOffer: false,
+          finalPriceSyp: 329,
+          priceRate: 159.875,
+          fixedPriceSyp: 329,
+        ),
+        warehouseId: 'A',
+        warehouseName: 'Warehouse A',
+        quantity: 1,
+      );
+      nextFailures.add(priceChanged([
+        {
+          'code': 'PRICE_CHANGED',
+          'productId': 'lira',
+          'displayedPriceUsd': 2.06,
+          'displayedPriceSyp': 329,
+          'currentPriceUsd': 2.06,
+          'currentPriceSyp': 330,
+          'priceRate': 159.875,
+          'priceUsd': 2.06,
+          'priceCurrency': 'SYP',
+          'priceSyp': 330,
+          'offerDiscountPercentage': null,
+          'manufacturerDiscountPercentage': null,
+        },
+      ]));
+
+      await cubit.submitOrder();
+
+      expect(line('lira').hasUnconfirmedPriceChange, isTrue);
+      expect(line('lira').fixedPriceSyp, 330);
+      expect(line('lira').unitSypAt(200), 330, reason: 'the new lira price, at any rate');
+      final change = cubit.state.unconfirmedPriceChanges.single;
+      expect(change['displayedPriceSyp'], 329);
+      expect(change['currentPriceSyp'], 330);
+
+      await cubit.submitOrder(acceptPriceChanges: true);
+      final resent = sentItems.last.firstWhere((item) => item.productId == 'lira');
+      expect(resent.unitSypAt(null), 330, reason: 'sent at the price the server asked for');
+      expect(resent.previousPriceSyp, isNull, reason: 'confirmed');
+    });
+
     test('accepting with nothing to accept is an ordinary submit', () async {
       final order = await cubit.submitOrder(acceptPriceChanges: true);
 

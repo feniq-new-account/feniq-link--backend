@@ -181,6 +181,9 @@ class CartState {
           'productId': item.productId,
           'displayedPriceUsd': item.previousPriceUsd,
           'currentPriceUsd': item.discountPriceUsd,
+          // A lira-priced line: the lira figures, shown as they are.
+          if (item.previousPriceSyp != null) 'displayedPriceSyp': item.previousPriceSyp,
+          if (item.previousPriceSyp != null) 'currentPriceSyp': item.unitSypAt(null),
         },
   ];
 

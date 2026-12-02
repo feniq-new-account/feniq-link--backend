@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/client';
 import { displayName } from '../utils/displayName';
-import { sypFromUsd, formatUsd } from '../utils/currency';
+import { sypFromUsd, formatSyp } from '../utils/currency';
 import { submitWithRateCheck, withRateUsed } from '../utils/exchangeRate';
 import { useExchangeRateActions } from '../context/ExchangeRateContext';
 import { RateChangedNotice } from './RateChangedNotice';
@@ -23,11 +23,13 @@ export const EMPTY_PRODUCT_FORM = {
   unit: '',
   // Bonus tiers as typed, e.g. "10+1" or "10+1، 20+3" - parsed by the server.
   bonus: '',
-  // The price the warehouse types is in SYP now (converted to the catalog's
-  // stored USD on save, see handleSubmit). `priceUsd` carries the currently
-  // stored value so an untouched edit re-sends it exactly, never a
-  // rate-converted approximation.
+  // The price as the warehouse types it, in `priceCurrency` (owner's
+  // decision, 2026-12-02): 'SYP' is kept as that exact lira figure and never
+  // moves with the dollar; 'USD' stays dollars, converted to lira daily.
+  // A new product starts in lira. `priceUsd` carries the stored USD figure so
+  // an untouched dollar price is re-sent exactly.
   price: '',
+  priceCurrency: 'SYP',
   priceUsd: null,
   description: '',
   // The batch on sale now, as yyyy-mm-dd (the date inputs' own format); '' = none.
@@ -44,8 +46,42 @@ export const EMPTY_PRODUCT_FORM = {
   hiddenByWarehouse: false,
 };
 
-export function productFormFromProduct(product, usdToSyp) {
-  const priceSyp = sypFromUsd(product.priceUsd, usdToSyp);
+// The price field opens in the product's own currency: a lira price as its
+// exact lira figure, a dollar price as dollars. A product from an older
+// server (no `priceCurrency`) is a dollar product.
+export function priceFieldsFromProduct(product) {
+  if (product.priceCurrency === 'SYP' && product.priceSyp != null) {
+    return { price: String(product.priceSyp), priceCurrency: 'SYP' };
+  }
+  return { price: product.priceUsd != null ? String(product.priceUsd) : '', priceCurrency: 'USD' };
+}
+
+// What a save sends for the price (handleSubmit), or `{ error }`:
+//  - an edit that left the price as it opened (same currency, same figure):
+//    nothing at all - so a form opened before the price changed elsewhere (an
+//    import, another tab) can never write the old price back;
+//  - lira: `priceSyp`, a whole lira amount - stored exactly, no rate involved;
+//  - dollars: `priceUsd` with `priceCurrency: 'USD'` (typed in dollars, so no
+//    rate check).
+export function pricePayload({ mode, form, initial }) {
+  const untouched =
+    mode === 'edit' &&
+    form.priceCurrency === initial.priceCurrency &&
+    String(form.price) === String(initial.price);
+  if (untouched) return {};
+  if (form.priceCurrency === 'SYP') {
+    const priceSyp = Number(form.price);
+    if (!Number.isInteger(priceSyp) || priceSyp <= 0) return { error: 'productForm.priceWholeLira' };
+    return { priceSyp };
+  }
+  const priceUsd = Math.round(Number(form.price) * 100) / 100;
+  if (!Number.isFinite(priceUsd) || priceUsd < 0.01) return { error: 'productForm.pricePositive' };
+  return { priceUsd, priceCurrency: 'USD' };
+}
+
+// (Callers still pass the rate as a second argument; the form no longer
+// needs it - the price opens in the product's own currency.)
+export function productFormFromProduct(product) {
   return {
     masterProductId: product.masterProductId ?? null,
     nameAr: product.nameAr,
@@ -61,10 +97,7 @@ export function productFormFromProduct(product, usdToSyp) {
     unitEn: product.unitEn ?? '',
     unit: product.unit ?? '',
     bonus: formatBonusTiers(product.bonuses),
-    // The SYP field is left blank when the rate hasn't loaded - the warehouse
-    // then can't edit the price this session, but every other field still saves
-    // (the untouched-price path re-sends the stored USD value).
-    price: priceSyp != null ? String(priceSyp) : '',
+    ...priceFieldsFromProduct(product),
     priceUsd: product.priceUsd,
     description: product.description ?? '',
     // Shown and saved as a whole month (MonthYearInput): '2026-03-15' -> '2026-03-01'.
@@ -251,7 +284,7 @@ export function ProductFormModal({ mode, initialForm, categories, usdToSyp, onCl
   // against. Held here rather than read off the `initialForm` prop: the parent
   // rebuilds that prop at whatever rate is current, so after the rate moves
   // an untouched price would no longer match it and would be re-converted.
-  const [initial, setInitial] = useState(initialForm);
+  const [initial] = useState(initialForm);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
   // Set by a RATE_CHANGED refusal until the next submit - see RateChangedNotice.
@@ -268,20 +301,8 @@ export function ProductFormModal({ mode, initialForm, categories, usdToSyp, onCl
       .catch(() => setUnits([]));
   }, []);
 
-  // When the rate moves (it loads late, or a refusal replaced it), an
-  // untouched price follows it: the SYP shown is re-derived from the stored
-  // USD, and it stays "untouched" so saving still re-sends that USD exactly.
-  // A price the user typed is left as typed.
-  useEffect(() => {
-    if (mode !== 'edit' || initial.priceUsd == null) return;
-    const priceSyp = sypFromUsd(initial.priceUsd, usdToSyp);
-    const nextPrice = priceSyp != null ? String(priceSyp) : '';
-    if (nextPrice === String(initial.price)) return;
-    const previousPrice = String(initial.price);
-    setForm((prev) => (String(prev.price) === previousPrice ? { ...prev, price: nextPrice } : prev));
-    setInitial((prev) => ({ ...prev, price: nextPrice }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [usdToSyp]);
+  // The price field is in the product's own currency (priceFieldsFromProduct),
+  // so a rate that moves while the form is open changes nothing in it.
 
   const setField = (field, value) => setForm((prev) => ({ ...prev, [field]: value }));
 
@@ -353,39 +374,14 @@ export function ProductFormModal({ mode, initialForm, categories, usdToSyp, onCl
       setError(t('common.requiredFields'));
       return;
     }
-    // The catalog stores prices in USD (backend product.model.js). Convert the
-    // SYP the warehouse typed at the current rate - EXCEPT when this is an edit
-    // whose SYP field was never touched: then re-send the exact stored USD
-    // value, so a rate that has moved since the product was created can never
-    // silently re-price it (or write a spurious priceHistory entry), and so
-    // the other fields stay editable even while the rate is unavailable.
-    const priceUntouched =
-      mode === 'edit' && form.priceUsd != null && String(form.price) === String(initial.price);
-
-    let priceUsd;
-    // The rate a converted price was worked out at - sent along so the server
-    // can refuse it if that rate is no longer current. None for an untouched
-    // price: nothing was converted.
-    let rateUsed = null;
-    if (priceUntouched) {
-      priceUsd = form.priceUsd;
-    } else {
-      const priceSyp = Number(form.price);
-      if (!Number.isFinite(priceSyp) || priceSyp <= 0) {
-        setError(t('productForm.pricePositive'));
-        return;
-      }
-      if (usdToSyp == null || !(Number(usdToSyp) > 0)) {
-        setError(t('productForm.rateRequired'));
-        return;
-      }
-      rateUsed = Number(usdToSyp);
-      priceUsd = Math.round((priceSyp / rateUsed) * 100) / 100;
-      if (priceUsd < 0.01) {
-        setError(t('productForm.pricePositive'));
-        return;
-      }
+    // The price is sent in the currency it was typed in and never converted
+    // here (pricePayload) - so no rate is involved and none is sent.
+    const price = pricePayload({ mode, form, initial });
+    if (price.error) {
+      setError(t(price.error));
+      return;
     }
+    const rateUsed = null;
 
     const payload = withRateUsed(
       {
@@ -395,7 +391,7 @@ export function ProductFormModal({ mode, initialForm, categories, usdToSyp, onCl
         // An emptied bonus field on an edit clears the bonus; on a create
         // there is nothing to clear.
         bonus: mode === 'edit' || form.bonus.trim() ? form.bonus.trim() : undefined,
-        priceUsd,
+        ...price,
         // An emptied date on an edit clears it; on a create there is nothing to clear.
         productionDate: monthYearValue(form.productionDate) || (mode === 'edit' ? null : undefined),
         expiryDate: monthYearValue(form.expiryDate) || (mode === 'edit' ? null : undefined),
@@ -491,24 +487,34 @@ export function ProductFormModal({ mode, initialForm, categories, usdToSyp, onCl
               </select>
             </label>
           </div>
-          <label>
-            {t('productForm.priceSyp')}
-            <NumericInput
-              type="number"
-              min="1"
-              step="1"
-              value={form.price}
-              onChange={(e) => setField('price', e.target.value)}
-              required
-            />
-          </label>
-          {usdToSyp != null && Number(form.price) > 0 && (
+          <div className="form-row">
+            <label>
+              {form.priceCurrency === 'SYP' ? t('productForm.priceSyp') : t('productForm.priceUsd')}
+              <NumericInput
+                type="number"
+                min={form.priceCurrency === 'SYP' ? '1' : '0.01'}
+                step={form.priceCurrency === 'SYP' ? '1' : '0.01'}
+                value={form.price}
+                onChange={(e) => setField('price', e.target.value)}
+                required
+              />
+            </label>
+            <label>
+              {t('productForm.priceCurrency')}
+              <select
+                value={form.priceCurrency}
+                onChange={(e) => setForm((prev) => ({ ...prev, priceCurrency: e.target.value, price: '' }))}
+              >
+                <option value="SYP">{t('productForm.currencySyp')}</option>
+                <option value="USD">{t('productForm.currencyUsd')}</option>
+              </select>
+            </label>
+          </div>
+          {form.priceCurrency === 'SYP' && <p className="hint">{t('productForm.sypFixedHint')}</p>}
+          {form.priceCurrency === 'USD' && usdToSyp != null && Number(form.price) > 0 && (
             <p className="hint">
-              {t('productForm.approxUsd', { amount: formatUsd(Number(form.price) / usdToSyp) })}
+              {t('productForm.approxSyp', { amount: formatSyp(sypFromUsd(Number(form.price), usdToSyp)) })}
             </p>
-          )}
-          {usdToSyp == null && (
-            <p className="hint">{t('productForm.rateRequired')}</p>
           )}
           <div className="form-row">
             <label>

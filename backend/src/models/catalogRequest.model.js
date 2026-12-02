@@ -35,6 +35,10 @@ const catalogRequestSchema = new Schema(
     manufacturerId: { type: Schema.Types.ObjectId, ref: 'Manufacturer', default: null },
     unit: { type: String, enum: [...UNIT_CODES, null], default: null },
     priceUsd: { type: Number, required: true, min: 0 },
+    // Fixed lira prices (2026-12-02): a price the warehouse gave in lira, kept
+    // exactly for the product this request creates. Null/'USD' otherwise.
+    priceCurrency: { type: String, enum: ['USD', 'SYP'], default: 'USD' },
+    priceSyp: { type: Number, min: 0, default: null },
     bonuses: { type: [bonusTierSchema], default: [] },
     // From the import row that raised the request; applied to the product on approval.
     productionDate: { type: Date, default: null },

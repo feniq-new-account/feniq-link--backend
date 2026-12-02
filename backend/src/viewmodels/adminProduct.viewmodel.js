@@ -1,4 +1,5 @@
 const { effectiveImage } = require('../utils/productImage');
+const { priceCurrencyFields } = require('../utils/productPrice');
 
 function serializeAdminProduct({ product, warehouse }) {
   return {
@@ -19,6 +20,10 @@ function serializeAdminProduct({ product, warehouse }) {
     unit: product.unit ?? null,
     bonuses: (product.bonuses || []).map((tier) => ({ buy: tier.buy, free: tier.free })),
     priceUsd: product.price,
+    // Fixed lira prices (additive): 'SYP' means `priceSyp` is the exact lira
+    // price the warehouse gave and `priceUsd` only its USD equivalent on the
+    // day it was entered (utils/productPrice.js).
+    ...priceCurrencyFields(product),
     isAvailable: product.isAvailable,
     manuallyDisabled: product.manuallyDisabled,
     hiddenByWarehouse: product.hiddenByWarehouse === true,

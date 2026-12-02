@@ -43,14 +43,24 @@ String describePriceProblems(
   bool isArabic,
   List<Map<String, dynamic>> problems,
   List<CartItem> cartItems,
-  String Function(num) formatMoney,
-) {
+  String Function(num) formatMoney, {
+  // Formats an amount that is already lira. A lira-priced product's refusal
+  // (fixed lira prices, 2026-12-02) carries the lira figures it was compared
+  // in - shown as they are, since its USD figures can be equal.
+  String Function(num)? formatLira,
+}) {
   final lines = problems.map((problem) {
     final productId = problem['productId'] as String?;
     final item = _findItem(cartItems, productId);
     final name = item != null
         ? item.displayName(isArabic)
         : l10n.thisItemFallback;
+
+    final newSyp = problem['currentPriceSyp'];
+    final oldSyp = problem['displayedPriceSyp'];
+    if (formatLira != null && newSyp is num && oldSyp is num) {
+      return l10n.errorPriceChanged(name, formatLira(newSyp), formatLira(oldSyp));
+    }
 
     final newPrice = problem['currentPriceUsd'];
     final oldPrice = problem['displayedPriceUsd'];

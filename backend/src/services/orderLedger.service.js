@@ -4,6 +4,7 @@ const LedgerEntry = require('../models/ledgerEntry.model');
 const Counter = require('../models/counter.model');
 const ledger = require('./ledger.service');
 const financialAudit = require('./financialAudit.service');
+const { packageGroupTotalSyp } = require('../utils/productPrice');
 
 // Money-Flow V2. The bridge between an order's lifecycle and the ledger.
 //
@@ -68,11 +69,7 @@ function chargeMetadata(order) {
       advertisementId: group.advertisementId,
       copies: group.copies,
       totalPriceUsd: group.totalPriceUsd,
-      totalPriceSyp: Math.round(
-        (group.advertisementSnapshot?.totalPriceUsd ?? 0) *
-          group.copies *
-          (group.advertisementSnapshot?.usdToSyp ?? 0)
-      ),
+      totalPriceSyp: packageGroupTotalSyp(group.advertisementSnapshot, group.copies),
     })),
   };
 }

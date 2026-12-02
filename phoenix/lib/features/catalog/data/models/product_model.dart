@@ -28,6 +28,7 @@ class ProductModel {
     this.offerDiscountPercentage,
     this.manufacturerDiscountPercentage,
     this.hasDiscountInputs = false,
+    this.fixedPriceSyp,
     this.unit,
     this.bonuses = const [],
     this.regularBonuses = const [],
@@ -89,6 +90,12 @@ class ProductModel {
   final num? manufacturerDiscountPercentage;
   final bool hasDiscountInputs;
 
+  // Fixed lira prices (owner's decision, 2026-12-02): the exact lira price of
+  // a product the warehouse priced in lira (the server's `priceSyp` with
+  // `priceCurrency: 'SYP'`). It never moves with the dollar. Null for a dollar
+  // price, and from an older server.
+  final num? fixedPriceSyp;
+
   // Catalog overhaul: the fixed unit code (backend config/units.js), and the
   // warehouse's bonus tiers ("بونص 10+1").
   final String? unit;
@@ -101,6 +108,7 @@ class ProductModel {
   int? finalSypAt(double? usdToSyp) => displayedPriceSyp(
     priceUsd: priceUsd,
     discountPriceUsd: discountPriceUsd,
+    fixedUnitSyp: fixedPriceSyp,
     serverPriceSyp: finalPriceSyp,
     serverRate: priceRate,
     offerPercentage: offerDiscountPercentage,
@@ -112,7 +120,7 @@ class ProductModel {
   /// The undiscounted lira price of one unit at [usdToSyp] (the struck-through
   /// figure next to an offer price).
   int? unitSypAt(double? usdToSyp) =>
-      usdToSyp == null || usdToSyp <= 0 ? null : (priceUsd * usdToSyp).round();
+      unitPriceSypAt(priceUsd: priceUsd, fixedUnitSyp: fixedPriceSyp, usdToSyp: usdToSyp);
 
   // Tolerant of a partial row (L4): a missing name or manufacturer falls back
   // rather than throwing, so one bad product can't blank the whole page.
@@ -155,6 +163,7 @@ class ProductModel {
       offerDiscountPercentage: json['offerDiscountPercentage'] as num?,
       manufacturerDiscountPercentage: json['manufacturerDiscountPercentage'] as num?,
       hasDiscountInputs: json.containsKey('offerDiscountPercentage') && json.containsKey('manufacturerDiscountPercentage'),
+      fixedPriceSyp: fixedPriceSypFromJson(json),
       unit: json['unit'] as String?,
       bonuses: BonusTier.listFromJson(json['bonuses']),
       regularBonuses: BonusTier.listFromJson(json['regularBonuses']),

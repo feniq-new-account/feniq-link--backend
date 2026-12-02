@@ -1,3 +1,5 @@
+import 'package:feniq/core/utils/pricing.dart';
+
 // Models for a warehouse account's own orders in the app
 // (backend/src/viewmodels/warehouseOrder.viewmodel.js). Tolerant on purpose:
 // a field the server leaves out reads as null/0, so an older or newer server
@@ -496,6 +498,7 @@ class WarehouseProductHit {
     this.manufacturerEn,
     this.priceUsd = 0,
     this.isAvailable = true,
+    this.fixedPriceSyp,
   });
 
   final String id;
@@ -505,6 +508,13 @@ class WarehouseProductHit {
   final String? manufacturerEn;
   final double priceUsd;
   final bool isAvailable;
+  // Fixed lira prices (2026-12-02): the exact lira price of a product priced
+  // in lira - what the order will charge for it, whatever the rate.
+  final num? fixedPriceSyp;
+
+  /// One unit in lira at [usdToSyp] (null for a dollar price without a rate).
+  int? unitSypAt(double? usdToSyp) =>
+      unitPriceSypAt(priceUsd: priceUsd, fixedUnitSyp: fixedPriceSyp, usdToSyp: usdToSyp);
 
   factory WarehouseProductHit.fromJson(Map<String, dynamic> json) =>
       WarehouseProductHit(
@@ -515,6 +525,7 @@ class WarehouseProductHit {
         manufacturerEn: _strOrNull(json['manufacturerEn']),
         priceUsd: _double(json['priceUsd']),
         isAvailable: json['isAvailable'] != false,
+        fixedPriceSyp: fixedPriceSypFromJson(json),
       );
 
   static List<WarehouseProductHit> listFromJson(Map<String, dynamic> json) =>

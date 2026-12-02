@@ -27,7 +27,7 @@ const { VISIBLE_TO_PHARMACIES } = Product;
 // key. Dropped: description, manuallyDisabled, lastPriceUpdate, the unbounded
 // priceHistory array, warehouseId/isActive (the filter), timestamps.
 const CATALOG_PRODUCT_SELECT =
-  'categoryId nameAr nameEn manufacturerAr manufacturerEn manufacturerId manufacturerKey image unitAr unitEn unit bonuses price isAvailable masterProductId productionDate expiryDate';
+  'categoryId nameAr nameEn manufacturerAr manufacturerEn manufacturerId manufacturerKey image unitAr unitEn unit bonuses price priceCurrency priceSyp isAvailable masterProductId productionDate expiryDate';
 
 const DEFAULT_PRODUCTS_LIMIT = 20;
 

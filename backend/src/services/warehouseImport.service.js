@@ -17,7 +17,7 @@ const ImportBatchRow = require('../models/importBatchRow.model');
 const { loadSavedMapping, parseExplicitMapping, saveMapping } = require('./importMapping.service');
 const { IMPORT_COLUMN_SETS } = require('../config/importSynonyms');
 const CatalogRequest = require('../models/catalogRequest.model');
-const { readImportWorkbook, priceRowsInUsd, escapeRegex } = require('./productCatalog.service');
+const { readImportWorkbook, priceRowsInUsd, sypPriceInUsd, escapeRegex } = require('./productCatalog.service');
 const { registerManufacturers } = require('./warehouseManufacturer.service');
 const { getRate } = require('./exchangeRate.service');
 
@@ -172,12 +172,20 @@ async function suggestCatalogItems({ name, manufacturer, limit = SUGGESTION_LIMI
 //   - none -> 'added'.
 // `unitGiven` false leaves the unit alone; `bonusGiven` true with an empty
 // list clears the bonus (an empty bonus cell).
+//
+// Prices keep the currency they were given in (fixed lira prices,
+// 2026-12-02): `priceCurrency` 'SYP' writes `priceSyp` exactly, with
+// `priceUsd` only its USD equivalent; 'USD' (the default, every older caller)
+// writes `priceUsd` and clears any lira price. Changing either the figure or
+// the currency is a price change.
 function buildProductWrite({
   existing,
   catalogItem,
   warehouseId,
   userId,
   priceUsd,
+  priceCurrency = 'USD',
+  priceSyp = null,
   exchangeRateUsed = null,
   unit,
   unitGiven = false,
@@ -192,7 +200,13 @@ function buildProductWrite({
       blockedCode: existing.deactivatedBy === 'catalog_recall' ? 'CATALOG_ITEM_WITHDRAWN' : 'PRODUCT_DISABLED_BY_ADMIN',
     };
   }
-  const zeroPrice = priceUsd === 0;
+  const sypPriced = priceCurrency === 'SYP' && typeof priceSyp === 'number';
+  const zeroPrice = sypPriced ? priceSyp === 0 : priceUsd === 0;
+  const priceFields = {
+    price: priceUsd,
+    priceCurrency: sypPriced ? 'SYP' : 'USD',
+    priceSyp: sypPriced ? priceSyp : null,
+  };
   const unitFields = unitGiven && unit ? { unit, unitAr: unitNameAr(unit), unitEn: unitNameEn(unit) } : {};
   const bonusFields = bonusGiven ? { bonuses: bonuses ?? [] } : {};
   // A date is only set when the file gave one: an empty cell leaves the
@@ -205,12 +219,26 @@ function buildProductWrite({
   if (existing) {
     const set = { ...unitFields, ...bonusFields, ...dateFields };
     const update = {};
-    if (priceUsd !== existing.price) {
-      set.price = priceUsd;
+    const existingSyp = existing.priceCurrency === 'SYP' && typeof existing.priceSyp === 'number';
+    const priceChanged = sypPriced
+      ? !existingSyp || existing.priceSyp !== priceSyp
+      : existingSyp || priceUsd !== existing.price;
+    if (priceChanged) {
+      Object.assign(set, priceFields);
       set.lastPriceUpdate = now;
       update.$push = {
         priceHistory: {
-          $each: [{ oldPrice: existing.price, newPrice: priceUsd, changedBy: userId, changedAt: now, exchangeRateUsed }],
+          $each: [
+            {
+              oldPrice: existingSyp ? existing.priceSyp : existing.price,
+              oldCurrency: existingSyp ? 'SYP' : 'USD',
+              newPrice: sypPriced ? priceSyp : priceUsd,
+              currency: priceFields.priceCurrency,
+              changedBy: userId,
+              changedAt: now,
+              exchangeRateUsed,
+            },
+          ],
           $slice: -PRICE_HISTORY_LIMIT,
         },
       };
@@ -252,7 +280,7 @@ function buildProductWrite({
           manufacturerEnKey: catalogItem.manufacturerEnKey ?? null,
           manufacturerId: catalogItem.manufacturerId ?? null,
           categoryId: catalogItem.categoryId ?? null,
-          price: priceUsd,
+          ...priceFields,
           ...unitFields,
           ...dateFields,
           bonuses: bonuses ?? [],
@@ -272,7 +300,7 @@ function buildProductWrite({
 }
 
 const CATALOG_ITEM_SELECT = 'nameAr nameKey nameEnKey manufacturerAr manufacturerKey manufacturerEnKey manufacturerId categoryId isActive';
-const EXISTING_PRODUCT_SELECT = 'masterProductId price isActive deactivatedBy manuallyDisabled';
+const EXISTING_PRODUCT_SELECT = 'masterProductId price priceCurrency priceSyp isActive deactivatedBy manuallyDisabled';
 
 // ---------------------------------------------------------------------------
 // The import itself
@@ -286,6 +314,7 @@ function rowRecord(batchId, warehouseId, row, extra) {
     raw: row.raw,
     parsed: {
       priceUsd: row.priceUsd ?? null,
+      priceSyp: row.priceSyp ?? null,
       currency: row.currency ?? null,
       unit: row.unit ?? null,
       bonuses: row.bonuses,
@@ -473,6 +502,8 @@ async function importWarehouseFile(warehouseId, userId, file, { mapping = null }
       warehouseId,
       userId,
       priceUsd: row.priceUsd,
+      priceCurrency: row.priceCurrency ?? 'USD',
+      priceSyp: row.priceSyp ?? null,
       exchangeRateUsed: row.exchangeRateUsed ?? null,
       unit: row.unit,
       unitGiven: row.unitGiven,
@@ -603,12 +634,29 @@ async function findReviewRowOrThrow(warehouseId, batchId, rowId, session = null)
 // what the row parsed. A row whose price could not be read needs one.
 async function resolutionValues(row, body) {
   let priceUsd = row.parsed.priceUsd;
+  // A SYP row keeps its exact lira price (fixed lira prices, 2026-12-02). A
+  // review row parsed before lira prices were kept has no priceSyp: its lira
+  // figure is read back from the raw cell, so resolving it cannot turn a lira
+  // product back into dollars.
+  let priceCurrency = row.parsed.currency === 'SYP' ? 'SYP' : 'USD';
+  let priceSyp = null;
+  if (priceCurrency === 'SYP') {
+    if (typeof row.parsed.priceSyp === 'number') {
+      priceSyp = row.parsed.priceSyp;
+    } else {
+      const raw = parsePriceCell(row.raw.price).value;
+      if (raw !== null && raw !== undefined) priceSyp = Math.round(raw);
+      else priceCurrency = 'USD';
+    }
+  }
   let exchangeRateUsed = null;
   if (body.priceUsd !== undefined) {
     if (typeof body.priceUsd !== 'number' || !Number.isFinite(body.priceUsd) || body.priceUsd < 0) {
       throw ApiError.badRequest('Invalid price.', undefined, 'INVALID_PRICE');
     }
     priceUsd = Math.round(body.priceUsd * 100) / 100;
+    priceCurrency = 'USD';
+    priceSyp = null;
   } else if (body.currency === 'SYP' || body.currency === 'USD') {
     const parsed = parsePriceCell(row.raw.price);
     if (parsed.value === null) throw ApiError.badRequest('Invalid price.', undefined, 'INVALID_PRICE');
@@ -617,10 +665,15 @@ async function resolutionValues(row, body) {
       if (!(rate?.usdToSyp > 0)) {
         throw ApiError.badRequest('Exchange rate is not available.', undefined, 'EXCHANGE_RATE_UNAVAILABLE');
       }
-      priceUsd = Math.round((parsed.value / rate.usdToSyp) * 100) / 100;
+      priceSyp = Math.round(parsed.value);
+      if (parsed.value > 0 && priceSyp < 1) throw ApiError.badRequest('Invalid price.', undefined, 'INVALID_PRICE');
+      priceUsd = sypPriceInUsd(priceSyp, rate.usdToSyp);
+      priceCurrency = 'SYP';
       exchangeRateUsed = rate.usdToSyp;
     } else {
       priceUsd = Math.round(parsed.value * 100) / 100;
+      priceCurrency = 'USD';
+      priceSyp = null;
     }
   } else if (row.parsed.currency === 'SYP') {
     exchangeRateUsed = (await ImportBatch.findById(row.batchId).select('exchangeRateUsed').lean())?.exchangeRateUsed ?? null;
@@ -667,7 +720,7 @@ async function resolutionValues(row, body) {
   const productionDate = dateFor('productionDate', 'production');
   const expiryDate = dateFor('expiryDate', 'expiry');
 
-  return { priceUsd, exchangeRateUsed, unit, unitGiven, bonuses, bonusGiven, productionDate, expiryDate };
+  return { priceUsd, priceCurrency, priceSyp, exchangeRateUsed, unit, unitGiven, bonuses, bonusGiven, productionDate, expiryDate };
 }
 
 async function adjustBatchCounts(batchId, resolvedCount, session) {
@@ -801,6 +854,8 @@ async function requestCatalogItemFromRow(warehouseId, userId, batchId, rowId, bo
           manufacturerId: manufacturer ? manufacturer._id : null,
           unit: values.unitGiven ? values.unit : null,
           priceUsd: values.priceUsd,
+          priceCurrency: values.priceCurrency,
+          priceSyp: values.priceSyp,
           bonuses: values.bonusGiven ? values.bonuses : [],
           productionDate: values.productionDate ?? null,
           expiryDate: values.expiryDate ?? null,

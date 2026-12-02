@@ -62,6 +62,9 @@ const importBatchRowSchema = new Schema(
     // What could be parsed out of it. Null fields could not be parsed.
     parsed: {
       priceUsd: { type: Number, default: null },
+      // The exact lira price of a SYP row (fixed lira prices, 2026-12-02);
+      // priceUsd is then only its USD equivalent at the import's rate.
+      priceSyp: { type: Number, default: null },
       currency: { type: String, default: null },
       unit: { type: String, default: null },
       bonuses: { type: [{ _id: false, buy: Number, free: Number }], default: undefined },

@@ -327,7 +327,10 @@ test('the catalog list viewmodel is unchanged by the product projection', async 
         // Additive (the batch on sale).
         'productionDate', 'expiryDate',
         // Additive (bonus offers): the product's own bonus beside the one in force.
-        'regularBonuses'].sort()
+        'regularBonuses',
+        // Additive (fixed lira prices, 2026-12-02): which currency the price
+        // was entered in, and a lira price's exact figure.
+        'priceCurrency', 'priceSyp'].sort()
     );
     assert.strictEqual(typeof row.priceUsd, 'number', 'priceUsd must be a real number, not undefined');
     assert.strictEqual(typeof row.discountPriceUsd, 'number');

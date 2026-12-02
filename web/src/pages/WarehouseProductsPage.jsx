@@ -14,7 +14,7 @@ import { LoadMoreControl } from '../components/LoadMoreControl';
 import { ImportColumnMappingModal } from '../components/ImportColumnMappingModal';
 import { usePaginatedData } from '../hooks/usePaginatedData';
 import { useExchangeRate } from '../context/ExchangeRateContext';
-import { formatUsdAsSyp } from '../utils/currency';
+import { formatProductPrice } from '../utils/currency';
 import { displayName } from '../utils/displayName';
 
 const PAGE_SIZE = 20;
@@ -264,7 +264,7 @@ export function WarehouseProductsPage() {
                       </div>
                     </td>
                     <td>{categoryName(product.categoryId)}</td>
-                    <td className="wh-num">{formatUsdAsSyp(product.priceUsd, usdToSyp)}</td>
+                    <td className="wh-num">{formatProductPrice(product, usdToSyp)}</td>
                     <td>{formatBonusTiers(product.bonuses) || '-'}</td>
                     <td>
                       <span className={`availability-badge ${productAvailabilityClass(product)}`}>

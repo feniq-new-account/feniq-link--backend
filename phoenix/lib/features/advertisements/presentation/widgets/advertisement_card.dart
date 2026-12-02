@@ -60,7 +60,9 @@ class _AdvertisementCardState extends State<AdvertisementCard> {
     final advertisement = widget.advertisement;
     final usdToSyp = context.watch<ExchangeRateCubit>().state.usdToSyp;
 
-    String money(num usd) => formatMoneyFromUsd(usd, usdToSyp, l10n.currencySuffix);
+    // Lira figures (fixed lira prices, 2026-12-02): a lira package or product
+    // shows its exact lira price; a dollar one is converted at the rate.
+    String lira(int? syp) => formatMoneySyp(syp, l10n.currencySuffix);
     final title = isArabic
         ? advertisement.titleAr
         : (advertisement.titleEn ?? advertisement.titleAr);
@@ -140,10 +142,10 @@ class _AdvertisementCardState extends State<AdvertisementCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(child: PackageContentRow(entry: PackageContentEntry.fromItem(item), showImage: false)),
-                      if (item.lineTotalUsd != null) ...[
+                      if (item.lineTotalSypAt(usdToSyp) != null) ...[
                         const SizedBox(width: AppSizes.spacingSmall),
                         Text(
-                          money(item.lineTotalUsd!),
+                          lira(item.lineTotalSypAt(usdToSyp)),
                           style: context.textTheme.bodyMedium?.copyWith(fontWeight: AppTextTheme.semiBold),
                         ),
                       ],
@@ -165,14 +167,14 @@ class _AdvertisementCardState extends State<AdvertisementCard> {
                     children: [
                       if (advertisement.hasSaving)
                         Text(
-                          money(advertisement.itemsTotalUsd),
+                          lira(advertisement.itemsTotalSypAt(usdToSyp)),
                           style: context.textTheme.bodySmall?.copyWith(
                             decoration: TextDecoration.lineThrough,
                             color: AppColors.textSecondaryOf(context),
                           ),
                         ),
                       Text(
-                        money(advertisement.totalPriceUsd),
+                        lira(advertisement.totalSypAt(usdToSyp)),
                         style: context.textTheme.titleMedium?.copyWith(
                           color: AppColors.primaryOf(context),
                         ),

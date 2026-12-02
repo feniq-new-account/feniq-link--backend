@@ -1,5 +1,6 @@
 const { effectiveImage } = require('../utils/productImage');
-const { computeFinalPrice } = require('../services/manufacturerDiscount.service');
+const { computeProductPrice } = require('../services/manufacturerDiscount.service');
+const { priceCurrencyFields } = require('../utils/productPrice');
 const { effectiveBonuses } = require('../utils/bonus');
 
 // Section 15: `discountPriceUsd` is the one number the Flutter catalog
@@ -19,8 +20,10 @@ const { effectiveBonuses } = require('../utils/bonus');
 //    inputs, so the app can re-price the same way should the rate move.
 //  - `unit` (config/units.js code) and `bonuses` ([{ buy, free }]).
 function serializeProductWithOffer({ product, offer, manufacturerDiscountPercentage }, usdToSyp = null) {
-  const price = computeFinalPrice({
-    priceUsd: product.price,
+  // A lira-priced product's lira figures are its own; its USD figures are
+  // that lira price at `usdToSyp` (utils/productPrice.js).
+  const price = computeProductPrice({
+    product,
     offerDiscountPercentage: offer ? offer.discountPercentage : null,
     manufacturerDiscountPercentage,
     usdToSyp,
@@ -40,8 +43,12 @@ function serializeProductWithOffer({ product, offer, manufacturerDiscountPercent
     dosageForm: product.dosageForm ?? null,
     unitAr: product.unitAr,
     unitEn: product.unitEn,
-    priceUsd: product.price,
+    priceUsd: price.priceUsd,
     discountPriceUsd: price.finalUsd,
+    // Fixed lira prices (additive): `priceCurrency` 'SYP' means `priceSyp` is
+    // the exact lira price and never moves with the rate - the app shows it
+    // (discounted) instead of converting `priceUsd`.
+    ...priceCurrencyFields(product),
     isAvailable: product.isAvailable,
     offer: null,
     finalPriceSyp: price.finalSyp,
@@ -65,7 +72,7 @@ function serializeProductWithOffer({ product, offer, manufacturerDiscountPercent
       offerType: offer.offerType || 'discount',
       bonuses: (offer.bonuses ?? []).map((tier) => ({ buy: tier.buy, free: tier.free })),
       discountPercentage: offer.discountPercentage,
-      discountPriceUsd: Math.round(product.price * (1 - offer.discountPercentage / 100) * 100) / 100,
+      discountPriceUsd: Math.round(price.priceUsd * (1 - offer.discountPercentage / 100) * 100) / 100,
     };
   }
 

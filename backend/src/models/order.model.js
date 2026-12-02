@@ -56,6 +56,12 @@ const orderPackageSnapshotSchema = new Schema(
     // The price of ONE copy of the package, in USD - the figure the pharmacy
     // agreed to. `group.totalPriceUsd` below is this x copies.
     totalPriceUsd: { type: Number, required: true, min: 0 },
+    // The price of ONE copy in lira, when the package was priced in lira
+    // (owner's decision, 2026-12-02): then THIS is the figure agreed to,
+    // exactly, and totalPriceUsd above is only it at usdToSyp. Null for a
+    // package priced in USD, and on every order placed before lira packages.
+    // utils/productPrice.js's packageGroupTotalSyp reads it.
+    totalPriceSyp: { type: Number, min: 0, default: null },
     items: { type: [orderPackageItemSchema], required: true },
     usdToSyp: { type: Number, required: true },
   },

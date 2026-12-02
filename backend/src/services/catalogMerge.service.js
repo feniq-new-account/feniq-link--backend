@@ -7,6 +7,7 @@ const WarehouseProductAlias = require('../models/warehouseProductAlias.model');
 const CatalogRequest = require('../models/catalogRequest.model');
 const ImportBatchRow = require('../models/importBatchRow.model');
 const CatalogDuplicateReview = require('../models/catalogDuplicateReview.model');
+const { priceCurrencyFields } = require('../utils/productPrice');
 
 // Merging catalog items that are the same medicine (one identity, several
 // documents). Used by scripts/migrations/04-dedupe-catalog.js for the groups
@@ -225,7 +226,7 @@ async function listDuplicateReviews({ status = 'open', limit = 20, after = null 
       .select('nameAr nameEn manufacturerAr imageUrl isActive createdAt')
       .lean(),
     Product.find({ masterProductId: { $in: itemIds } })
-      .select('warehouseId masterProductId price isActive manuallyDisabled')
+      .select('warehouseId masterProductId price priceCurrency priceSyp isActive manuallyDisabled')
       .populate({ path: 'warehouseId', select: 'nameAr nameEn' })
       .lean(),
   ]);
@@ -239,6 +240,7 @@ async function listDuplicateReviews({ status = 'open', limit = 20, after = null 
       warehouseNameAr: product.warehouseId?.nameAr ?? null,
       warehouseNameEn: product.warehouseId?.nameEn ?? null,
       priceUsd: product.price,
+      ...priceCurrencyFields(product),
       isActive: product.isActive,
     });
   }

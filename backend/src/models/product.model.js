@@ -12,6 +12,12 @@ const priceHistoryEntrySchema = new Schema(
     // The USD/SYP rate a price entered or imported in SYP was converted at -
     // null for a price that was entered in USD (nothing was converted).
     exchangeRateUsed: { type: Number, default: null },
+    // The currencies newPrice and oldPrice are in (fixed lira prices,
+    // 2026-12-02) - they differ when the change also switched the product's
+    // currency. Entries written before currencies existed have neither and
+    // are USD.
+    currency: { type: String, enum: ['USD', 'SYP'], default: 'USD' },
+    oldCurrency: { type: String, enum: ['USD', 'SYP'], default: 'USD' },
   },
   { _id: false }
 );
@@ -88,6 +94,23 @@ const productSchema = new Schema(
     // entries below are USD too, same reasoning. Pre-existing SYP data was
     // converted once via scripts/migrate-prices-to-usd.js.
     price: { type: Number, required: true, min: 0 },
+    // Fixed lira prices (owner's decision, 2026-12-01/02): a price the
+    // warehouse gave in lira stays exactly that lira figure and never moves
+    // with the dollar. Then priceCurrency is 'SYP', priceSyp is the figure,
+    // and `price` above is only its USD equivalent on the day it was entered
+    // (for readers that know nothing else). A USD price ('USD', the default
+    // for every product written before this) keeps priceSyp null and is
+    // converted at the day's rate as before. Always read through
+    // utils/productPrice.js, never `price` directly, when pricing money.
+    priceCurrency: { type: String, enum: ['USD', 'SYP'], default: 'USD' },
+    // Whole lira, like every SYP figure an order charges (the input paths
+    // round to the lira before writing).
+    priceSyp: {
+      type: Number,
+      min: 0,
+      default: null,
+      validate: { validator: (v) => v === null || Number.isInteger(v), message: 'priceSyp must be a whole lira amount' },
+    },
     // TODO(re-enable-stock): quantity tracking is on hold (project owner's
     // decision) - availability is manuallyDisabled-only for now. Field kept
     // commented rather than dropped so the column isn't lost on existing

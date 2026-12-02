@@ -1,3 +1,4 @@
+import 'package:feniq/core/utils/pricing.dart';
 import 'package:feniq/core/utils/display_name.dart';
 // One product line inside a package. A package carries no per-product price -
 // `priceUsd` is the product's CURRENT catalog price, and the package total is
@@ -21,6 +22,7 @@ class AdvertisementItemModel {
     this.manufacturerEn,
     this.strength,
     this.dosageForm,
+    this.fixedPriceSyp,
   });
 
   final String productId;
@@ -51,6 +53,18 @@ class AdvertisementItemModel {
   /// gone.
   num? get lineTotalUsd => priceUsd == null ? null : priceUsd! * quantity;
 
+  // Fixed lira prices (2026-12-02): the product's exact lira price when the
+  // warehouse priced it in lira - it never moves with the dollar.
+  final num? fixedPriceSyp;
+
+  /// The line's catalog cost in lira at [usdToSyp], or null when the product
+  /// is gone (or a dollar price has no rate yet).
+  int? lineTotalSypAt(double? usdToSyp) {
+    if (priceUsd == null && fixedPriceSyp == null) return null;
+    final unit = unitPriceSypAt(priceUsd: priceUsd ?? 0, fixedUnitSyp: fixedPriceSyp, usdToSyp: usdToSyp);
+    return unit == null ? null : unit * quantity;
+  }
+
   factory AdvertisementItemModel.fromJson(Map<String, dynamic> json) => AdvertisementItemModel(
     productId: json['productId'] as String,
     // The server sends null names for a product that no longer exists; the
@@ -68,6 +82,7 @@ class AdvertisementItemModel {
     manufacturerEn: json['manufacturerEn'] as String?,
     strength: json['strength'] as String?,
     dosageForm: json['dosageForm'] as String?,
+    fixedPriceSyp: fixedPriceSypFromJson(json),
   );
 }
 
@@ -88,6 +103,7 @@ class AdvertisementModel {
     required this.totalPriceUsd,
     this.imageUrl,
     required this.savingPercentage,
+    this.totalPriceSyp,
   });
 
   final String id;
@@ -101,6 +117,29 @@ class AdvertisementModel {
   // is what is actually charged; the gap between them is the saving.
   final num itemsTotalUsd;
   final num totalPriceUsd;
+  // Fixed lira prices (owner's decision, 2026-12-02): the exact lira price of
+  // a package priced in lira - never moves with the dollar. Null for a
+  // package priced in USD (converted at the rate, as before).
+  final num? totalPriceSyp;
+
+  /// One copy of the package in lira at [usdToSyp].
+  int? totalSypAt(double? usdToSyp) {
+    if (totalPriceSyp != null) return totalPriceSyp!.round();
+    if (usdToSyp == null || usdToSyp <= 0) return null;
+    return (totalPriceUsd * usdToSyp).round();
+  }
+
+  /// The products' catalog total in lira at [usdToSyp] (null while any line
+  /// has no lira price).
+  int? itemsTotalSypAt(double? usdToSyp) {
+    var sum = 0;
+    for (final item in items) {
+      final line = item.lineTotalSypAt(usdToSyp);
+      if (line == null) return null;
+      sum += line;
+    }
+    return sum;
+  }
   // The package's own optional image. Null renders the app's standard themed
   // placeholder (see AppNetworkImage) - most packages carry no image of
   // their own, only their products' (see PackagePromotion.imageUrl's
@@ -135,6 +174,7 @@ class AdvertisementModel {
       itemsTotalUsd: itemsTotal,
       totalPriceUsd: total,
       imageUrl: json['imageUrl'] as String?,
+      totalPriceSyp: json['totalPriceSyp'] as num?,
       // Fall back to the local formula if an older server doesn't send it.
       savingPercentage: (json['savingPercentage'] as num?)?.round() ??
           (itemsTotal > 0 ? (((itemsTotal - total) / itemsTotal) * 100).round().clamp(0, 100) : 0),

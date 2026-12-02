@@ -10,7 +10,8 @@ const { effectiveImage } = require('../utils/productImage');
 // CURRENT catalog price. The package total (`totalPriceUsd`) is what the
 // pharmacy pays; the gap between the sum of the catalog prices and that total
 // is the saving.
-const { itemsTotalUsd, savingPercentage } = require('./warehouseAdvertisement.viewmodel');
+const { packageTotals } = require('./warehouseAdvertisement.viewmodel');
+const { unitPriceUsd, unitPriceSyp, priceCurrencyFields } = require('../utils/productPrice');
 const { resolveProductIdentity } = require('../services/productCatalog.service');
 
 // What is in a package, shown in full (additive - older app builds ignore
@@ -26,7 +27,7 @@ function identityFacts(product) {
   };
 }
 
-function serializeItem(item, productById) {
+function serializeItem(item, productById, usdToSyp = null) {
   const product = productById.get(item.productId.toString()) ?? null;
   return {
     productId: item.productId,
@@ -36,16 +37,20 @@ function serializeItem(item, productById) {
     image: effectiveImage(product),
     unitAr: product ? product.unitAr : null,
     unitEn: product ? product.unitEn : null,
-    // The current catalog price. Null when the product is gone.
-    priceUsd: product ? product.price : null,
+    // The current catalog price. Null when the product is gone. A lira-
+    // priced product: its lira price at the day's rate, and `unitPriceSyp` /
+    // `priceSyp` carry the exact lira figure (utils/productPrice.js).
+    priceUsd: product ? unitPriceUsd(product, usdToSyp) : null,
+    unitPriceSyp: product ? unitPriceSyp(product, usdToSyp) : null,
+    ...(product ? priceCurrencyFields(product) : { priceCurrency: null, priceSyp: null }),
     quantity: item.quantity,
     isAvailable: product ? product.isAvailable : false,
   };
 }
 
-function serializeActiveAdvertisement({ advertisement, productById, warehouse }) {
-  const items = advertisement.items.map((item) => serializeItem(item, productById));
-  const sumUsd = itemsTotalUsd(items);
+function serializeActiveAdvertisement({ advertisement, productById, warehouse }, usdToSyp = null) {
+  const items = advertisement.items.map((item) => serializeItem(item, productById, usdToSyp));
+  const totals = packageTotals(advertisement, items, usdToSyp);
   return {
     id: advertisement._id,
     titleAr: advertisement.titleAr,
@@ -56,16 +61,24 @@ function serializeActiveAdvertisement({ advertisement, productById, warehouse })
     items,
     // The sum of the products' current catalog prices, next to the package
     // total - the difference is the saving. Derived, never stored.
-    itemsTotalUsd: sumUsd,
-    totalPriceUsd: advertisement.totalPriceUsd,
+    itemsTotalUsd: totals.sumUsd,
+    totalPriceUsd: totals.totalPriceUsd,
+    // Fixed lira prices (additive): `totalPriceSyp` is set only on a package
+    // priced in lira - its exact price, which the app shows as is; the lira
+    // totals at the day's rate are alongside (`priceRate`).
+    totalPriceSyp: totals.totalPriceSyp,
+    totalPriceSypAtRate: totals.totalPriceSypAtRate,
+    itemsTotalSyp: totals.sumSyp,
+    priceCurrency: totals.priceCurrency,
+    priceRate: usdToSyp > 0 ? usdToSyp : null,
     imageUrl: advertisement.imageUrl ?? null,
-    savingPercentage: savingPercentage(sumUsd, advertisement.totalPriceUsd),
+    savingPercentage: totals.savingPercentage,
     endDate: advertisement.endDate,
   };
 }
 
-function toActiveAdvertisementsResponse(rows) {
-  return { advertisements: rows.map(serializeActiveAdvertisement) };
+function toActiveAdvertisementsResponse(rows, usdToSyp = null) {
+  return { advertisements: rows.map((row) => serializeActiveAdvertisement(row, usdToSyp)) };
 }
 
 // Deliberately the same { warehouse, items, unavailableItems } shape
@@ -75,7 +88,14 @@ function toActiveAdvertisementsResponse(rows) {
 // the cart needs to show the discount before checkout. They are display-only:
 // createOrder re-reads all of them from the database and never trusts what
 // the client sends back.
-function toAdvertisementCartResponse({ advertisement, warehouse, items, unavailableItems, isAvailable }) {
+function toAdvertisementCartResponse({ advertisement, warehouse, items, unavailableItems, isAvailable }, usdToSyp = null) {
+  const lines = items.map(({ product, quantity }) => ({
+    product,
+    quantity,
+    priceUsd: unitPriceUsd(product, usdToSyp),
+    unitPriceSyp: unitPriceSyp(product, usdToSyp),
+  }));
+  const totals = packageTotals(advertisement, lines, usdToSyp);
   return {
     advertisementCart: {
       advertisementId: advertisement._id,
@@ -89,14 +109,18 @@ function toAdvertisementCartResponse({ advertisement, warehouse, items, unavaila
       // already holds the package can show what it is and why it can't be
       // ordered, and checkout refuses it with PACKAGE_UNAVAILABLE.
       isAvailable: isAvailable ?? true,
-      totalPriceUsd: advertisement.totalPriceUsd,
+      totalPriceUsd: totals.totalPriceUsd,
+      // Fixed lira prices (additive), as on the package card.
+      totalPriceSyp: totals.totalPriceSyp,
+      totalPriceSypAtRate: totals.totalPriceSypAtRate,
+      itemsTotalSyp: totals.sumSyp,
+      priceCurrency: totals.priceCurrency,
+      priceRate: usdToSyp > 0 ? usdToSyp : null,
       // Quantity-weighted sum of the AVAILABLE items' current catalog prices -
       // the figure the cart shows the package discount against. A gone/
       // unavailable product isn't in `items`, and can't be ordered anyway.
-      itemsTotalUsd:
-        Math.round(items.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0) * 100) /
-        100,
-      items: items.map(({ product, quantity }) => ({
+      itemsTotalUsd: totals.sumUsd,
+      items: lines.map(({ product, quantity, priceUsd, unitPriceSyp: lineSyp }) => ({
         id: product._id,
         categoryId: product.categoryId,
         nameAr: product.nameAr,
@@ -108,12 +132,17 @@ function toAdvertisementCartResponse({ advertisement, warehouse, items, unavaila
         image: effectiveImage(product),
         unitAr: product.unitAr,
         unitEn: product.unitEn,
-        priceUsd: product.price,
+        priceUsd,
         // The cart renders this as the line price, exactly as it renders a
         // catalog product's own discountPriceUsd. For a package line that is
         // the current catalog price; the package total is the discount,
         // applied once at the order level.
-        discountPriceUsd: product.price,
+        discountPriceUsd: priceUsd,
+        // The lira price of one unit as the order charges it, and the
+        // product's own currency fields (utils/productPrice.js).
+        finalPriceSyp: lineSyp,
+        priceRate: usdToSyp > 0 ? usdToSyp : null,
+        ...priceCurrencyFields(product),
         isAvailable: product.isAvailable,
         offer: null,
         quantity,

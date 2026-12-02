@@ -1,4 +1,5 @@
 const { effectiveImage, catalogImage } = require('../utils/productImage');
+const { priceCurrencyFields } = require('../utils/productPrice');
 
 // Everything a product row shows. Deliberately WITHOUT priceHistory: that
 // array grows one entry per price edit and one per re-import, forever, and
@@ -28,6 +29,10 @@ function serializeProduct(product) {
     expiryDate: product.expiryDate ? new Date(product.expiryDate).toISOString().slice(0, 10) : null,
     bonuses: (product.bonuses || []).map((tier) => ({ buy: tier.buy, free: tier.free })),
     priceUsd: product.price,
+    // Fixed lira prices (additive): 'SYP' means `priceSyp` is the exact lira
+    // price the warehouse gave and `priceUsd` only its USD equivalent on the
+    // day it was entered (utils/productPrice.js).
+    ...priceCurrencyFields(product),
     isAvailable: product.isAvailable,
     manuallyDisabled: product.manuallyDisabled,
     hiddenByWarehouse: product.hiddenByWarehouse === true,

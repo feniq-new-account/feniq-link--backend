@@ -106,7 +106,7 @@ class CartItemTile extends StatelessWidget {
                         spacing: AppSizes.spacingSmall,
                         children: [
                           Text(
-                            formatMoneyFromUsd(item.unitPriceUsd, usdToSyp, l10n.currencySuffix),
+                            formatMoneySyp(item.listSypAt(usdToSyp), l10n.currencySuffix),
                             style: TextStyle(
                               decoration: TextDecoration.lineThrough,
                               color: secondary,

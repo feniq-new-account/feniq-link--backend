@@ -36,10 +36,17 @@ const { applyResolvedIdentity } = require('./productCatalog.service');
 const {
   getDiscountMapForWarehouse,
   discountPercentageFor,
-  computeDiscountedPriceUsd,
   stackedDiscountSyp,
-  computeFinalPrice,
+  computeProductPrice,
 } = require('./manufacturerDiscount.service');
+const {
+  unitPriceSyp,
+  packageTotalUsd,
+  packageGroupTotalSyp,
+  isSypPricedPackage,
+  isSypPriced,
+  priceCurrencyFields,
+} = require('../utils/productPrice');
 // discountCode.service never requires this file back either.
 const discountCodes = require('./discountCode.service');
 const { codeDiscountSyp } = discountCodes;
@@ -77,6 +84,10 @@ function mergeDuplicateItems(items) {
         // price at all (an older app build, or approveReturn's internal
         // items) - that line just skips the price check below.
         displayedUnitPriceUsd: item.displayedUnitPriceUsd ?? null,
+        // A lira-priced product's lira price as the cart showed it (fixed
+        // lira prices) - deliberately not part of the idempotency fingerprint
+        // below, whose format must not change.
+        displayedUnitPriceSyp: item.displayedUnitPriceSyp ?? null,
         // Same reasoning: both lines showed the same bonus.
         displayedBonuses: item.displayedBonuses ?? null,
       });
@@ -242,12 +253,11 @@ function rollUpOrderMoney({
 // between those catalog lines and the package total.
 //
 // `packageLinesSyp` is Σ(line price x units ordered) for the group's own
-// lines; `totalPriceUsd` and `usdToSyp` both come from the group's frozen
-// snapshot, never from the live Advertisement or the live rate. That is what
-// makes a `copies` edit months later land on exactly the price the pharmacy
-// agreed to.
-function advertisementDiscountSyp(packageLinesSyp, totalPriceUsd, usdToSyp) {
-  const packageTotalSyp = Math.round(totalPriceUsd * usdToSyp);
+// lines; `packageTotalSyp` is the package price for all its copies, from the
+// group's frozen snapshot (utils/productPrice.js's packageGroupTotalSyp),
+// never from the live Advertisement or the live rate. That is what makes a
+// `copies` edit months later land on exactly the price the pharmacy agreed to.
+function advertisementDiscountSyp(packageLinesSyp, packageTotalSyp) {
   // Clamped at 0: a package total at or above the catalog sum is allowed
   // (warehouseAdvertisement.service.js deliberately doesn't forbid it - it just
   // means "no saving"), but it must never become a surcharge.
@@ -525,8 +535,11 @@ function priceOrderLines({
     // final prices in both currencies (manufacturerDiscount.service.js's
     // computeFinalPrice) - the very one the catalog's shown lira price comes
     // from, so what the pharmacist saw is what this charges.
-    const linePrice = computeFinalPrice({
-      priceUsd: product.price,
+    //
+    // A lira-priced product is charged its own lira figure, whatever the rate
+    // (utils/productPrice.js) - computeProductPrice starts from it.
+    const linePrice = computeProductPrice({
+      product,
       offerDiscountPercentage: offer?.discountPercentage,
       manufacturerDiscountPercentage,
       usdToSyp,
@@ -553,7 +566,7 @@ function priceOrderLines({
     const discountedPriceUsd = linePrice.finalUsd;
     const savingsUsd = Math.max(
       0,
-      Math.round((product.price - discountedPriceUsd) * item.quantity * 100) / 100
+      Math.round((linePrice.priceUsd - discountedPriceUsd) * item.quantity * 100) / 100
     );
     subtotalUsd += discountedPriceUsd * item.quantity;
 
@@ -603,7 +616,7 @@ function priceOrderLines({
     let groupLinesSyp = 0;
     for (const item of advertisement.items) {
       const product = productById.get(item.productId.toString());
-      const unitPrice = Math.round(product.price * usdToSyp);
+      const unitPrice = unitPriceSyp(product, usdToSyp);
       const units = item.quantity * copies;
       groupLinesSyp += unitPrice * units;
       totalPrice += unitPrice * units;
@@ -627,10 +640,15 @@ function priceOrderLines({
 
     // The whole point of the snapshot: the terms the pharmacy agreed to,
     // copied out of the live Advertisement here and never read from it again.
+    //
+    // A lira-priced package (utils/productPrice.js) freezes its lira price,
+    // and its USD price is that figure at this order's rate.
+    const perCopyUsd = packageTotalUsd(advertisement, usdToSyp);
     const snapshot = {
       titleAr: advertisement.titleAr,
       titleEn: advertisement.titleEn,
-      totalPriceUsd: advertisement.totalPriceUsd,
+      totalPriceUsd: perCopyUsd,
+      totalPriceSyp: isSypPricedPackage(advertisement) ? advertisement.totalPriceSyp : null,
       items: snapshotItems,
       usdToSyp,
     };
@@ -639,18 +657,14 @@ function priceOrderLines({
       advertisementId: advertisement._id,
       advertisementSnapshot: snapshot,
       copies,
-      totalPriceUsd: Math.round(advertisement.totalPriceUsd * copies * 100) / 100,
+      totalPriceUsd: Math.round(perCopyUsd * copies * 100) / 100,
     });
 
-    advertisementDiscountAmount += advertisementDiscountSyp(
-      groupLinesSyp,
-      advertisement.totalPriceUsd * copies,
-      usdToSyp
-    );
+    advertisementDiscountAmount += advertisementDiscountSyp(groupLinesSyp, packageGroupTotalSyp(snapshot, copies));
     // The pharmacy pays the package price for these lines, so that - not the
     // catalog sum - is what the order-size limits below compare, and what the
     // cart shows for the same package. The two gates agree by construction.
-    subtotalUsd += advertisement.totalPriceUsd * copies;
+    subtotalUsd += perCopyUsd * copies;
   }
 
   return { orderItemsData, packageGroups, totalPrice, advertisementDiscountAmount, subtotalUsd };
@@ -903,44 +917,59 @@ async function createOrder({
   const priceProblems = [];
   const priceFallbackText = [];
   for (const item of merged) {
-    if (item.displayedUnitPriceUsd === null) continue;
+    if (item.displayedUnitPriceUsd === null && item.displayedUnitPriceSyp === null) continue;
 
     const product = productById.get(item.productId);
     const offer = offerByProductId.get(item.productId);
     const manufacturerDiscountPercentage =
       discountPercentageFor(manufacturerDiscountByName, product);
-    const currentPriceUsd = computeDiscountedPriceUsd(
-      product.price,
-      offer?.discountPercentage,
-      manufacturerDiscountPercentage
-    );
+    // At the rate this order is priced at: a lira-priced product's USD
+    // figure is its lira price at that rate (utils/productPrice.js), the same
+    // figure the catalog sent the app at that rate.
+    const current = computeProductPrice({
+      product,
+      offerDiscountPercentage: offer?.discountPercentage,
+      manufacturerDiscountPercentage,
+      usdToSyp,
+    });
+    const currentPriceUsd = current.finalUsd;
 
-    // Half a cent: both sides are already rounded to two decimals by
-    // computeDiscountedPriceUsd, so anything below this is float noise from
+    // A lira-priced product whose cart sent the lira figure it showed is
+    // compared in lira, exactly: its USD figure can hide a one-lira change
+    // (329 and 330 are both $2.06 at 159.875), and it moves with the rate
+    // although the lira price did not. Everything else compares USD to half a
+    // cent - both sides are already rounded to two decimals by
+    // computeDiscountedPriceUsd, so anything below that is float noise from
     // the JSON round-trip rather than a real price change.
-    if (Math.abs(currentPriceUsd - item.displayedUnitPriceUsd) > 0.005) {
+    const comparedInLira = isSypPriced(product) && item.displayedUnitPriceSyp !== null;
+    const moved = comparedInLira
+      ? current.finalSyp !== Math.round(item.displayedUnitPriceSyp)
+      : item.displayedUnitPriceUsd !== null && Math.abs(currentPriceUsd - item.displayedUnitPriceUsd) > 0.005;
+    if (moved) {
       priceProblems.push({
         code: 'PRICE_CHANGED',
         productId: item.productId,
         displayedPriceUsd: item.displayedUnitPriceUsd,
+        displayedPriceSyp: item.displayedUnitPriceSyp,
         currentPriceUsd,
         // Additive (catalog overhaul Phase 7): the lira price this order would
         // charge, from the same function, at the rate it is priced at - so the
         // app shows the repriced line exactly.
-        currentPriceSyp: computeFinalPrice({
-          priceUsd: product.price,
-          offerDiscountPercentage: offer?.discountPercentage,
-          manufacturerDiscountPercentage,
-          usdToSyp,
-        }).finalSyp,
+        currentPriceSyp: current.finalSyp,
         priceRate: usdToSyp,
         // The undiscounted unit price, for the struck-through figure.
-        priceUsd: product.price,
+        priceUsd: current.priceUsd,
+        // The currency the price was entered in, and the lira figure of a
+        // lira-priced product (null otherwise) - so the app can keep showing
+        // that figure exactly however the rate moves.
+        ...priceCurrencyFields(product),
         offerDiscountPercentage: offer?.discountPercentage ?? null,
         manufacturerDiscountPercentage: manufacturerDiscountPercentage ?? null,
       });
       priceFallbackText.push(
-        `${product.nameEn} is now $${currentPriceUsd} (was $${item.displayedUnitPriceUsd}).`
+        comparedInLira
+          ? `${product.nameEn} is now ${current.finalSyp} SYP (was ${item.displayedUnitPriceSyp} SYP).`
+          : `${product.nameEn} is now $${currentPriceUsd} (was $${item.displayedUnitPriceUsd}).`
       );
     }
   }
@@ -1785,7 +1814,7 @@ async function prepareReorder(orderId, pharmacyId) {
         ...Product.VISIBLE_TO_PHARMACIES,
       })
         .select(
-          'categoryId nameAr nameEn manufacturerAr manufacturerEn manufacturerId image unitAr unitEn price isAvailable masterProductId'
+          'categoryId nameAr nameEn manufacturerAr manufacturerEn manufacturerId image unitAr unitEn price priceCurrency priceSyp isAvailable masterProductId'
         )
         .populate({ path: 'masterProductId', select: 'nameAr nameEn manufacturerAr manufacturerEn imageUrl' })
         .lean()

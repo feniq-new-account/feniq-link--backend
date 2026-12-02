@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { useExchangeRate } from '../context/ExchangeRateContext';
-import { formatMoneyFromUsd } from '../utils/currency';
+import { formatPackageItemsTotal, formatPackageTotal } from '../utils/currency';
 import { AdvertisementsSubNav } from '../components/AdvertisementsSubNav';
 import { AdvertisementFormModal } from '../components/AdvertisementFormModal';
 import { WarehouseGroupSubNav } from '../components/WarehouseGroupSubNav';
@@ -243,10 +243,10 @@ export function WarehouseAdvertisementsPage() {
                     </div>
                   </td>
                   <td className="wh-num">
-                    {formatMoneyFromUsd(advertisement.calculatedItemsTotalUsd, usdToSyp)}
+                    {formatPackageItemsTotal(advertisement, usdToSyp)}
                   </td>
                   <td className="wh-num wh-table-total">
-                    {formatMoneyFromUsd(advertisement.totalPriceUsd, usdToSyp)}
+                    {formatPackageTotal(advertisement, usdToSyp)}
                     {advertisement.savingPercentage > 0 && (
                       <div className="wh-table-sub wh-ad-saving">
                         {t('advertisements.savingPercent', { percent: advertisement.savingPercentage })}

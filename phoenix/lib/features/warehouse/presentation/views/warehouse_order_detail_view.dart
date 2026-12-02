@@ -411,7 +411,7 @@ class WarehouseOrderDetailView extends StatelessWidget {
         ),
         if (manufacturer != null) Text(manufacturer, style: muted),
         Text(
-          '${formatMoneyFromUsd(product.priceUsd, usdToSyp, l10n.currencySuffix)} · ${l10n.warehouseAddedLinePriceNote}',
+          '${formatMoneySyp(product.unitSypAt(usdToSyp), l10n.currencySuffix)} · ${l10n.warehouseAddedLinePriceNote}',
           style: muted,
         ),
         const SizedBox(height: 4),

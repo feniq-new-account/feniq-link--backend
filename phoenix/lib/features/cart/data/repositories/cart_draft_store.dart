@@ -126,11 +126,13 @@ class CartDraftStore {
     'packageId': item.packageId,
     'isAvailable': item.isAvailable,
     'previousPriceUsd': item.previousPriceUsd,
+    'previousPriceSyp': item.previousPriceSyp,
     'finalPriceSyp': item.finalPriceSyp,
     'priceRate': item.priceRate,
     'offerDiscountPercentage': item.offerDiscountPercentage,
     'manufacturerDiscountPercentage': item.manufacturerDiscountPercentage,
     'hasDiscountInputs': item.hasDiscountInputs,
+    'fixedPriceSyp': item.fixedPriceSyp,
     'bonuses': item.bonuses.map((bonus) => bonus.toJson()).toList(),
     'previousBonuses': item.previousBonuses
         ?.map((bonus) => bonus.toJson())
@@ -172,12 +174,14 @@ class CartDraftStore {
       packageId: json['packageId'] as String?,
       isAvailable: json['isAvailable'] as bool? ?? true,
       previousPriceUsd: json['previousPriceUsd'] as num?,
+      previousPriceSyp: json['previousPriceSyp'] as num?,
       finalPriceSyp: json['finalPriceSyp'] as num?,
       priceRate: json['priceRate'] as num?,
       offerDiscountPercentage: json['offerDiscountPercentage'] as num?,
       manufacturerDiscountPercentage:
           json['manufacturerDiscountPercentage'] as num?,
       hasDiscountInputs: json['hasDiscountInputs'] as bool? ?? false,
+      fixedPriceSyp: json['fixedPriceSyp'] as num?,
       bonuses: BonusTier.listFromJson(json['bonuses']),
       previousBonuses: json['previousBonuses'] == null
           ? null

@@ -75,11 +75,13 @@ class CartItem {
     this.packageContents = const [],
     this.isAvailable = true,
     this.previousPriceUsd,
+    this.previousPriceSyp,
     this.finalPriceSyp,
     this.priceRate,
     this.offerDiscountPercentage,
     this.manufacturerDiscountPercentage,
     this.hasDiscountInputs = false,
+    this.fixedPriceSyp,
     this.bonuses = const [],
     this.previousBonuses,
   });
@@ -125,6 +127,12 @@ class CartItem {
   /// cart until it is. Null on every line the server has not repriced.
   final num? previousPriceUsd;
 
+  /// The lira price a lira-priced line was showing before the server repriced
+  /// it (fixed lira prices, 2026-12-02) - so the confirmation shows lira to
+  /// lira, since the USD figures of a one-lira change can be equal. Set and
+  /// cleared together with [previousPriceUsd].
+  final num? previousPriceSyp;
+
   // Catalog overhaul Phase 7: the lira price of one unit as the server priced
   // it (at [priceRate]), with the discount inputs to recompute it exactly if
   // the rate moves - see core/utils/pricing.dart. Snapshotted when the line is
@@ -134,6 +142,12 @@ class CartItem {
   final num? offerDiscountPercentage;
   final num? manufacturerDiscountPercentage;
   final bool hasDiscountInputs;
+
+  // Fixed lira prices (owner's decision, 2026-12-02): the exact lira price
+  // the line was priced in - one unit of a lira-priced product, or one copy
+  // of a lira-priced package. It never moves with the dollar. Null for a
+  // dollar price (converted at the rate, as before).
+  final num? fixedPriceSyp;
 
   // The product's bonus tiers as they were when the line was added - sent back
   // at checkout so the server can refuse (BONUS_CHANGED) if they moved.
@@ -160,10 +174,13 @@ class CartItem {
   /// loose line. A package copy has no per-unit SYP from the server and keeps
   /// the plain conversion of its package price.
   int? unitSypAt(double? usdToSyp) => isPackage
-      ? (usdToSyp == null || usdToSyp <= 0 ? null : (discountPriceUsd * usdToSyp).round())
+      ? (fixedPriceSyp != null
+          ? fixedPriceSyp!.round()
+          : (usdToSyp == null || usdToSyp <= 0 ? null : (discountPriceUsd * usdToSyp).round()))
       : displayedPriceSyp(
           priceUsd: unitPriceUsd,
           discountPriceUsd: discountPriceUsd,
+          fixedUnitSyp: fixedPriceSyp,
           serverPriceSyp: finalPriceSyp,
           serverRate: priceRate,
           offerPercentage: offerDiscountPercentage,
@@ -173,7 +190,15 @@ class CartItem {
         );
 
   /// The line's lira total at [usdToSyp] (free bonus units are not charged).
+  /// The undiscounted lira price of one unit (the struck-through figure).
+  int? listSypAt(double? usdToSyp) =>
+      unitPriceSypAt(priceUsd: unitPriceUsd, fixedUnitSyp: fixedPriceSyp, usdToSyp: usdToSyp);
+
   int? lineTotalSypAt(double? usdToSyp) {
+    if (isPackage && fixedPriceSyp != null) {
+      // A lira package: its lira price per copy, exactly (order.service.js).
+      return fixedPriceSyp!.round() * quantity;
+    }
     if (isPackage) {
       // As the order prices it (order.service.js): the copies' total in USD,
       // to the cent, converted and rounded once - not one rounded copy times
@@ -220,6 +245,7 @@ class CartItem {
       offerDiscountPercentage: product.offerDiscountPercentage,
       manufacturerDiscountPercentage: product.manufacturerDiscountPercentage,
       hasDiscountInputs: product.hasDiscountInputs,
+      fixedPriceSyp: product.fixedPriceSyp,
       bonuses: product.bonuses,
     );
   }
@@ -235,6 +261,7 @@ class CartItem {
     required String warehouseName,
     String? image,
     required num pricePerCopyUsd,
+    num? pricePerCopySyp,
     required int copies,
     required List<CartPackageContent> contents,
     bool isAvailable = true,
@@ -251,6 +278,7 @@ class CartItem {
       quantity: copies,
       packageContents: contents,
       isAvailable: isAvailable,
+      fixedPriceSyp: pricePerCopySyp,
     );
   }
 
@@ -263,12 +291,15 @@ class CartItem {
     num? unitPriceUsd,
     num? discountPriceUsd,
     num? previousPriceUsd,
+    num? previousPriceSyp,
     bool clearPreviousPrice = false,
     num? finalPriceSyp,
     num? priceRate,
     num? offerDiscountPercentage,
     num? manufacturerDiscountPercentage,
     bool? hasDiscountInputs,
+    num? fixedPriceSyp,
+    bool clearFixedPriceSyp = false,
     List<BonusTier>? bonuses,
     List<BonusTier>? previousBonuses,
     bool clearPreviousBonuses = false,
@@ -289,12 +320,14 @@ class CartItem {
       packageContents: packageContents,
       isAvailable: isAvailable ?? this.isAvailable,
       previousPriceUsd: clearPreviousPrice ? null : (previousPriceUsd ?? this.previousPriceUsd),
+      previousPriceSyp: clearPreviousPrice ? null : (previousPriceSyp ?? this.previousPriceSyp),
       finalPriceSyp: finalPriceSyp ?? this.finalPriceSyp,
       priceRate: priceRate ?? this.priceRate,
       offerDiscountPercentage: hasDiscountInputs != null ? offerDiscountPercentage : this.offerDiscountPercentage,
       manufacturerDiscountPercentage:
           hasDiscountInputs != null ? manufacturerDiscountPercentage : this.manufacturerDiscountPercentage,
       hasDiscountInputs: hasDiscountInputs ?? this.hasDiscountInputs,
+      fixedPriceSyp: clearFixedPriceSyp ? null : (fixedPriceSyp ?? this.fixedPriceSyp),
       bonuses: bonuses ?? this.bonuses,
       previousBonuses: clearPreviousBonuses ? null : (previousBonuses ?? this.previousBonuses),
     );
