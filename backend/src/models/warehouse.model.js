@@ -13,6 +13,11 @@ const warehouseSchema = new Schema(
     memberAccessRevision: { type: Number, default: 0 },
     nameAr: { type: String, required: true, trim: true },
     nameEn: { type: String, required: true, trim: true },
+    // Companies the warehouse wants at the top of the pharmacy's company list,
+    // in this order (owner, 2026-12-02: Pharmasyr and Ibn Sina first for
+    // Al-Jadeed). Arabic names as the catalog spells them, matched normalized;
+    // every other company follows alphabetically. Set by Ops for now.
+    featuredManufacturers: { type: [String], default: [] },
     address: { type: String, required: true },
     city: { type: String, required: true },
     phone: { type: String, required: true },

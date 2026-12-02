@@ -118,6 +118,36 @@ test('warehouse logo: an image from the repository becomes the warehouse logo', 
   assert.equal(uploads.length, before);
 });
 
+test('featured companies come first on the warehouse list, in order, and change the catalog revision', async () => {
+  const productService = require('../src/services/product.service');
+  const { getCatalogRevision } = require('../src/services/catalogRevision.service');
+  const catalog = await writeXlsx('featured-catalog.xlsx', [['اسم الدواء', 'الشركة'],
+    ['آراك شامبو', 'آراك'], ['سينا ماكس', 'ابن سينا'], ['ديدال حب', 'فارماسير']]);
+  await ops.run({ task: 'catalog-import', file: catalog, confirmNewManufacturers: 'آراك,ابن سينا,فارماسير' });
+  const prices = await writeXlsx('featured-prices.xlsx', [['اسم الدواء', 'الشركة', 'السعر', 'العملة'],
+    ['آراك شامبو', 'آراك', 250, 'SYP'], ['سينا ماكس', 'ابن سينا', 72, 'SYP'], ['ديدال حب', 'فارماسير', 40, 'SYP']]);
+  await ops.run({ task: 'warehouse-import', file: prices, warehousePhone: '0941111501' });
+  const warehouse = await Warehouse.findOne({ nameEn: 'Aljaded' }).lean();
+  const names = async () => (await productService.listManufacturersWithDiscountsForWarehouse(warehouse._id)).map((m) => m.manufacturerAr);
+
+  // Untouched: by name, so Latin names first and Pharmasyr after Ibn Sina.
+  const before = await names();
+  assert.ok(before.indexOf('ابن سينا') < before.indexOf('فارماسير'));
+  assert.equal(before[0], 'Rozana');
+  const revisionBefore = (await getCatalogRevision(warehouse._id)).revision;
+
+  await assert.rejects(ops.run({ task: 'warehouse-featured-manufacturers', warehousePhone: '0941111501', names: 'فارماسير,شركة ما بتبيعها' }), /Not companies of this warehouse/);
+  const result = await ops.run({ task: 'warehouse-featured-manufacturers', warehousePhone: '0941111501', names: 'فارماسير، ابن سينا' });
+  assert.deepEqual(result.featured, ['فارماسير', 'ابن سينا']);
+  assert.deepEqual(await names(), ['فارماسير', 'ابن سينا', 'Rozana', 'آراك']);
+  assert.notEqual((await getCatalogRevision(warehouse._id)).revision, revisionBefore);
+
+  // Empty clears it: back to plain name order and the same revision as before.
+  await ops.run({ task: 'warehouse-featured-manufacturers', warehousePhone: '0941111501', names: '' });
+  assert.deepEqual(await names(), before);
+  assert.equal((await getCatalogRevision(warehouse._id)).revision, revisionBefore);
+});
+
 test('purge: the preview prints no phones, and the delete needs that preview', async () => {
   const preview = await ops.run({ task: 'purge-preview', scope: 'all' });
   assert.equal(preview.loginsCount, 1);
