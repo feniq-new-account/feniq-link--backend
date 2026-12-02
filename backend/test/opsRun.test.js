@@ -130,15 +130,14 @@ test('featured companies come first on the warehouse list, in order, and change 
   const warehouse = await Warehouse.findOne({ nameEn: 'Aljaded' }).lean();
   const names = async () => (await productService.listManufacturersWithDiscountsForWarehouse(warehouse._id)).map((m) => m.manufacturerAr);
 
-  // Untouched: by name, so Latin names first and Pharmasyr after Ibn Sina.
+  // Untouched: Arabic names first, by name, then Latin ones (owner, 2026-12-02).
   const before = await names();
-  assert.ok(before.indexOf('ابن سينا') < before.indexOf('فارماسير'));
-  assert.equal(before[0], 'Rozana');
+  assert.deepEqual(before, ['آراك', 'ابن سينا', 'فارماسير', 'Rozana']);
   const revisionBefore = (await getCatalogRevision(warehouse._id)).revision;
 
   await assert.rejects(ops.run({ task: 'warehouse-featured-manufacturers', warehousePhone: '0941111501', names: 'فارماسير,شركة ما بتبيعها' }), /Not companies of this warehouse/);
-  const result = await ops.run({ task: 'warehouse-featured-manufacturers', warehousePhone: '0941111501', names: 'فارماسير، ابن سينا' });
-  assert.deepEqual(result.featured, ['فارماسير', 'ابن سينا']);
+  const result = await ops.run({ task: 'warehouse-featured-manufacturers', warehousePhone: '0941111501', names: 'فارماسير، ابن سينا, rozana' });
+  assert.deepEqual(result.featured, ['فارماسير', 'ابن سينا', 'Rozana']);
   assert.deepEqual(await names(), ['فارماسير', 'ابن سينا', 'Rozana', 'آراك']);
   assert.notEqual((await getCatalogRevision(warehouse._id)).revision, revisionBefore);
 

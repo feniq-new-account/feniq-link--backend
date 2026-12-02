@@ -294,8 +294,16 @@ async function listManufacturerEntriesForWarehouse(warehouseId) {
   }
 
   const rank = await featuredRankForWarehouse(warehouseId);
-  entries.sort((a, b) => rank(a.manufacturerAr) - rank(b.manufacturerAr) || a.manufacturerAr.localeCompare(b.manufacturerAr));
+  entries.sort((a, b) => rank(a.manufacturerAr) - rank(b.manufacturerAr)
+    || latinLast(a.manufacturerAr) - latinLast(b.manufacturerAr)
+    || a.manufacturerAr.localeCompare(b.manufacturerAr, 'ar'));
   return entries;
+}
+
+// After the featured ones: companies written in Arabic first, then those
+// written in Latin letters (Rozana, Hélénie...) - owner, 2026-12-02.
+function latinLast(name) {
+  return /^[\s\d]*[A-Za-zÀ-ɏ]/.test(name) ? 1 : 0;
 }
 
 // The warehouse's featured companies first, in its order; every other
