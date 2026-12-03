@@ -107,7 +107,10 @@ function previewDraft(body) {
     });
     const correction = correctionForReturn({
       ...base, areaType,
-      previousReturnedCommissionSyp: body.previousReturnedCommissionSyp ?? body.returnedCommissionSyp ?? 0,
+      // Nothing returned before unless the caller says so: a return sent on
+      // its own is corrected from zero (defaulting to the current figure made
+      // every such correction 0).
+      previousReturnedCommissionSyp: body.previousReturnedCommissionSyp ?? 0,
       returnedCommissionSyp: body.returnedCommissionSyp ?? 0,
     });
     return {

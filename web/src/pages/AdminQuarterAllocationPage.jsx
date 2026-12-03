@@ -27,9 +27,9 @@ function planOf(fields) {
 }
 const fmt = (n) => typeof n === 'number' ? n.toLocaleString('en-US') : '—';
 
-function MoneyRow({ label, amount }) {
+function MoneyRow({ label, amount, t }) {
   return <div className="quarter-money-row">
-    <span>{label}</span><strong dir="ltr">{fmt(amount)} ل.س</strong>
+    <span>{label}</span><strong dir="ltr">{fmt(amount)} {t('quarterPolicy.currency')}</strong>
   </div>;
 }
 function ResultCard({ title, data, t }) {
@@ -37,9 +37,9 @@ function ResultCard({ title, data, t }) {
   return <div className="quarter-result-card">
     <h3>{title}</h3>
     <p>{t('quarterPolicy.basis', { feniq: data.baseQuarters.feniq, rep: data.baseQuarters.rep })}</p>
-    <MoneyRow label={t('quarterPolicy.feniq')} amount={data.earned.feniqSyp} />
-    <MoneyRow label={t('quarterPolicy.rep')} amount={data.earned.repSyp} />
-    <MoneyRow label={t('quarterPolicy.pharmacy')} amount={data.earned.pharmacySyp} />
+    <MoneyRow label={t('quarterPolicy.feniq')} amount={data.earned.feniqSyp} t={t} />
+    <MoneyRow label={t('quarterPolicy.rep')} amount={data.earned.repSyp} t={t} />
+    <MoneyRow label={t('quarterPolicy.pharmacy')} amount={data.earned.pharmacySyp} t={t} />
     <p className="quarter-detail">{t('quarterPolicy.fromFeniq')}: {fmt(data.earned.pharmacyFromFeniqSyp)} · {t('quarterPolicy.fromRep')}: {fmt(data.earned.pharmacyFromRepSyp)}</p>
   </div>;
 }
@@ -129,6 +129,7 @@ export function AdminQuarterAllocationPage() {
     <div className="quarter-warning" role="note">
       <strong>{t('quarterPolicy.draftWarningTitle')}</strong>
       <p>{t('quarterPolicy.draftWarning')}</p>
+      <p>{t('quarterPolicy.liveEngineNote')}</p>
     </div>
     {loading && <p role="status">{t('common.loading')}</p>}
     {error && <p className="error-text" role="alert">{error}</p>}

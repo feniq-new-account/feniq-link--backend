@@ -881,12 +881,6 @@ export const api = {
     request(`/admin/products/${productId}`, { method: 'PATCH', body: changes }),
   deleteAdminProduct: (productId) => request(`/admin/products/${productId}`, { method: 'DELETE' }),
   exchangeRate: () => request('/exchange-rate'),
-  // Money-Flow V2 - the platform's side of commission. The warehouse's own
-  // Settlement tab shows the same computation for itself; this is every
-  // warehouse at once, plus what each has actually handed over.
-  //
-  // `from`/`to` are free - the admin picks any window - and are applied to the
-  // whole table, so the figures on every row describe the same period.
   // Explicit draft only. These admin settings DO NOT touch live commission
   // posting, historical invoices or pharmacy balances.
   getQuarterAllocationDraft: () => request('/admin/commission/allocation-draft'),
@@ -895,6 +889,12 @@ export const api = {
   previewQuarterAllocationDraft: (body) =>
     request('/admin/commission/allocation-draft/preview', { method: 'POST', body }),
 
+  // Money-Flow V2 - the platform's side of commission. The warehouse's own
+  // Settlement tab shows the same computation for itself; this is every
+  // warehouse at once, plus what each has actually handed over.
+  //
+  // `from`/`to` are free - the admin picks any window - and are applied to the
+  // whole table, so the figures on every row describe the same period.
   adminCommissionOverview: ({ from, to } = {}) => {
     const params = new URLSearchParams();
     if (from) params.set('from', from);

@@ -75,8 +75,9 @@
     "description": "Four quarters establish the original commission ownership; the admin can then transfer a percentage of Feniq's or the representative's share to a pharmacy reward, by geography.",
     "draftWarningTitle": "Draft policy — not live accounting",
     "draftWarning": "Saving this draft does not alter any invoice, representative entitlement, pharmacy balance or collected cash. Live activation requires frozen invoice terms and audited collection/return integration.",
+    "liveEngineNote": "This is the new collection engine's (collection_v2) model, not what applies to every order today: orders on the legacy engine that have a representative still give the pharmacy a quarter of the rep commission as credit. The approved decisions record currently says nothing is deducted for the pharmacist from the commission share; any transfer here is preparatory until approved.",
     "cityTitle": "Inside the city",
-    "cityBase": "Base: two quarters (50%) Feniq, two quarters (50%) representative; pharmacy receives zero by default.",
+    "cityBase": "Base in this model: two quarters (50%) Feniq, two quarters (50%) representative; pharmacy receives zero by default.",
     "cityFeniqTransfer": "Percentage of Feniq's share transferred to pharmacy",
     "cityRepTransfer": "Percentage of representative's share transferred to pharmacy",
     "cityExample": "Example: 50% of the city's rep share is one quarter (25%) of the original commission.",
@@ -104,7 +105,8 @@
     "savedDraft": "New allocation draft saved. Live accounting remains unchanged.",
     "reasonRequired": "Enter a reason of at least five characters.",
     "invalidPercent": "Percentages must be 0–100% with no more than two decimal places.",
-    "invalidExample": "Review preview amounts: commission and collection cannot exceed invoice."
+    "invalidExample": "Review preview amounts: commission and collection cannot exceed invoice.",
+    "currency": "SYP"
   },
   "nav": {
     "accountingDashboard": "Accounting dashboard",

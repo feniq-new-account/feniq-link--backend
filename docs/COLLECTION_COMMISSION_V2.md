@@ -21,6 +21,22 @@ terms must come from agreed contracts and frozen invoice-line valuations.
 
 City: 50% Feniq / 50% rep. Rural/city_ring: 100% Feniq / 0% original rep share.
 No pharmacy reward. Entitlement is proportional to collection; zero earns zero.
+
+**Quarter allocation draft (`/admin/quarter-allocation`, PR #117).** The same
+split, stated in quarters (city: 2 Feniq + 2 rep; outside/city_ring: 4 Feniq),
+with an admin-editable percentage of Feniq's and/or the rep's share that *could*
+later go to the pharmacy (0 by default). Source: the PR records it as
+owner-confirmed on 2026-11-08; the Notion decisions record (last edited
+2026-11-06) still says no deduction for the pharmacist from the commission share
+and cancels the legacy four-quarter model, so the pharmacy transfer stays a
+**draft** until the record is updated. It is stored as a CAS-versioned
+`PlatformSetting` with a `FinancialAuditLog` entry per save, and nothing reads
+it: no invoice snapshot, collection event, ledger posting, pharmacy credit or
+settlement. Going live needs the owner's approval in the record, then a reviewed
+engine change that freezes the allocation on new invoices, accrues pharmacy
+credit only on verified collection and corrects it on returns. Until then the
+legacy engine's own split (utils/repCommission.js: a quarter to the pharmacy on
+rep orders) is unrelated to this draft.
 Warehouse collection needs a proof reference AND settlement confirmation before
 the preview shows eligibility. Live posting needs persisted, verified evidence.
 

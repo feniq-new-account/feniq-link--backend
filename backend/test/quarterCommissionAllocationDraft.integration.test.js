@@ -78,6 +78,17 @@ test('admin staged policy: defaults, access control, audited save, preview, stal
     preview.body.outside.earned.pharmacySyp,
   ], [7500, 0, 2500]);
 
+  // A return sent on its own (no earlier return) is corrected from zero - the
+  // money review found it read as "already returned" and corrected nothing.
+  const withReturn = await call(admin, 'POST', basePath + '/preview', {
+    plan, invoiceSyp: 100000, originalCommissionSyp: 10000,
+    eligibleCollectedSyp: 100000, returnedCommissionSyp: 2000,
+  });
+  assert.equal(withReturn.status, 200);
+  const cityCorrection = withReturn.body.city.returnCorrection;
+  const correctionTotal = Object.values(cityCorrection).filter((v) => typeof v === 'number').reduce((a, b) => a + b, 0);
+  assert.ok(correctionTotal !== 0, `a 2000 return must correct something: ${JSON.stringify(cityCorrection)}`);
+
   const payload = { revision: 0, reason: 'Synthetic owner approved future draft allocation', plan };
   const unauthorisedWrite = await call(warehouse, 'PUT', basePath, payload);
   assert.equal(unauthorisedWrite.status, 403);
