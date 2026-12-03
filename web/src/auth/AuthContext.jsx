@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api, getToken, setSession } from '../api/client';
+import { api, getToken, revokeRefreshToken, setSession } from '../api/client';
 import { shouldClearSession } from './sessionError';
 
 const AuthContext = createContext(null);
@@ -65,6 +65,8 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     // Both halves, or the refresh token would quietly outlive the session
     // it belongs to and could mint a new access token after sign-out.
+    // The server revokes it too; the read happens before setSession clears it.
+    revokeRefreshToken();
     setSession(null);
     setUser(null);
     setWarehouse(null);

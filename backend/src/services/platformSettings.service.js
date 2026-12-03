@@ -65,7 +65,10 @@ function encrypt(plain) {
 function decrypt(stored) {
   try {
     const [iv, tag, body] = String(stored).split('.').map((part) => Buffer.from(part, 'base64'));
-    const decipher = crypto.createDecipheriv('aes-256-gcm', tokenKey(), iv);
+    // Pin the tag to the full 16 bytes: without authTagLength, GCM accepts a
+    // truncated tag and the forgery bar drops with it.
+    if (tag.length !== 16) return '';
+    const decipher = crypto.createDecipheriv('aes-256-gcm', tokenKey(), iv, { authTagLength: 16 });
     decipher.setAuthTag(tag);
     return Buffer.concat([decipher.update(body), decipher.final()]).toString('utf8');
   } catch {
@@ -92,4 +95,5 @@ module.exports = {
   setApprovalRequired,
   getTelegramBotToken,
   setTelegramBotToken,
+  _decryptForTests: decrypt,
 };

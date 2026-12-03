@@ -8,6 +8,9 @@ class Endpoints {
   /// Exchanges a refresh token for a new access token. Unauthenticated by
   /// design - the access token it renews is expired by the time this runs.
   static const String refresh = '/auth/refresh';
+  /// Revokes the device's refresh token on sign-out. Unauthenticated by
+  /// design, like [refresh]: holding the refresh token is the authority.
+  static const String logout = '/auth/logout';
   static const String me = '/auth/me';
   /// POST registers this device for push, DELETE detaches it again on
   /// logout so the next person on a shared phone does not receive the

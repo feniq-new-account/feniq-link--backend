@@ -66,6 +66,26 @@ services:
       - type: rewrite
         source: /*
         destination: /index.html
+    # Security headers (security review 2026-12-03): no framing (clickjacking
+    # on one-click admin actions), and a CSP so the localStorage token is not
+    # one injected <script> away from being stolen. If the API moves to
+    # another host, update connect-src below.
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self'; connect-src 'self' https://feniq-connect-api.onrender.com wss://feniq-connect-api.onrender.com; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Permissions-Policy
+        value: "camera=(), microphone=(), geolocation=()"
 
   # الموقع التعريفي العام (site/) + ملف التطبيق feniq.apk.
   # لا يُبنى هنا: الفرع site-dist يجهّزه .github/workflows/site-deploy.yml كاملاً.
@@ -94,3 +114,15 @@ services:
       - path: /fonts/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin

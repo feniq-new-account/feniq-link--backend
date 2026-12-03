@@ -258,7 +258,7 @@ void main() {
   });
 
   group('remembered login on the same device', () {
-    test('successful login stores only confirmed credentials in secure storage', () async {
+    test('successful login remembers the phone only, never the password', () async {
       when(() => repo.loginWithPassword(
         phone: any(named: 'phone'), password: any(named: 'password'),
       )).thenAnswer((_) async => AuthResponse(
@@ -269,33 +269,30 @@ void main() {
         phone: '+963912345678', password: 'safe-password',
       ), isTrue);
       verify(() => storage.write(StorageKeys.rememberedPhone, '+963912345678')).called(1);
-      verify(() => storage.write(StorageKeys.rememberedPassword, 'safe-password')).called(1);
+      verifyNever(() => storage.write(StorageKeys.rememberedPassword, any()));
+      verify(() => storage.delete(StorageKeys.rememberedPassword)).called(1);
       await cubit.logout();
       verify(() => storage.delete(StorageKeys.authToken)).called(1);
       verify(() => storage.delete(StorageKeys.refreshToken)).called(1);
       verifyNever(() => storage.delete(StorageKeys.rememberedPhone));
-      verifyNever(() => storage.delete(StorageKeys.rememberedPassword));
       await cubit.close();
     });
 
-    test('login screen can read remembered credentials after signing out', () async {
+    test('login screen gets the remembered phone only, and a legacy saved password is wiped', () async {
       when(() => storage.read(StorageKeys.rememberedPhone))
           .thenAnswer((_) async => '0912345678');
       when(() => storage.read(StorageKeys.rememberedPassword))
           .thenAnswer((_) async => 'remembered-pass');
       final cubit = build();
       await cubit.logout();
-      expect(await cubit.loadSavedLogin(), {
-        'phone': '0912345678',
-        'password': 'remembered-pass',
-      });
+      expect(await cubit.loadSavedLogin(), {'phone': '0912345678'});
+      verify(() => storage.delete(StorageKeys.rememberedPassword)).called(1);
+      verifyNever(() => storage.read(StorageKeys.rememberedPassword));
       await cubit.close();
     });
 
-    test('partially saved credentials never prefill login', () async {
+    test('no remembered phone means nothing to prefill', () async {
       when(() => storage.read(StorageKeys.rememberedPhone))
-          .thenAnswer((_) async => '0912345678');
-      when(() => storage.read(StorageKeys.rememberedPassword))
           .thenAnswer((_) async => null);
       final cubit = build();
       expect(await cubit.loadSavedLogin(), isNull);
@@ -393,5 +390,18 @@ void main() {
       verify(() => storage.delete(StorageKeys.refreshToken)).called(1);
       await cubit.close();
     });
+  });
+
+  test('logout revokes the stored refresh token on the server before clearing it', () async {
+    final repo2 = MockAuthRepository();
+    when(() => storage.read(StorageKeys.refreshToken)).thenAnswer((_) async => 'refresh-123');
+    when(() => repo2.revokeRefreshToken(refreshToken: any(named: 'refreshToken')))
+        .thenAnswer((_) async {});
+    repo = repo2;
+    final cubit = build();
+    await cubit.logout();
+    verify(() => repo2.revokeRefreshToken(refreshToken: 'refresh-123')).called(1);
+    verify(() => storage.delete(StorageKeys.refreshToken)).called(1);
+    await cubit.close();
   });
 }

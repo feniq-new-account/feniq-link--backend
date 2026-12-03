@@ -154,6 +154,13 @@ export function WarehouseRepDetailPage() {
         win.document.open();
         win.document.write(html);
         win.document.close();
+        // Printed from here, not by a script inside the sticker: the panel's
+        // Content-Security-Policy (render.yaml) forbids inline scripts, and
+        // this blank window inherits that policy.
+        win.setTimeout(() => {
+          win.focus();
+          win.print();
+        }, 150);
       }
     } catch (err) {
       if (win) win.close();

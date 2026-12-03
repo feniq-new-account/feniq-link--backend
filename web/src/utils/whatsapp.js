@@ -1,7 +1,8 @@
-// Placeholder for testing - replace with the admin's real WhatsApp number
-// (digits only, with the country code, no leading "+" or spaces, e.g.
-// "963911234567").
-export const ADMIN_WHATSAPP_NUMBER = '963900000000';
+// The admin's real contact number (0938456457, the one published on the
+// site for support), digits only with the country code. It used to be a
+// placeholder, which would have sent warehouses' payment conversations to
+// whoever owned that number (security review 2026-12-03).
+export const ADMIN_WHATSAPP_NUMBER = '963938456457';
 
 // Opens a prefilled chat with the admin in a new tab. Publishing and payment
 // for a banner or an advertisement package still happen manually over WhatsApp -

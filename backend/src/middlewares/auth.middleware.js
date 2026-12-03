@@ -20,7 +20,7 @@ async function authenticateToken(token) {
 
   let payload;
   try {
-    payload = jwt.verify(token, env.jwtSecret);
+    payload = jwt.verify(token, env.jwtSecret, { algorithms: ['HS256'] });
   } catch {
     throw ApiError.unauthorized('Invalid or expired token.');
   }

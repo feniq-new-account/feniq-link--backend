@@ -133,25 +133,19 @@ void main() {
     );
   });
 
-  testWidgets('stored phone and password are prefilled but password stays hidden', (tester) async {
+  testWidgets('the remembered phone is prefilled and the password never is', (tester) async {
     when(() => authCubit.loadSavedLogin()).thenAnswer((_) async => {
       'phone': '+963912345678',
-      'password': 'saved-secret',
     });
     await pumpLoginView(tester);
     final fields = find.byType(TextFormField);
     expect(tester.widget<TextFormField>(fields.at(0)).controller!.text, '+963912345678');
-    expect(tester.widget<TextFormField>(fields.at(1)).controller!.text, 'saved-secret');
-    expect(tester.widget<EditableText>(find.byType(EditableText).at(1)).obscureText, isTrue);
-    await tester.tap(find.byKey(appTextFieldVisibilityToggleKey));
-    await tester.pump();
-    expect(tester.widget<EditableText>(find.byType(EditableText).at(1)).obscureText, isFalse);
+    expect(tester.widget<TextFormField>(fields.at(1)).controller!.text, isEmpty);
   });
 
   testWidgets('the user can forget saved credentials from the login screen', (tester) async {
     when(() => authCubit.loadSavedLogin()).thenAnswer((_) async => {
       'phone': '0912345678',
-      'password': 'saved-secret',
     });
     await pumpLoginView(tester);
     await tester.tap(find.byIcon(Icons.delete_outline));

@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const ExcelJS = require('exceljs');
+const { isSafeXlsx } = require('../utils/xlsxGuard');
 const { ApiError } = require('../utils/ApiError');
 const ProductCatalog = require('../models/productCatalog.model');
 const { searchKey, identityKeyOf } = require('../models/productCatalog.model');
@@ -904,6 +905,10 @@ async function readImportWorkbook(file, { explicitMapping = null, savedMapping =
   if (!columnSet) throw new Error('readImportWorkbook needs the import\'s column set');
   if (!file) {
     throw ApiError.badRequest('No file uploaded.', undefined, 'NO_IMPORT_FILE');
+  }
+  // Zip-bomb guard before ExcelJS inflates anything (utils/xlsxGuard.js).
+  if (!isSafeXlsx(file.buffer)) {
+    throw ApiError.badRequest('This file is not a valid Excel workbook.', undefined, 'INVALID_IMPORT_FILE');
   }
   const workbook = new ExcelJS.Workbook();
   try {

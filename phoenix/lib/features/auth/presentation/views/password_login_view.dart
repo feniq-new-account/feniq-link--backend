@@ -44,7 +44,6 @@ class _PasswordLoginViewState extends State<PasswordLoginView> {
       if (!mounted || saved == null) return;
       // Do not overwrite anything the user typed while secure storage loaded.
       if (_phoneController.text.isEmpty) _phoneController.text = saved['phone'] ?? '';
-      if (_passwordController.text.isEmpty) _passwordController.text = saved['password'] ?? '';
     });
   }
 

@@ -168,14 +168,17 @@ const bannerImageUpload = wrapMulter(
 );
 
 // Admin banners only: image, GIF, or video (autoplay in the pharmacy app's
-// slider) - deliberately no `limits.fileSize`, since a promotional video may
-// be large and the request is for no cap on this path specifically.
+// slider). Videos may be large, but the upload is held in memory, so an
+// uncapped body could exhaust the server (security review 2026-12-03):
+// 80 MB is well above any slider clip and well below the instance's memory.
+const ADMIN_BANNER_MEDIA_MAX_BYTES = 80 * 1024 * 1024;
 const adminBannerMediaUpload = wrapMulter(
   multer({
     storage,
     fileFilter: bannerMediaFileFilter(resolveAdminBannerMediaType),
+    limits: { fileSize: ADMIN_BANNER_MEDIA_MAX_BYTES, files: 1 },
   }).single('image'),
-  'Banner file is too large.'
+  'Banner file must be smaller than 80MB.'
 );
 
 // Delivery seal photo - a single photo the pharmacy attaches when confirming

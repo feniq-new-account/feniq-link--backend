@@ -33,7 +33,7 @@
     "express": "^4.21.2",
     "express-mongo-sanitize": "^2.2.0",
     "express-rate-limit": "^7.5.0",
-    "firebase-admin": "^14.3.0",
+    "firebase-admin": "^14.5.1",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.5",
@@ -52,6 +52,13 @@
   "overrides": {
     "exceljs": {
       "uuid": "^11.1.1"
+    },
+    "ws": "^8.23.1",
+    "@google-cloud/firestore-api": {
+      "google-gax": "^6.3.0"
+    },
+    "nodemon": {
+      "minimatch": "^11.0.10"
     }
   }
 }

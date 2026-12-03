@@ -1,4 +1,5 @@
 const ExcelJS = require('exceljs');
+const { isSafeXlsx } = require('../utils/xlsxGuard');
 const { ApiError } = require('../utils/ApiError');
 const { normalizeText } = require('../utils/normalizeText');
 const { nameTokens, personMatchTokens, pharmacyNameMatchTokens, phoneKey } = require('../utils/nameMatch');
@@ -108,6 +109,10 @@ function findTable(workbook) {
 }
 
 async function parseWorkbook(buffer) {
+  // Zip-bomb guard before ExcelJS inflates anything (utils/xlsxGuard.js).
+  if (!isSafeXlsx(buffer)) {
+    throw ApiError.badRequest('ما قدرت أقرأ الملف. لازم يكون ملف Excel (.xlsx).', undefined, 'SYNDICATE_FILE_UNREADABLE');
+  }
   const workbook = new ExcelJS.Workbook();
   try {
     await workbook.xlsx.load(buffer);

@@ -106,7 +106,8 @@ describe('the printable visit sticker', () => {
     expect(html).toContain('الرمل الشمالي');
     expect(html).toContain('<svg id="qr"></svg>');
     expect(html).toContain('ABCDEFGHJKMNPQRS');
-    expect(html).toContain('window.print()');
+    // No inline script: the panel's CSP forbids it; the opener prints instead.
+    expect(html).not.toContain('<script');
   });
 
   it('escapes the names it is given', () => {

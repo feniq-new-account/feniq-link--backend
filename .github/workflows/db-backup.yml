@@ -54,7 +54,7 @@ jobs:
           --health-timeout 5s
           --health-retries 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Check secrets
         env:
@@ -66,7 +66,7 @@ jobs:
           [ -n "$BACKUP_ENCRYPTION_KEY" ] || { echo "::error::Repository secret BACKUP_ENCRYPTION_KEY is not set (openssl rand -base64 32)."; missing=1; }
           exit $missing
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
           cache: npm
@@ -100,20 +100,21 @@ jobs:
           tail -1 restore.log
           node backend/scripts/backup/verify-restore.js \
             --target mongodb://127.0.0.1:27017 --db restore_drill \
-            --source "$MONGODB_URI" --source-db "$source_db" | tee verify.txt
+            --source "$MONGODB_URI" --source-db "$source_db" > verify.txt || { cat verify.txt; exit 1; }
+          # This repo's logs and summaries are public: only the totals line is
+          # published, not the per-collection production counts.
+          tail -1 verify.txt
           {
             echo "### Backup ${{ steps.dump.outputs.name }}"
             echo "Size: $(wc -c < "${{ steps.dump.outputs.file }}") bytes (encrypted). Restore drill: OK."
-            echo '```'
-            cat verify.txt
-            echo '```'
+            echo "$(tail -1 verify.txt)"
           } >> "$GITHUB_STEP_SUMMARY"
 
       # A broken restore target must not discard a successfully encrypted
       # snapshot. The failed drill still fails the job; retained != verified.
       - name: Retain encrypted snapshot even if the restore drill fails
         if: ${{ always() && steps.dump.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ steps.restore.outcome == 'success' && steps.dump.outputs.name || format('{0}-restore-unverified', steps.dump.outputs.name) }}
           path: |

@@ -79,8 +79,11 @@ const TASKS = {
   async 'purge-preview'(input) {
     const purge = require('../../src/services/demoWarehousePurge.service');
     const preview = await purge.previewDemoPurge({ scope: input.scope });
-    // Counts and names only: the logins' phones are not needed in a log.
-    return { ...preview, logins: preview.logins.map((u) => ({ name: u.name, role: u.role })), loginsCount: preview.logins.length };
+    // This repo is public, and so are its Actions logs and step summaries:
+    // staff names never go there, only how many logins of each role.
+    const loginsByRole = {};
+    for (const u of preview.logins) loginsByRole[u.role] = (loginsByRole[u.role] || 0) + 1;
+    return { ...preview, logins: loginsByRole, loginsCount: preview.logins.length };
   },
 
   async 'purge-execute'(input) {
@@ -159,8 +162,27 @@ async function run(input) {
   return task(input);
 }
 
+// Ops output lands in PUBLIC Actions logs (security review 2026-12-03), so
+// money amounts are reduced to "is there any" before printing: the operator
+// still sees what is at stake, the internet does not see balances. Counts
+// (keys ending in Count) stay as they are.
+function redactMoney(value) {
+  if (Array.isArray(value)) return value.map(redactMoney);
+  if (!value || typeof value !== 'object') return value;
+  const out = {};
+  for (const [key, inner] of Object.entries(value)) {
+    if (key === 'money' && inner && typeof inner === 'object' && !Array.isArray(inner)) {
+      out[key] = Object.fromEntries(Object.entries(inner).map(([k, v]) =>
+        [k, /Count$/.test(k) || typeof v !== 'number' ? v : (v !== 0 ? 'non-zero (hidden in public log)' : 0)]));
+    } else {
+      out[key] = redactMoney(inner);
+    }
+  }
+  return out;
+}
+
 function report(task, output) {
-  const json = JSON.stringify(output, null, 2);
+  const json = JSON.stringify(redactMoney(output), null, 2);
   console.log(json);
   if (process.env.GITHUB_STEP_SUMMARY) {
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${task}\n\n\`\`\`json\n${json}\n\`\`\`\n`);
@@ -186,4 +208,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { run, readInput, repoFile, repoImage, TASKS };
+module.exports = { run, readInput, repoFile, repoImage, TASKS, redactMoney };

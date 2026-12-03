@@ -91,32 +91,42 @@ class AuthCubit extends Cubit<AuthState> {
   /// device for users who explicitly sign out and return. Closing the app does
   /// not need these credentials: the existing access/refresh tokens persist.
   /// Never log, sync or put the password into SharedPreferences.
+  /// Only the phone number is remembered (security review 2026-12-03): a
+  /// stored password could be read back in plain text through the login
+  /// screen's eye button by anyone who picks up a shared phone after sign-out.
+  /// Builds that remembered the password too get it wiped on the next read.
   Future<Map<String, String>?> loadSavedLogin() async {
+    await _deleteLegacySavedPassword();
     try {
       final phone = await _secureStorage.read(StorageKeys.rememberedPhone);
-      final password = await _secureStorage.read(StorageKeys.rememberedPassword);
-      if (phone == null || phone.isEmpty || password == null || password.isEmpty) {
-        return null;
-      }
-      return {'phone': phone, 'password': password};
+      if (phone == null || phone.isEmpty) return null;
+      return {'phone': phone};
     } catch (_) {
       return null;
+    }
+  }
+
+  Future<void> _deleteLegacySavedPassword() async {
+    try {
+      await _secureStorage.delete(StorageKeys.rememberedPassword);
+    } catch (_) {
+      // Best effort for an unavailable keystore.
     }
   }
 
   Future<void> _rememberLogin({required String phone, required String password}) async {
     try {
       await _secureStorage.write(StorageKeys.rememberedPhone, phone);
-      await _secureStorage.write(StorageKeys.rememberedPassword, password);
     } catch (_) {
       // Never fail an otherwise successful sign-in because a keystore write
-      // failed; clear partial credentials instead of pairing two users' data.
+      // failed; clear partial data instead of pairing two users' data.
       await forgetSavedLogin();
     }
+    await _deleteLegacySavedPassword();
   }
 
   /// User-initiated forget, successful account deletion, or revoked session.
-  /// Ordinary sign-out deliberately keeps these, per remembered-login UX.
+  /// Ordinary sign-out keeps the remembered phone number (never a password).
   Future<void> forgetSavedLogin() async {
     try {
       await _secureStorage.delete(StorageKeys.rememberedPhone);
@@ -516,6 +526,20 @@ class AuthCubit extends Cubit<AuthState> {
       // never be a reason a user cannot sign out of this device.
     }
     await _clearLocalUserData();
+
+    // Revoke the refresh token on the server before forgetting it (security
+    // review 2026-12-03): otherwise a copied token outlives the sign-out by
+    // up to 30 days. Bounded and best-effort, like the device detach above.
+    try {
+      final refreshToken = await _secureStorage.read(StorageKeys.refreshToken);
+      if (refreshToken != null && refreshToken.isNotEmpty) {
+        await _authRepository
+            .revokeRefreshToken(refreshToken: refreshToken)
+            .timeout(const Duration(seconds: 5));
+      }
+    } catch (_) {
+      // Offline or server down: signing out of this device still succeeds.
+    }
 
     try {
       await _clearStoredSession();

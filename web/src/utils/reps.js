@@ -145,7 +145,6 @@ export function visitStickerHtml({ pharmacyName, address, svg, code, labels }) {
   <div class="hint">${escapeHtml(labels.hint)}</div>
   <div class="code">${escapeHtml(code)}</div>
 </div>
-<script>window.onload = function () { window.print(); };</script>
 </body>
 </html>`;
 }
