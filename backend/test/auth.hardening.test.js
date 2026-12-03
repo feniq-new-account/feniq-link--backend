@@ -737,3 +737,16 @@ test('deletion: a deleted phone cannot be re-registered, and cannot be recovered
   assert.strictEqual(forgot.status, 200);
   assert.strictEqual(sent.length, before, 'no code may be sent to a deleted account');
 });
+
+test('logout revokes the presented refresh token only, and never reveals whether it existed', async () => {
+  const account = await freshAccount();
+  const phoneA = await call('POST', '/auth/login-password', { body: { phone: account.phone, password: account.password } });
+  const phoneB = await call('POST', '/auth/login-password', { body: { phone: account.phone, password: account.password } });
+  const out = await call('POST', '/auth/logout', { body: { refreshToken: phoneA.body.refreshToken } });
+  assert.strictEqual(out.status, 200);
+  assert.strictEqual((await call('POST', '/auth/refresh', { body: { refreshToken: phoneA.body.refreshToken } })).status, 401);
+  assert.strictEqual((await call('POST', '/auth/refresh', { body: { refreshToken: phoneB.body.refreshToken } })).status, 200);
+  assert.strictEqual((await call('POST', '/auth/logout', { body: { refreshToken: 'never-issued' } })).status, 200);
+  assert.strictEqual((await call('POST', '/auth/logout', { body: { refreshToken: { $ne: null } } })).status, 200);
+  assert.strictEqual((await call('POST', '/auth/logout', {})).status, 200);
+});

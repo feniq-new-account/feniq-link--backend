@@ -1,6 +1,7 @@
 """Generated logos for the pharmaceutical companies that have no real one.
 
 A coloured badge (circle / hexagon / rounded square / diamond / shield, picked
+import ast
 from the company's name so it never changes) with the company's first letter,
 and its name underneath, on the same white 512x512 tile as the real logos.
 
@@ -38,7 +39,7 @@ def company_names():
     source = (ROOT / 'tools' / 'catalog-images' / 'prepare' / 'build2.py').read_text(encoding='utf8')
     start = source.index('MFR={')
     end = source.index('\n}\n', start)
-    return list(eval(source[start + 4:end + 2]).values())
+    return list(ast.literal_eval(source[start + 4:end + 2]).values())
 
 
 def lighten(color, f):

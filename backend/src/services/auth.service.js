@@ -86,7 +86,7 @@ function issueToken(user) {
   return jwt.sign(
     { sub: user._id.toString(), role: user.role, tokenVersion: user.tokenVersion ?? 0 },
     env.jwtSecret,
-    { expiresIn: env.jwtExpiresIn }
+    { expiresIn: env.jwtExpiresIn, algorithm: 'HS256' }
   );
 }
 
@@ -124,6 +124,16 @@ async function revokeAllSessions(userId) {
   // rather than waiting for a future HTTP request or socket reconnect.
   const { disconnectUser } = require('../realtime');
   if (typeof disconnectUser === 'function') disconnectUser(userId);
+}
+
+// Server-side sign-out (security review 2026-12-03). Before this, logging out
+// only cleared the device, so the 30-day refresh token stayed spendable by
+// anyone who had copied it. Holding the refresh token is the authority to
+// destroy it; the answer never reveals whether it existed. Other devices of
+// the same account are untouched (that is what change-password is for).
+async function logout(rawToken) {
+  if (typeof rawToken !== 'string' || !rawToken || rawToken.length > 512) return;
+  await RefreshToken.deleteOne({ tokenHash: hashRefreshToken(rawToken) });
 }
 
 // Exchanges a refresh token for a fresh pair, rotating as it goes: the row
@@ -837,4 +847,5 @@ module.exports = {
   deleteDeviceToken,
   refreshSession,
   revokeAllSessions,
+  logout,
 };

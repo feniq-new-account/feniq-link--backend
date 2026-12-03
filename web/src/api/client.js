@@ -184,6 +184,23 @@ async function performRefresh() {
   }
 }
 
+// Server-side sign-out (security review 2026-12-03): revoke the refresh
+// token before forgetting it, so a copied token dies with the session.
+// Best effort and never blocking - the local session is cleared regardless.
+export function revokeRefreshToken() {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return Promise.resolve();
+  return fetchWithTimeout(
+    `${API_BASE_URL}/auth/logout`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    },
+    DEFAULT_TIMEOUT_MS
+  ).then(() => undefined, () => undefined);
+}
+
 function refreshSession() {
   if (!inFlightRefresh) {
     inFlightRefresh = performRefresh().finally(() => {

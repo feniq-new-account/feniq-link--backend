@@ -172,6 +172,12 @@ const refresh = asyncHandler(async (req, res) => {
   });
 });
 
+// Always 200: idempotent, and no oracle for whether a token was live.
+const logout = asyncHandler(async (req, res) => {
+  await authService.logout(req.body?.refreshToken);
+  res.json({ success: true, message: 'Signed out.' });
+});
+
 // Step 1 of password recovery (Audit H-3). The response is deliberately the
 // same whether or not the number has an account - see forgotPassword in
 // auth.service.js. Do not "improve" this by reporting an unknown number.
@@ -360,6 +366,7 @@ module.exports = {
   login,
   loginWithPassword,
   refresh,
+  logout,
   forgotPassword,
   resetPassword,
   changePassword,

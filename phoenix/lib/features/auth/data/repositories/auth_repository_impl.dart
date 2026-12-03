@@ -111,6 +111,15 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> revokeRefreshToken({required String refreshToken}) async {
+    try {
+      await _apiClient.dio.post(Endpoints.logout, data: {'refreshToken': refreshToken});
+    } on DioException catch (e) {
+      throw ServerFailure.fromDioError(e);
+    }
+  }
+
+  @override
   Future<void> deleteAccount({required String password}) async {
     try {
       // DELETE with a body - the password is a credential, so it belongs in

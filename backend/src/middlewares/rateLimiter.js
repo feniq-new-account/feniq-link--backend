@@ -43,7 +43,7 @@ function resolveUserId(req) {
   const header = req.headers.authorization || '';
   if (!header.startsWith('Bearer ')) return null;
   try {
-    const payload = jwt.verify(header.slice(7), env.jwtSecret);
+    const payload = jwt.verify(header.slice(7), env.jwtSecret, { algorithms: ['HS256'] });
     return payload && payload.sub ? String(payload.sub) : null;
   } catch {
     // Invalid or expired: fall back to the address. The request is going to be

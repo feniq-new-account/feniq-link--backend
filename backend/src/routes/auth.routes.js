@@ -22,6 +22,9 @@ router.post('/login-password', ...credentialLimiters, controller.loginWithPasswo
 // quarter-hour must not trip authLimiter's 20 and log them out. Not phone-keyed
 // - a refresh carries no phone, only the refresh token itself.
 router.post('/refresh', refreshLimiter, controller.refresh);
+// Revokes the presented refresh token. Public on purpose: a client whose
+// access token already expired must still be able to end its session.
+router.post('/logout', refreshLimiter, controller.logout);
 
 // Password recovery (Audit H-3). These are what make it safe for /auth/register
 // to refuse a phone that already has an account (Audit C-1) - before them, a

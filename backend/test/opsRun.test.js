@@ -150,11 +150,20 @@ test('featured companies come first on the warehouse list, in order, and change 
 test('purge: the preview prints no phones, and the delete needs that preview', async () => {
   const preview = await ops.run({ task: 'purge-preview', scope: 'all' });
   assert.equal(preview.loginsCount, 1);
-  assert.ok(preview.logins.every((u) => !('phone' in u)));
+  assert.deepEqual(Object.keys(preview.logins).every((role) => typeof preview.logins[role] === 'number'), true);
+  assert.ok(!JSON.stringify(preview.logins).includes('09'), 'no phone numbers or names in the public log');
   assert.equal(preview.pharmacyAccountsKept, 1);
   await assert.rejects(ops.run({ task: 'purge-execute', scope: 'all', planToken: '' }), /PLAN_TOKEN is required/);
   const result = await ops.run({ task: 'purge-execute', scope: 'all', planToken: preview.planToken });
   assert.equal(result.deleted.Warehouse, 1);
   assert.equal(await Warehouse.countDocuments(), 0);
   assert.equal(await User.countDocuments({ role: { $in: ['admin', 'pharmacy'] } }), 2);
+});
+
+test('ops output hides money amounts from the public Actions log but keeps counts', () => {
+  const { redactMoney } = require('../scripts/ops/run');
+  const out = redactMoney({ scope: 'all', money: { pharmacyCreditSyp: 125000, loyaltySyp: 0, openCustodyCount: 2 }, nested: [{ money: { amountSyp: -5 } }] });
+  assert.deepEqual(out.money, { pharmacyCreditSyp: 'non-zero (hidden in public log)', loyaltySyp: 0, openCustodyCount: 2 });
+  assert.equal(out.nested[0].money.amountSyp, 'non-zero (hidden in public log)');
+  assert.equal(out.scope, 'all');
 });

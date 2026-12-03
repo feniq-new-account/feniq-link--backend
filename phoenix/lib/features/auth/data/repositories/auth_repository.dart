@@ -44,6 +44,10 @@ abstract class AuthRepository {
   // best-effort contract as registerDeviceToken above.
   Future<void> deleteDeviceToken({required String fcmToken});
 
+  // Revokes this device's refresh token on the server (sign-out). Best effort:
+  // the local session is cleared whatever this returns.
+  Future<void> revokeRefreshToken({required String refreshToken});
+
   // Permanently deletes the signed-in account. Requires the current password:
   // holding a valid token is not enough authority to destroy the account, so
   // an unattended unlocked phone cannot do it.
