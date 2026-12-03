@@ -869,8 +869,13 @@ class CartCubit extends Cubit<CartState> implements SessionScoped {
   // A BONUS_CHANGED refusal names every loose line whose bonus moved, with the
   // current tiers: each takes them and waits for the pharmacist to confirm
   // (catalog overhaul Phase 8) - the same path a repriced line follows.
+  //
+  // A gift in another product (2026-12-02) comes as `currentGiftBonus` (null:
+  // none now - the gift ran out, say). A server that predates gifts sends no
+  // such key, and the line's gift is then left as it was.
   List<CartItem> _applyBonusChanges(Object? problems) {
     final currentByProductId = <String, List<BonusTier>>{};
+    final giftByProductId = <String, GiftBonus?>{};
     if (problems is List) {
       for (final problem in problems) {
         if (problem is! Map) continue;
@@ -879,15 +884,22 @@ class CartCubit extends Cubit<CartState> implements SessionScoped {
           currentByProductId[productId] = BonusTier.listFromJson(
             problem['currentBonuses'],
           );
+          if (problem.containsKey('currentGiftBonus')) {
+            giftByProductId[productId] = GiftBonus.fromJson(problem['currentGiftBonus']);
+          }
         }
       }
     }
     return state.items.map((item) {
       final current = currentByProductId[item.productId];
       if (item.isPackage || current == null) return item;
+      final giftKnown = giftByProductId.containsKey(item.productId);
+      final gift = giftByProductId[item.productId];
       return item.copyWith(
         bonuses: current,
         previousBonuses: item.previousBonuses ?? item.bonuses,
+        giftBonus: giftKnown ? gift : null,
+        clearGiftBonus: giftKnown && gift == null,
       );
     }).toList();
   }

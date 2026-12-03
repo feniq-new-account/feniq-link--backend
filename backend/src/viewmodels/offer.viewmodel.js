@@ -1,6 +1,7 @@
 const { effectiveImage } = require('../utils/productImage');
 const { computeProductPrice } = require('../services/manufacturerDiscount.service');
 const { priceCurrencyFields } = require('../utils/productPrice');
+const { bonusTermsFor, giftBonusPayload } = require('../utils/bonus');
 
 // The pharmacist-facing shape of a warehouse product offer, as the Offers &
 // Ads tab lists it.
@@ -17,7 +18,7 @@ const { priceCurrencyFields } = require('../utils/productPrice');
 // Catalog overhaul Phase 7 (additive): `finalPriceSyp` - the lira price an
 // order charges, from the order's own function at `priceRate` - plus the two
 // discount percentages, exactly as the catalog product carries them.
-function serializeActiveOffer({ offer, product, warehouse, manufacturerDiscountPercentage }, usdToSyp = null) {
+function serializeActiveOffer({ offer, product, warehouse, manufacturerDiscountPercentage, bonusTerms }, usdToSyp = null) {
   const price = computeProductPrice({
     product,
     offerDiscountPercentage: offer.discountPercentage,
@@ -33,7 +34,15 @@ function serializeActiveOffer({ offer, product, warehouse, manufacturerDiscountP
     offerType: offer.offerType || 'discount',
     discountPercentage: offer.discountPercentage,
     bonuses: (offer.bonuses ?? []).map((tier) => ({ buy: tier.buy, free: tier.free })),
-    regularBonuses: (product.bonuses ?? []).map((tier) => ({ buy: tier.buy, free: tier.free })),
+    // A usual bonus paid in another product (a gift) is not "the product's
+    // usual one" to an app that reads these as its own free units - left out.
+    regularBonuses: product.bonusProductId
+      ? []
+      : (product.bonuses ?? []).map((tier) => ({ buy: tier.buy, free: tier.free })),
+    // The gift in force while a discount offer runs (2026-12-02), as the
+    // catalog sends it (product.viewmodel.js) - null under a bonus offer, which
+    // replaces it, and while the gift is unavailable.
+    giftBonus: giftBonusPayload(bonusTerms ?? bonusTermsFor(product, offer, null)),
     startDate: offer.startDate,
     // null on a permanent offer - `isPermanent` is what the client checks, so
     // it never has to infer "no expiry" from a missing date.

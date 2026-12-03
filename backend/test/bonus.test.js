@@ -90,3 +90,62 @@ test('header synonyms match after normalization, including headers that contain 
   assert.strictEqual(fieldForHeader('Currency'), 'currency');
   assert.strictEqual(fieldForHeader('ملاحظات'), null);
 });
+
+test('bonus: a gift in another product - tiers first, the rest is its name (only where a name can be resolved)', () => {
+  const gift = (text) => {
+    const result = parseBonus(text, { allowGift: true });
+    assert.ok(result.ok, `expected "${text}" to parse`);
+    return [result.tiers.map((t) => [t.buy, t.free]), result.giftName];
+  };
+  assert.deepStrictEqual(gift('6+1 نيو كريب كيور'), [[[6, 1]], 'نيو كريب كيور']);
+  assert.deepStrictEqual(gift('بونص ٦+١ هدية نيو كريب كيور'), [[[6, 1]], 'نيو كريب كيور']);
+  assert.deepStrictEqual(gift('6+1، 12+3 نيو كريب كيور مجاناً'), [[[6, 1], [12, 3]], 'نيو كريب كيور']);
+  // The name keeps its own punctuation.
+  assert.deepStrictEqual(gift('2+1 سينا سيروم بخاخ / ابن سينا'), [[[2, 1]], 'سينا سيروم بخاخ / ابن سينا']);
+  assert.deepStrictEqual(gift('4+1 CATASINA-50 CTD TAB. (20 TAB)'), [[[4, 1]], 'catasina-50 ctd tab. (20 tab)']);
+  // Nothing but tiers and filler: no gift, exactly the old reading.
+  for (const text of ['10+1', '10+1 بونص', '6 + 1 هدية', '6+1 مجاناً', 'العرض 10:1', '10+1 | 20+3 / 50+10']) {
+    assert.strictEqual(parseBonus(text, { allowGift: true }).giftName, null, text);
+  }
+  // Still invalid: no tier first, or a broken one.
+  for (const text of ['نيو كريب كيور 6+1', 'abc', '10+1+2', '10++1', '6+1 ...']) {
+    assert.strictEqual(parseBonus(text, { allowGift: true }).ok, false, text);
+  }
+  // Everywhere else a trailing name stays invalid - never read as 6+1 of the same product.
+  assert.strictEqual(parseBonus('6+1 نيو كريب كيور').ok, false);
+  assert.strictEqual(normalizeBonusTiers('6+1 نيو كريب كيور').ok, false);
+});
+
+test('bonus: a gift is earned per whole `buy` only (owner, 2026-12-02)', () => {
+  const whole = (tiers, quantity) => freeQuantityFor(tiers, quantity, { wholeMultiples: true });
+  const six = [{ buy: 6, free: 1 }];
+  assert.deepStrictEqual(whole(six, 5), { freeQuantity: 0, tier: null }, 'below the first tier: nothing');
+  assert.strictEqual(whole(six, 3).freeQuantity, 0, 'never the proportional 0.5 -> 1');
+  assert.strictEqual(whole(six, 6).freeQuantity, 1);
+  assert.strictEqual(whole(six, 11).freeQuantity, 1);
+  assert.strictEqual(whole(six, 12).freeQuantity, 2);
+  const two = [{ buy: 6, free: 1 }, { buy: 12, free: 3 }];
+  assert.deepStrictEqual(whole(two, 25), { freeQuantity: 6, tier: { buy: 12, free: 3 } });
+  assert.deepStrictEqual(whole(two, 11), { freeQuantity: 1, tier: { buy: 6, free: 1 } });
+  // The same-product rule is unchanged.
+  assert.strictEqual(freeQuantityFor(six, 3).freeQuantity, 1);
+});
+
+test('bonus: bonusTermsFor - offer first, then a gift only while it is available', () => {
+  const { bonusTermsFor, legacyBonusTiers, giftBonusPayload } = require('../src/utils/bonus');
+  const giftId = '6a0c00000000000000000001';
+  const product = { _id: '6a0c00000000000000000002', bonuses: [{ buy: 6, free: 1 }], bonusProductId: giftId };
+  const available = new Map([[giftId, { _id: giftId, nameAr: 'نيو كريب كيور', nameEn: null, isActive: true, isAvailable: true }]]);
+  const terms = bonusTermsFor(product, null, available);
+  assert.strictEqual(terms.gift.nameAr, 'نيو كريب كيور');
+  assert.deepStrictEqual(legacyBonusTiers(terms), []);
+  assert.deepStrictEqual(giftBonusPayload(terms).tiers, [{ buy: 6, free: 1 }]);
+  for (const gone of [new Map(), null, new Map([[giftId, { _id: giftId, nameAr: 'x', isAvailable: false }]]),
+    new Map([[giftId, { _id: giftId, nameAr: 'x', hiddenByWarehouse: true }]])]) {
+    assert.deepStrictEqual(bonusTermsFor(product, null, gone), { tiers: [], gift: null });
+  }
+  const offer = { offerType: 'bonus', bonuses: [{ buy: 10, free: 2 }] };
+  assert.deepStrictEqual(bonusTermsFor(product, offer, available), { tiers: [{ buy: 10, free: 2 }], gift: null });
+  // Pointing at itself is a same-product bonus.
+  assert.deepStrictEqual(bonusTermsFor({ ...product, bonusProductId: product._id }, null, available).gift, null);
+});

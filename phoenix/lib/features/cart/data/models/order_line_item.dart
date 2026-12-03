@@ -1,4 +1,5 @@
 import 'package:feniq/core/utils/display_name.dart';
+import 'package:feniq/features/catalog/data/models/bonus_tier.dart';
 // A snapshotted invoice line - name/manufacturer/price exactly as they were
 // at order time (see orderItem.model.js on the backend), not a live product
 // lookup. Only present on the detail fetch (GET /orders/:id).
@@ -16,6 +17,7 @@ class OrderLineItem {
     required this.lineTotal,
     this.savingsUsd,
     this.freeQuantity = 0,
+    this.gift,
   });
 
   // The underlying OrderItem's own id - what a return request references
@@ -48,6 +50,9 @@ class OrderLineItem {
   // Free bonus units delivered on top of [quantity] and never charged
   // (catalog overhaul Phase 8). 0 on an older order or backend.
   final int freeQuantity;
+  // A bonus paid in another product (2026-12-02): which one and how many,
+  // never charged. Null on every other line, an older order or backend.
+  final OrderLineGift? gift;
 
   bool get hasOffer => discountPrice != unitPrice;
 
@@ -64,5 +69,6 @@ class OrderLineItem {
     lineTotal: json['lineTotal'] as num,
     savingsUsd: json['savingsUsd'] as num?,
     freeQuantity: (json['freeQuantity'] as num?)?.toInt() ?? 0,
+    gift: OrderLineGift.fromJson(json['gift']),
   );
 }

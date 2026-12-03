@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import {
   EMPTY_PRODUCT_FORM,
-  formatBonusTiers,
+  formatProductBonus,
   ProductFormModal,
   productAvailabilityClass,
   productAvailabilityLabel,
@@ -18,6 +18,10 @@ import { formatProductPrice } from '../utils/currency';
 import { displayName } from '../utils/displayName';
 
 const PAGE_SIZE = 20;
+
+// The bonus gift picker in the product form: any of this warehouse's own
+// products (a gift that is out today still names the right one).
+const searchGiftProducts = (q) => api.searchWarehouseProducts({ q, limit: 20 }).then((data) => data.products);
 
 // The catalog opens on the warehouse's companies, not on its products: one
 // flat newest-first list of every medicine a warehouse carries is not
@@ -265,7 +269,7 @@ export function WarehouseProductsPage() {
                     </td>
                     <td>{categoryName(product.categoryId)}</td>
                     <td className="wh-num">{formatProductPrice(product, usdToSyp)}</td>
-                    <td>{formatBonusTiers(product.bonuses) || '-'}</td>
+                    <td>{formatProductBonus(product) || '-'}</td>
                     <td>
                       <span className={`availability-badge ${productAvailabilityClass(product)}`}>
                         {productAvailabilityLabel(product, t)}
@@ -304,6 +308,7 @@ export function WarehouseProductsPage() {
               : api.updateWarehouseProduct(modal.product.id, payload)
           }
           onUploadImage={(productId, file) => api.uploadWarehouseProductImage(productId, file)}
+          searchGiftProducts={searchGiftProducts}
         />
       )}
     </div>

@@ -9,8 +9,12 @@ import { useExchangeRateActions } from '../context/ExchangeRateContext';
 import { RateChangedNotice } from './RateChangedNotice';
 import { ImagePicker } from './ImagePicker';
 import { MonthYearInput, monthYearValue } from './MonthYearInput';
+import { ProductPicker } from './CatalogPickers';
 
 export const EMPTY_PRODUCT_FORM = {
+  // The product being edited (null on a create) - never sent; the gift
+  // picker leaves it out of its results.
+  productId: null,
   masterProductId: null,
   nameAr: '',
   nameEn: '',
@@ -23,6 +27,10 @@ export const EMPTY_PRODUCT_FORM = {
   unit: '',
   // Bonus tiers as typed, e.g. "10+1" or "10+1، 20+3" - parsed by the server.
   bonus: '',
+  // The product the free units are paid in when it is not this one ("6+1
+  // نيو كريب كيور", 2026-12-02): { id, nameAr, nameEn } of another of the
+  // warehouse's products, or null for "this product".
+  bonusGift: null,
   // The price as the warehouse types it, in `priceCurrency` (owner's
   // decision, 2026-12-02): 'SYP' is kept as that exact lira figure and never
   // moves with the dollar; 'USD' stays dollars, converted to lira daily.
@@ -83,6 +91,7 @@ export function pricePayload({ mode, form, initial }) {
 // needs it - the price opens in the product's own currency.)
 export function productFormFromProduct(product) {
   return {
+    productId: product.id ?? null,
     masterProductId: product.masterProductId ?? null,
     nameAr: product.nameAr,
     nameEn: product.nameEn,
@@ -97,6 +106,14 @@ export function productFormFromProduct(product) {
     unitEn: product.unitEn ?? '',
     unit: product.unit ?? '',
     bonus: formatBonusTiers(product.bonuses),
+    bonusGift: product.bonusProductId
+      ? {
+          id: product.bonusProductId,
+          nameAr: product.bonusProduct?.nameAr ?? null,
+          nameEn: product.bonusProduct?.nameEn ?? null,
+          isAvailable: product.bonusProduct?.isAvailable ?? true,
+        }
+      : null,
     ...priceFieldsFromProduct(product),
     priceUsd: product.priceUsd,
     description: product.description ?? '',
@@ -130,6 +147,7 @@ export function productSaveErrorMessage(err, t) {
   if (err?.code === 'PRODUCT_DISABLED_BY_ADMIN') return t('productForm.errorDisabledByAdmin');
   if (err?.code === 'PRODUCT_CHANGED') return t('productForm.errorChanged');
   if (err?.code === 'INVALID_BONUS') return t('productForm.errorBonus');
+  if (err?.code === 'INVALID_BONUS_PRODUCT') return t('productForm.errorBonusProduct');
   if (err?.code === 'INVALID_IMAGE_URL' || err?.code === 'INVALID_MEDIA_TYPE') return t('productForm.errorImage');
   return err?.message || t('common.unexpectedError');
 }
@@ -150,6 +168,27 @@ export function descriptionAndImageFields({ mode, form, initial, imagesEnabled }
 // Bonus tiers -> the text the form and the product tables show ("10+1، 20+3").
 export function formatBonusTiers(tiers) {
   return (tiers ?? []).map((tier) => `${tier.buy}+${tier.free}`).join('، ');
+}
+
+// A product's bonus as its tables show it: "6+1" for free units of the
+// product itself, "6+1 🎁 نيو كريب كيور" when they are another product
+// (2026-12-02). '' when there is none.
+export function formatProductBonus(product) {
+  const tiers = formatBonusTiers(product?.bonuses);
+  if (!tiers) return '';
+  if (!product.bonusProductId) return tiers;
+  const giftName = displayName(product.bonusProduct?.nameEn, product.bonusProduct?.nameAr) || '…';
+  return `${tiers} 🎁 ${giftName}`;
+}
+
+// What a save sends for the gift: only when the form shows the gift picker
+// (the warehouse's own form - the admin's edit leaves it as it is). null is
+// "this product"; an edit always sends it, so switching back clears a gift.
+export function bonusGiftPayload({ mode, form, giftPickerShown }) {
+  if (!giftPickerShown) return {};
+  const id = form.bonusGift?.id ?? null;
+  if (mode === 'create' && !id) return {};
+  return { bonusProductId: id };
 }
 
 // Hidden from the catalog outranks unavailable: pharmacists see neither, but
@@ -268,6 +307,59 @@ export function ProductImageField({ form, setForm }) {
   );
 }
 
+// Who gets the bonus's free units: this product (the default), or another of
+// the warehouse's own products - "6+1 نيو كريب كيور" (2026-12-02). Given per
+// whole 6 only; while the gift is unavailable the pharmacists see the product
+// without a bonus, and it comes back on its own.
+export function BonusGiftField({ form, setForm, search, selfId }) {
+  const { t } = useTranslation();
+  const isGift = form.bonusGift !== null && form.bonusGift !== undefined;
+  const [choosing, setChoosing] = useState(false);
+  const searchOthers = async (q) => (await search(q)).filter((product) => String(product.id) !== String(selfId));
+  const setGift = (gift) => setForm((prev) => ({ ...prev, bonusGift: gift }));
+
+  return (
+    <fieldset className="bonus-gift-field">
+      <legend>{t('productForm.bonusGiftTitle')}</legend>
+      <label className="checkbox-row">
+        <input
+          type="radio"
+          name="bonusGift"
+          checked={!isGift && !choosing}
+          onChange={() => {
+            setChoosing(false);
+            setGift(null);
+          }}
+        />
+        {t('productForm.bonusGiftSame')}
+      </label>
+      <label className="checkbox-row">
+        <input type="radio" name="bonusGift" checked={isGift || choosing} onChange={() => setChoosing(true)} />
+        {t('productForm.bonusGiftOther')}
+      </label>
+      {(isGift || choosing) && (
+        <ProductPicker
+          search={searchOthers}
+          selected={form.bonusGift}
+          onChange={(product) =>
+            setGift(
+              product
+                ? { id: product.id, nameAr: product.nameAr, nameEn: product.nameEn, isAvailable: product.isAvailable }
+                : null
+            )
+          }
+          renderLabel={(product) => displayName(product.nameEn, product.nameAr)}
+          placeholder={t('productForm.bonusGiftSearch')}
+        />
+      )}
+      {isGift && form.bonusGift.isAvailable === false && (
+        <p className="hint warning-text">{t('productForm.bonusGiftUnavailable')}</p>
+      )}
+      {(isGift || choosing) && <p className="hint">{t('productForm.bonusGiftHint')}</p>}
+    </fieldset>
+  );
+}
+
 // The form itself is identical whether a warehouse is creating/editing its
 // own product or an admin is editing someone else's (Section 13c: admin
 // edits/deletes, it never creates) - only WHERE the submission goes differs,
@@ -276,7 +368,19 @@ export function ProductImageField({ form, setForm }) {
 // `onUploadImage(productId, file)`, when given, shows the image section (the
 // warehouse's override image, uploaded after the product saves); without it
 // (the admin's edit) the form never touches the image.
-export function ProductFormModal({ mode, initialForm, categories, usdToSyp, onClose, onSaved, onSubmit, onUploadImage }) {
+// `searchGiftProducts(q)`, when given, shows the bonus gift picker (a bonus
+// paid in another of the warehouse's own products); the admin's edit has none.
+export function ProductFormModal({
+  mode,
+  initialForm,
+  categories,
+  usdToSyp,
+  onClose,
+  onSaved,
+  onSubmit,
+  onUploadImage,
+  searchGiftProducts,
+}) {
   const { t } = useTranslation();
   const rateActions = useExchangeRateActions();
   const [form, setForm] = useState(initialForm);
@@ -391,6 +495,7 @@ export function ProductFormModal({ mode, initialForm, categories, usdToSyp, onCl
         // An emptied bonus field on an edit clears the bonus; on a create
         // there is nothing to clear.
         bonus: mode === 'edit' || form.bonus.trim() ? form.bonus.trim() : undefined,
+        ...bonusGiftPayload({ mode, form, giftPickerShown: Boolean(searchGiftProducts) }),
         ...price,
         // An emptied date on an edit clears it; on a create there is nothing to clear.
         productionDate: monthYearValue(form.productionDate) || (mode === 'edit' ? null : undefined),
@@ -472,6 +577,14 @@ export function ProductFormModal({ mode, initialForm, categories, usdToSyp, onCl
               />
             </label>
           </div>
+          {searchGiftProducts && (
+            <BonusGiftField
+              form={form}
+              setForm={setForm}
+              search={searchGiftProducts}
+              selfId={initial.productId}
+            />
+          )}
           <div className="form-row">
             <label>
               {t('common.category')}

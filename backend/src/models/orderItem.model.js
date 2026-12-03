@@ -57,6 +57,25 @@ const orderItemSchema = new Schema(
       default: null,
     },
     bonusTiers: { type: [{ _id: false, buy: Number, free: Number }], default: [] },
+    // A bonus paid in another product (owner, 2026-12-02), frozen at order
+    // time like the fields above: which product, its names then, and how many
+    // units of it this line earned (`quantity`, per whole `buy` of
+    // bonusTiers). `freeQuantity` stays 0 on such a line - it only ever counts
+    // units of this line's own product. Never charged; not returnable (a
+    // return credits charged units only). null on every other line, and on
+    // every order placed before gifts existed.
+    gift: {
+      type: new Schema(
+        {
+          productId: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
+          nameAr: { type: String, required: true },
+          nameEn: { type: String, default: null },
+          quantity: { type: Number, required: true, min: 0 },
+        },
+        { _id: false }
+      ),
+      default: null,
+    },
   },
   { timestamps: true }
 );

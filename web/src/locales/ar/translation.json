@@ -259,7 +259,8 @@
       "shareToRep": "ربع المستودع أُعطي للمندوب"
     },
     "loyaltyDiscountLabel": "حسم الولاء",
-    "creditUsedLabel": "من رصيد الصيدلية"
+    "creditUsedLabel": "من رصيد الصيدلية",
+    "giftUnits": "+{{count}} {{name}} هدية"
   },
   "returns": {
     "filterAll": "الكل",
@@ -740,7 +741,14 @@
     "currencyUsd": "دولار",
     "sypFixedHint": "السعر بالليرة ثابت ولا يتغيّر مع سعر الدولار.",
     "approxSyp": "نحو {{amount}} بسعر صرف اليوم — يتغيّر مع سعر الدولار.",
-    "priceWholeLira": "السعر بالليرة رقم صحيح أكبر من صفر."
+    "priceWholeLira": "السعر بالليرة رقم صحيح أكبر من صفر.",
+    "bonusGiftTitle": "البونص من أي صنف؟",
+    "bonusGiftSame": "من نفس الصنف",
+    "bonusGiftOther": "هدية من صنف تاني عندك",
+    "bonusGiftSearch": "ابحث عن صنف الهدية",
+    "bonusGiftHint": "الهدية بتنعطى على كل كمية كاملة بس (6+1: بـ6 حبات هدية وحدة، بـ12 اتنين، بـ5 ولا شي). إذا صنف الهدية خلص أو انوقف، الصنف بينعرض بلا بونص لحد ما ترجع الهدية.",
+    "bonusGiftUnavailable": "صنف الهدية مش متوفر هلق، فالصيادلة عم يشوفوا هالصنف بلا بونص.",
+    "errorBonusProduct": "صنف الهدية لازم يكون واحد من أصنافك."
   },
   "dashboard": {
     "viewAll": "عرض الكل",
@@ -1166,12 +1174,15 @@
       "missing_manufacturer": "بدون شركة",
       "missing_price": "بدون سعر",
       "invalid_price": "السعر غير مفهوم",
-      "save_failed": "تعذّر الحفظ"
+      "save_failed": "تعذّر الحفظ",
+      "unknown_bonus_product": "صنف الهدية بالعرض مش واضح: اكتب اسمه متل ما هو عندك"
     },
     "blocked": {
       "CATALOG_ITEM_WITHDRAWN": "الصنف مسحوب من القائمة المركزية",
       "PRODUCT_DISABLED_BY_ADMIN": "معطّل من الإدارة"
-    }
+    },
+    "bonusGiftPlaceholder": "6+1 اسم صنف الهدية",
+    "errorBonusProduct": "ما لقينا صنف الهدية بالضبط بين أصنافك. اكتب الاسم متل ما هو بقائمة أصنافك."
   },
   "catalogRequests": {
     "title": "طلبات إضافة أصناف",

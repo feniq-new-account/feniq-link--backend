@@ -6427,6 +6427,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{from} days or more'**
   String warehouseInsightsAgeBandOver(int from);
+
+  /// No description provided for @giftBonusValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus {tiers} 🎁 {name}'**
+  String giftBonusValue(String tiers, String name);
+
+  /// No description provided for @giftUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} gift'**
+  String giftUnits(int count);
+
+  /// No description provided for @giftUnitsNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} {name} (gift)'**
+  String giftUnitsNamed(int count, String name);
+
+  /// No description provided for @invoicePdfGift.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift'**
+  String get invoicePdfGift;
 }
 
 class _AppLocalizationsDelegate

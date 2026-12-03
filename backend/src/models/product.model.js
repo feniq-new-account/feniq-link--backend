@@ -135,6 +135,12 @@ const productSchema = new Schema(
     unit: { type: String, enum: [...UNIT_CODES, null], default: null },
     // Bonus tiers (e.g. [{buy:10, free:1}, {buy:20, free:3}]) - see bonusTierSchema.
     bonuses: { type: [bonusTierSchema], default: [] },
+    // The product the free units are paid in, when it is not this one - "buy
+    // 6 Calcicar, get 1 New Crepe Cure" (owner, 2026-12-02). Another product
+    // of the same warehouse; null (every product before this) means the free
+    // units are this product. Earned per whole `buy` only, and suspended
+    // while the gift is unavailable - utils/bonus.js bonusTermsFor.
+    bonusProductId: { type: Schema.Types.ObjectId, ref: 'Product', default: null },
     // The batch the warehouse is selling now: when it was made and when it
     // expires. Optional, set by the warehouse; shown on the pharmacist's card.
     productionDate: { type: Date, default: null },

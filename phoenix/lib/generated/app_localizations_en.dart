@@ -3786,4 +3786,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String warehouseInsightsAgeBandOver(int from) {
     return '$from days or more';
   }
+
+  @override
+  String giftBonusValue(String tiers, String name) {
+    return 'Bonus $tiers 🎁 $name';
+  }
+
+  @override
+  String giftUnits(int count) {
+    return '+$count gift';
+  }
+
+  @override
+  String giftUnitsNamed(int count, String name) {
+    return '+$count $name (gift)';
+  }
+
+  @override
+  String get invoicePdfGift => 'Gift';
 }

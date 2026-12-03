@@ -282,7 +282,9 @@ test('pharmacy order detail keeps warehouse/items/return/review fields', async (
     ['id', 'productId', 'productNameAr', 'productNameEn', 'manufacturerAr', 'manufacturerEn',
       'quantity', 'unitPrice', 'discountPrice', 'lineTotal', 'savingsUsd',
       // Additive (catalog overhaul Phase 8) - nothing was dropped.
-      'freeQuantity', 'bonusApplied'].sort()
+      'freeQuantity', 'bonusApplied',
+      // Additive (a bonus paid in another product, 2026-12-02).
+      'gift'].sort()
   );
   assert.strictEqual(d.items[0].savingsUsd, 2.4);
   assert.strictEqual(d.items[0].lineTotal, 320 * 3);
