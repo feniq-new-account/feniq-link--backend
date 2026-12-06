@@ -9,6 +9,8 @@
 #   warehouse-import  استيراد أصناف وأسعار مستودع (برقم صاحبه) من ملف xlsx بالريبو
 #   warehouse-logo    لوغو مستودع (برقم صاحبه) من صورة png/jpg/webp بالريبو
 #   warehouse-featured-manufacturers  الشركات اللي بتطلع أول بقائمة المستودع (NAMES، برقم صاحبه)
+#   warehouse-create  حساب مستودع جديد (متل فورم الأدمن): رقم صاحبه + الاسم؛ كلمة السر عشوائية
+#                     ما بتنطبع، والأدمن بيحط الحقيقية من اللوحة (إعادة تعيين كلمة السر)
 #
 # الأسرار: MONGODB_URI، وCLOUDINARY_* للوغو (موجودين). النتيجة بملخص التشغيل (JSON)، بلا كلمات سر.
 name: Ops
@@ -19,7 +21,7 @@ on:
       task:
         description: 'المهمة'
         type: choice
-        options: [purge-preview, purge-execute, catalog-import, warehouse-import, warehouse-logo, warehouse-featured-manufacturers]
+        options: [purge-preview, purge-execute, catalog-import, warehouse-import, warehouse-logo, warehouse-featured-manufacturers, warehouse-create]
         required: true
       scope:
         description: 'نطاق الحذف (all = كل المستودعات، demo = التجريبية التلاتة)'
@@ -40,6 +42,15 @@ on:
         required: false
       confirm_new_manufacturers:
         description: 'شركات جديدة موافَق عليها (مفصولة بفاصلة)'
+        required: false
+      name_ar:
+        description: 'اسم المستودع بالعربي (لإنشاء مستودع)'
+        required: false
+      name_en:
+        description: 'اسم المستودع بالإنكليزي (لإنشاء مستودع)'
+        required: false
+      city:
+        description: 'المدينة (لإنشاء مستودع؛ فاضي = Latakia)'
         required: false
 
 permissions:
@@ -100,6 +111,9 @@ jobs:
           WAREHOUSE_PHONE: ${{ inputs.warehouse_phone }}
           CONFIRM_NEW_MANUFACTURERS: ${{ inputs.confirm_new_manufacturers }}
           NAMES: ${{ inputs.names }}
+          NAME_AR: ${{ inputs.name_ar }}
+          NAME_EN: ${{ inputs.name_en }}
+          CITY: ${{ inputs.city }}
         run: |
           if [ -z "$MONGODB_URI" ]; then echo "::error::Add the MONGODB_URI repository secret."; exit 1; fi
           node scripts/ops/run.js

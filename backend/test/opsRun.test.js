@@ -147,6 +147,25 @@ test('featured companies come first on the warehouse list, in order, and change 
   assert.equal((await getCatalogRevision(warehouse._id)).revision, revisionBefore);
 });
 
+test('warehouse-create opens an active warehouse whose owner must change a password nobody saw', async () => {
+  const out = await ops.run(ops.readInput({ TASK: 'warehouse-create', WAREHOUSE_PHONE: '0941111777',
+    NAME_AR: 'مستودع النجاح', NAME_EN: 'Al-Najah' }));
+  assert.equal(out.created, true);
+  assert.equal(out.warehouse.nameAr, 'مستودع النجاح');
+  assert.equal(out.warehouse.city, 'Latakia');
+  assert.doesNotMatch(JSON.stringify(out), /\$2[aby]\$/);
+  const owner = await User.findOne({ phone: '0941111777' }).lean();
+  assert.equal(owner.role, 'warehouse');
+  assert.equal(owner.mustChangePassword, true);
+  const warehouse = await Warehouse.findOne({ userId: owner._id }).lean();
+  assert.equal(warehouse.isActive, true);
+  // The same number twice is refused, like the admin form.
+  await assert.rejects(ops.run(ops.readInput({ TASK: 'warehouse-create', WAREHOUSE_PHONE: '0941111777', NAME_AR: 'x' })), /already exists/);
+  await assert.rejects(ops.run(ops.readInput({ TASK: 'warehouse-create', WAREHOUSE_PHONE: '0941111778' })), /NAME_AR/);
+  await Warehouse.deleteOne({ _id: warehouse._id });
+  await User.deleteOne({ _id: owner._id });
+});
+
 test('purge: the preview prints no phones, and the delete needs that preview', async () => {
   const preview = await ops.run({ task: 'purge-preview', scope: 'all' });
   assert.equal(preview.loginsCount, 1);
