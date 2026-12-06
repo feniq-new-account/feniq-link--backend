@@ -158,6 +158,15 @@ const TASKS = {
       city: input.city || 'Latakia',
       address: input.address || input.city || 'Latakia',
     });
+    // The number pharmacies see and call can differ from the owner's login
+    // (CONTACT_PHONE), e.g. when the owner's own number already has an account.
+    if (input.contactPhone) {
+      const { normalizePhone, isValidPhone } = require('../../src/utils/phone');
+      const Warehouse = require('../../src/models/warehouse.model');
+      const contact = normalizePhone(input.contactPhone);
+      if (!isValidPhone(contact)) fail('CONTACT_PHONE is not a valid phone number.');
+      await Warehouse.updateOne({ _id: warehouse._id }, { $set: { phone: contact } });
+    }
     return {
       created: true,
       warehouse: { id: String(warehouse._id), nameAr: warehouse.nameAr, nameEn: warehouse.nameEn, city: warehouse.city },
@@ -187,6 +196,7 @@ function readInput(envVars = process.env) {
     ownerName: (envVars.OWNER_NAME || '').trim(),
     city: (envVars.CITY || '').trim(),
     address: (envVars.ADDRESS || '').trim(),
+    contactPhone: (envVars.CONTACT_PHONE || '').trim(),
   };
 }
 

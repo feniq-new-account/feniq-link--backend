@@ -149,7 +149,7 @@ test('featured companies come first on the warehouse list, in order, and change 
 
 test('warehouse-create opens an active warehouse whose owner must change a password nobody saw', async () => {
   const out = await ops.run(ops.readInput({ TASK: 'warehouse-create', WAREHOUSE_PHONE: '0941111777',
-    NAME_AR: 'مستودع النجاح', NAME_EN: 'Al-Najah' }));
+    NAME_AR: 'مستودع النجاح', NAME_EN: 'Al-Najah', CONTACT_PHONE: '0941111779' }));
   assert.equal(out.created, true);
   assert.equal(out.warehouse.nameAr, 'مستودع النجاح');
   assert.equal(out.warehouse.city, 'Latakia');
@@ -159,6 +159,7 @@ test('warehouse-create opens an active warehouse whose owner must change a passw
   assert.equal(owner.mustChangePassword, true);
   const warehouse = await Warehouse.findOne({ userId: owner._id }).lean();
   assert.equal(warehouse.isActive, true);
+  assert.equal(warehouse.phone, '0941111779');
   // The same number twice is refused, like the admin form.
   await assert.rejects(ops.run(ops.readInput({ TASK: 'warehouse-create', WAREHOUSE_PHONE: '0941111777', NAME_AR: 'x' })), /already exists/);
   await assert.rejects(ops.run(ops.readInput({ TASK: 'warehouse-create', WAREHOUSE_PHONE: '0941111778' })), /NAME_AR/);
