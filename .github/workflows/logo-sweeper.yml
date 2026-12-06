@@ -39,7 +39,7 @@ jobs:
         run: python sweep.py $ONLY
       - name: Save to the logo-sweep-data branch
         run: |
-          cp -r out /tmp/out && rm -rf out && git clean -fdq
+          cp -r out /tmp/out
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin logo-sweep-data || true
