@@ -99,6 +99,40 @@ test('warehouse import finds the warehouse by its owner phone and imports its pr
   assert.ok(result.counts.added + result.counts.review + result.counts.addedDisabled >= 1);
 });
 
+test('warehouse-hide-products hides only the listed products, keeps their prices, and reports names it does not sell', async () => {
+  const owner = await User.create({ name: 'Hide', phone: '0941111599', role: 'warehouse', status: 'active' });
+  const warehouse = await Warehouse.create({ userId: owner._id, nameAr: 'مستودع الإخفاء', nameEn: 'Hide', address: 'r',
+    city: 'Latakia', phone: '0941111599', isActive: true });
+  const prices = await writeXlsx('hide-prices.xlsx', [['اسم الدواء', 'الشركة', 'السعر', 'العملة'],
+    ['كريم إخفاء أ', 'شركة الإخفاء', 100, 'ليرة'], ['كريم إخفاء ب', 'شركة الإخفاء', 200, 'ليرة']]);
+  const catalogFile = await writeXlsx('hide-catalog.xlsx', [['اسم الصنف', 'الشركة'], ['كريم إخفاء أ', 'شركة الإخفاء'], ['كريم إخفاء ب', 'شركة الإخفاء']]);
+  await ops.run({ task: 'catalog-import', file: catalogFile, confirmNewManufacturers: 'شركة الإخفاء' });
+  await ops.run({ task: 'warehouse-import', file: prices, warehousePhone: '0941111599' });
+  const visibleBefore = await Product.countDocuments({ warehouseId: warehouse._id, ...Product.VISIBLE_TO_PHARMACIES });
+
+  const list = await writeXlsx('hide.xlsx', [['اسم الصنف', 'الشركة'], ['كريم اخفاء أ', 'شركة الاخفاء'], ['صنف مش عنده', 'شركة الإخفاء']]);
+  const result = await ops.run({ task: 'warehouse-hide-products', file: list, warehousePhone: '0941111599' });
+  assert.equal(result.hidden, 1);
+  assert.deepEqual(result.notSold, ['صنف مش عنده | شركة الإخفاء']);
+  assert.equal(result.visibleToPharmacies, visibleBefore - 1);
+  const items = await ProductCatalog.find({ manufacturerAr: 'شركة الإخفاء' }).select('_id nameAr').lean();
+  const byName = Object.fromEntries(items.map((i) => [i.nameAr, i._id]));
+  const a = await Product.findOne({ warehouseId: warehouse._id, masterProductId: byName['كريم إخفاء أ'] }).lean();
+  const b = await Product.findOne({ warehouseId: warehouse._id, masterProductId: byName['كريم إخفاء ب'] }).lean();
+  assert.equal(a.hiddenByWarehouse, true);
+  assert.equal(a.isActive, true);
+  assert.equal(a.priceSyp, 100);
+  assert.equal(b.hiddenByWarehouse, false);
+
+  const again = await ops.run({ task: 'warehouse-hide-products', file: list, warehousePhone: '0941111599' });
+  assert.equal(again.hidden, 0);
+  assert.equal(again.alreadyHidden, 1);
+  // The other tests count this file's warehouses.
+  await Product.deleteMany({ warehouseId: warehouse._id });
+  await Warehouse.deleteOne({ _id: warehouse._id });
+  await User.deleteOne({ _id: owner._id });
+});
+
 test('warehouse logo: an image from the repository becomes the warehouse logo', async () => {
   await assert.rejects(ops.run({ task: 'warehouse-logo', file: 'data/aljaded/2-prices-import.xlsx', warehousePhone: '0941111501' }), /png, \.jpg or \.webp/);
   await assert.rejects(ops.run({ task: 'warehouse-logo', file: '../outside.png', warehousePhone: '0941111501' }), /inside the repository/);

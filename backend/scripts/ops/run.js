@@ -11,6 +11,8 @@
 //   warehouse-import   a warehouse's products/prices Excel import
 //   warehouse-logo     a warehouse's logo, from an image file in the repository
 //   warehouse-featured-manufacturers  companies shown first on its list (NAMES)
+//   warehouse-hide-products  hides a warehouse's products listed in a file
+//                      (name + company), as its own panel's "hide" does
 //   warehouse-create   a new warehouse account (owner login = WAREHOUSE_PHONE),
 //                      with a random password that is never printed: the admin
 //                      sets the real one from the panel (reset password)
@@ -172,6 +174,46 @@ const TASKS = {
       warehouse: { id: String(warehouse._id), nameAr: warehouse.nameAr, nameEn: warehouse.nameEn, city: warehouse.city },
       password: 'random, not printed - set it from the admin panel (reset password)',
     };
+  },
+
+  // Hides the products listed in FILE (first sheet: name, company; header row
+  // first) from the pharmacists, exactly what the warehouse's own "hide"
+  // toggle does (hiddenByWarehouse, through the same update path): nothing is
+  // deleted, the prices stay, and the warehouse can show any of them again
+  // from its panel. A listed item the warehouse does not sell is reported,
+  // never guessed.
+  async 'warehouse-hide-products'(input) {
+    const ExcelJS = require('exceljs');
+    const ProductCatalog = require('../../src/models/productCatalog.model');
+    const Product = require('../../src/models/product.model');
+    const { updateProduct } = require('../../src/services/warehouseProduct.service');
+    const { normalizeText } = require('../../src/utils/normalizeText');
+    const warehouse = await warehouseByPhone(input.warehousePhone);
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(repoFile(input.file).buffer);
+    const wanted = [];
+    workbook.worksheets[0].eachRow((row, n) => {
+      if (n === 1) return;
+      const name = String(row.getCell(1).text || '').trim();
+      const company = String(row.getCell(2).text || '').trim();
+      if (name) wanted.push({ name, company });
+    });
+    if (!wanted.length) fail('FILE lists no products.');
+    const result = { listed: wanted.length, hidden: 0, alreadyHidden: 0, notSold: [] };
+    for (const { name, company } of wanted) {
+      const items = await ProductCatalog.find({ nameKey: normalizeText(name), manufacturerKey: normalizeText(company) }).select('_id').lean();
+      const products = items.length
+        ? await Product.find({ warehouseId: warehouse._id, masterProductId: { $in: items.map((i) => i._id) } }).select('_id hiddenByWarehouse').lean()
+        : [];
+      if (!products.length) { result.notSold.push(`${name} | ${company}`); continue; }
+      for (const product of products) {
+        if (product.hiddenByWarehouse) { result.alreadyHidden += 1; continue; }
+        await updateProduct(product._id, warehouse._id, warehouse.userId, { hiddenByWarehouse: true }, { resolve: false });
+        result.hidden += 1;
+      }
+    }
+    result.visibleToPharmacies = await Product.countDocuments({ warehouseId: warehouse._id, ...Product.VISIBLE_TO_PHARMACIES });
+    return { warehouse: { nameAr: warehouse.nameAr, nameEn: warehouse.nameEn }, ...result };
   },
 
   async 'warehouse-import'(input) {

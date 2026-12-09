@@ -9,6 +9,8 @@
 #   warehouse-import  استيراد أصناف وأسعار مستودع (برقم صاحبه) من ملف xlsx بالريبو
 #   warehouse-logo    لوغو مستودع (برقم صاحبه) من صورة png/jpg/webp بالريبو
 #   warehouse-featured-manufacturers  الشركات اللي بتطلع أول بقائمة المستودع (NAMES، برقم صاحبه)
+#   warehouse-hide-products  إخفاء أصناف مستودع (برقم صاحبه) عن الصيادلة من ملف xlsx (اسم، شركة)
+#                     متل زر «إخفاء» بلوحته: ما بينحذف شي، والمستودع بيرجّعها من لوحته
 #   warehouse-create  حساب مستودع جديد (متل فورم الأدمن): رقم صاحبه + الاسم؛ كلمة السر عشوائية
 #                     ما بتنطبع، والأدمن بيحط الحقيقية من اللوحة (إعادة تعيين كلمة السر)
 #
@@ -21,7 +23,7 @@ on:
       task:
         description: 'المهمة'
         type: choice
-        options: [purge-preview, purge-execute, catalog-import, warehouse-import, warehouse-logo, warehouse-featured-manufacturers, warehouse-create]
+        options: [purge-preview, purge-execute, catalog-import, warehouse-import, warehouse-logo, warehouse-featured-manufacturers, warehouse-create, warehouse-hide-products]
         required: true
       scope:
         description: 'نطاق الحذف (all = كل المستودعات، demo = التجريبية التلاتة)'
