@@ -11,6 +11,9 @@
 //   warehouse-import   a warehouse's products/prices Excel import
 //   warehouse-logo     a warehouse's logo, from an image file in the repository
 //   warehouse-featured-manufacturers  companies shown first on its list (NAMES)
+//   warehouse-create   a new warehouse account (owner login = WAREHOUSE_PHONE),
+//                      with a random password that is never printed: the admin
+//                      sets the real one from the panel (reset password)
 //
 // Inputs come from the environment (see ops.yml). Output: one JSON object on
 // stdout, also written to the job summary when GITHUB_STEP_SUMMARY is set.
@@ -136,6 +139,41 @@ const TASKS = {
     return { warehouse: { nameAr: warehouse.nameAr, nameEn: warehouse.nameEn }, featured, firstCompanies: order.slice(0, 5) };
   },
 
+  // The admin panel's "new warehouse" form (admin.service createWarehouseAccount,
+  // same checks: valid phone, no existing account on it). The password is
+  // random and never leaves this process - this repo's Actions logs are
+  // public - and the account must change it on first login; the admin hands
+  // over a real one with the panel's reset password.
+  async 'warehouse-create'(input) {
+    const crypto = require('node:crypto');
+    const adminService = require('../../src/services/admin.service');
+    if (!input.nameAr) fail('NAME_AR is required.');
+    if (!input.warehousePhone) fail('WAREHOUSE_PHONE is required.');
+    const { warehouse } = await adminService.createWarehouseAccount({
+      ownerName: input.ownerName || input.nameAr,
+      phone: input.warehousePhone,
+      password: crypto.randomBytes(24).toString('base64url'),
+      nameAr: input.nameAr,
+      nameEn: input.nameEn,
+      city: input.city || 'Latakia',
+      address: input.address || input.city || 'Latakia',
+    });
+    // The number pharmacies see and call can differ from the owner's login
+    // (CONTACT_PHONE), e.g. when the owner's own number already has an account.
+    if (input.contactPhone) {
+      const { normalizePhone, isValidPhone } = require('../../src/utils/phone');
+      const Warehouse = require('../../src/models/warehouse.model');
+      const contact = normalizePhone(input.contactPhone);
+      if (!isValidPhone(contact)) fail('CONTACT_PHONE is not a valid phone number.');
+      await Warehouse.updateOne({ _id: warehouse._id }, { $set: { phone: contact } });
+    }
+    return {
+      created: true,
+      warehouse: { id: String(warehouse._id), nameAr: warehouse.nameAr, nameEn: warehouse.nameEn, city: warehouse.city },
+      password: 'random, not printed - set it from the admin panel (reset password)',
+    };
+  },
+
   async 'warehouse-import'(input) {
     const imports = require('../../src/services/warehouseImport.service');
     const warehouse = await warehouseByPhone(input.warehousePhone);
@@ -153,6 +191,12 @@ function readInput(envVars = process.env) {
     warehousePhone: envVars.WAREHOUSE_PHONE || '',
     confirmNewManufacturers: envVars.CONFIRM_NEW_MANUFACTURERS || '',
     names: envVars.NAMES || '',
+    nameAr: (envVars.NAME_AR || '').trim(),
+    nameEn: (envVars.NAME_EN || '').trim(),
+    ownerName: (envVars.OWNER_NAME || '').trim(),
+    city: (envVars.CITY || '').trim(),
+    address: (envVars.ADDRESS || '').trim(),
+    contactPhone: (envVars.CONTACT_PHONE || '').trim(),
   };
 }
 

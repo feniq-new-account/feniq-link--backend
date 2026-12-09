@@ -1,22 +1,252 @@
 [
- {"key":"pharmasyr","ar":"فارماسير","sites":["https://pharmasyr.com"],"q":["Pharmasyr logo","فارماسير للصناعات الدوائية شعار"]},
- {"key":"ibnsina","ar":"ابن سينا","sites":[],"q":["ابن سينا للصناعات الدوائية سوريا شعار","Ibn Sina pharmaceutical industries Syria logo","سينا سيروم ابن سينا"]},
- {"key":"rozana","ar":"Rozana","sites":[],"q":["Rozana cosmetics logo","روزانا مستحضرات تجميل شعار","Rozana minoxidil shampoo"]},
- {"key":"helenie","ar":"Hélénie","sites":[],"q":["Helenie cosmetics logo","هيليني مستحضرات تجميل","Helenie rosemary shampoo"]},
- {"key":"lucille","ar":"Lucille","sites":[],"q":["Lucille cosmetics logo Syria","لوسيل مستحضرات تجميل","Lucille gel cleanser"]},
- {"key":"maxx","ar":"Maxx Deluxe","sites":[],"q":["Maxx Deluxe logo","Maxx Deluxe hair color","Lila Cosmetics logo Turkey"]},
- {"key":"stopever","ar":"StopEver","sites":["https://stopever.com","https://www.stopever.com.tr"],"q":["StopEver logo"]},
- {"key":"vatika","ar":"فاتيكا","sites":["https://www.dabur.com"],"q":["Vatika logo","Dabur Vatika logo png"]},
- {"key":"alasi","ar":"العاصي","sites":["https://alasi.net","https://www.alasi.net"],"q":["العاصي للصناعات الدوائية شعار","Al Asi pharmaceutical Syria logo"]},
- {"key":"zeera","ar":"زيرا","sites":["https://zeera-cosmetics.com"],"q":["Zeera cosmetics logo","زيرا كوزمتكس"]},
- {"key":"thf","ar":"THF","sites":[],"q":["THF baby bottle logo","تي اتش اف ببرونة"]},
- {"key":"babyrose","ar":"بيبي روز","sites":[],"q":["Baby Rose baby products logo","بيبي روز لهاية"]},
- {"key":"hident","ar":"هاي دنت","sites":["https://hident.ir","https://www.hi-dent.ir"],"q":["Hi-Dent toothbrush logo","های دنت مسواک لوگو"]},
- {"key":"arak","ar":"آراك","sites":[],"q":["آراك مينوكسيديل","Arak minoxidil shampoo logo"]},
- {"key":"sari","ar":"ساري","sites":[],"q":["كحول ساري الطبي","Sari medical alcohol Syria"]},
- {"key":"fresh","ar":"فريش","sites":[],"q":["فريش بخاخ معطر للفم","Fresh mouth spray Syria"]},
- {"key":"propolio","ar":"بروبوليو","sites":[],"q":["Propolio logo","بروبوليو سكاكر"]},
- {"key":"mpi","ar":"م ب ي","sites":[],"q":["م ب ي للصناعات الدوائية سوريا","MPI pharma Syria logo","فولتارين ميد سوريا"]},
- {"key":"tact","ar":"تاكت","sites":[],"q":["تاكت زيوت طبيعية","Tact oils Syria logo"]},
- {"key":"elixir","ar":"اكسير","sites":[],"q":["اكسير زيوت طبيعية 30 مل","Elixir natural oils Syria logo"]}
+ {
+  "key": "pharmasyr",
+  "ar": "فارماسير",
+  "sites": [
+   "https://pharmasyr.com"
+  ],
+  "q": [
+   "Pharmasyr logo",
+   "فارماسير للصناعات الدوائية شعار"
+  ]
+ },
+ {
+  "key": "ibnsina",
+  "ar": "ابن سينا",
+  "sites": [],
+  "q": [
+   "ابن سينا للصناعات الدوائية سوريا شعار",
+   "Ibn Sina pharmaceutical industries Syria logo",
+   "سينا سيروم ابن سينا"
+  ]
+ },
+ {
+  "key": "rozana",
+  "ar": "Rozana",
+  "sites": [],
+  "q": [
+   "Rozana cosmetics logo",
+   "روزانا مستحضرات تجميل شعار",
+   "Rozana minoxidil shampoo"
+  ]
+ },
+ {
+  "key": "helenie",
+  "ar": "Hélénie",
+  "sites": [],
+  "q": [
+   "Helenie cosmetics logo",
+   "هيليني مستحضرات تجميل",
+   "Helenie rosemary shampoo"
+  ]
+ },
+ {
+  "key": "lucille",
+  "ar": "Lucille",
+  "sites": [],
+  "q": [
+   "Lucille cosmetics logo Syria",
+   "لوسيل مستحضرات تجميل",
+   "Lucille gel cleanser"
+  ]
+ },
+ {
+  "key": "maxx",
+  "ar": "Maxx Deluxe",
+  "sites": [],
+  "q": [
+   "Maxx Deluxe logo",
+   "Maxx Deluxe hair color",
+   "Lila Cosmetics logo Turkey"
+  ]
+ },
+ {
+  "key": "stopever",
+  "ar": "StopEver",
+  "sites": [
+   "https://stopever.com",
+   "https://www.stopever.com.tr"
+  ],
+  "q": [
+   "StopEver logo"
+  ]
+ },
+ {
+  "key": "vatika",
+  "ar": "فاتيكا",
+  "sites": [
+   "https://www.dabur.com"
+  ],
+  "q": [
+   "Vatika logo",
+   "Dabur Vatika logo png"
+  ]
+ },
+ {
+  "key": "alasi",
+  "ar": "العاصي",
+  "sites": [
+   "https://alasi.net",
+   "https://www.alasi.net"
+  ],
+  "q": [
+   "العاصي للصناعات الدوائية شعار",
+   "Al Asi pharmaceutical Syria logo"
+  ]
+ },
+ {
+  "key": "zeera",
+  "ar": "زيرا",
+  "sites": [
+   "https://zeera-cosmetics.com"
+  ],
+  "q": [
+   "Zeera cosmetics logo",
+   "زيرا كوزمتكس"
+  ]
+ },
+ {
+  "key": "thf",
+  "ar": "THF",
+  "sites": [],
+  "q": [
+   "THF baby bottle logo",
+   "تي اتش اف ببرونة"
+  ]
+ },
+ {
+  "key": "babyrose",
+  "ar": "بيبي روز",
+  "sites": [],
+  "q": [
+   "Baby Rose baby products logo",
+   "بيبي روز لهاية"
+  ]
+ },
+ {
+  "key": "hident",
+  "ar": "هاي دنت",
+  "sites": [
+   "https://hident.ir",
+   "https://www.hi-dent.ir"
+  ],
+  "q": [
+   "Hi-Dent toothbrush logo",
+   "های دنت مسواک لوگو"
+  ]
+ },
+ {
+  "key": "arak",
+  "ar": "آراك",
+  "sites": [],
+  "q": [
+   "آراك مينوكسيديل",
+   "Arak minoxidil shampoo logo"
+  ]
+ },
+ {
+  "key": "sari",
+  "ar": "ساري",
+  "sites": [],
+  "q": [
+   "كحول ساري الطبي",
+   "Sari medical alcohol Syria"
+  ]
+ },
+ {
+  "key": "fresh",
+  "ar": "فريش",
+  "sites": [],
+  "q": [
+   "فريش بخاخ معطر للفم",
+   "Fresh mouth spray Syria"
+  ]
+ },
+ {
+  "key": "propolio",
+  "ar": "بروبوليو",
+  "sites": [],
+  "q": [
+   "Propolio logo",
+   "بروبوليو سكاكر"
+  ]
+ },
+ {
+  "key": "mpi",
+  "ar": "م ب ي",
+  "sites": [],
+  "q": [
+   "م ب ي للصناعات الدوائية سوريا",
+   "MPI pharma Syria logo",
+   "فولتارين ميد سوريا"
+  ]
+ },
+ {
+  "key": "tact",
+  "ar": "تاكت",
+  "sites": [],
+  "q": [
+   "تاكت زيوت طبيعية",
+   "Tact oils Syria logo"
+  ]
+ },
+ {
+  "key": "elixir",
+  "ar": "اكسير",
+  "sites": [],
+  "q": [
+   "اكسير زيوت طبيعية 30 مل",
+   "Elixir natural oils Syria logo"
+  ]
+ },
+ {
+  "key": "syriapharma",
+  "ar": "سيريا فارما",
+  "sites": [],
+  "q": [
+   "سيريا فارما شعار",
+   "Syria Pharma logo pharmaceutical",
+   "سيريا فارما للصناعات الدوائية"
+  ]
+ },
+ {
+  "key": "renad",
+  "ar": "ريناد",
+  "sites": [],
+  "q": [
+   "ريناد للصناعات الدوائية شعار",
+   "Renad pharma Syria logo",
+   "ريناد بوفيدون"
+  ]
+ },
+ {
+  "key": "sinaline",
+  "ar": "سينالاين",
+  "sites": [],
+  "q": [
+   "سينالاين شعار",
+   "Sina Line Syria logo",
+   "سينا لاين بوفيدون"
+  ]
+ },
+ {
+  "key": "hiup",
+  "ar": "هاي اب",
+  "sites": [],
+  "q": [
+   "Hi Up cosmetics Syria logo",
+   "هاي اب واقي شمسي",
+   "هاي آب مستحضرات تجميل سوريا"
+  ]
+ },
+ {
+  "key": "masoud",
+  "ar": "مسعود للمحاليل",
+  "sites": [],
+  "q": [
+   "Masoud & Ghanem solutions Syria logo",
+   "M&G pharmaceutical solutions Syria",
+   "مسعود وغانم للمحاليل الطبية"
+  ]
+ }
 ]
