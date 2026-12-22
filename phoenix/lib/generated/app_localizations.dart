@@ -5303,7 +5303,7 @@ abstract class AppLocalizations {
   /// No description provided for @warehouseInsightsAgingMethod.
   ///
   /// In en, this message translates to:
-  /// **'Oldest debits are settled first. Returns reduce their original invoice; reversing a payment restores its original debt age. This is a monitoring allocation; payments are not invoice-specific.'**
+  /// **'Whatever fell due first is settled first (credit parts by their own dates). Returns reduce their original invoice; reversing a payment restores its original debt age. This is a monitoring allocation; payments are not invoice-specific.'**
   String get warehouseInsightsAgingMethod;
 
   /// No description provided for @warehouseInsightsDailyTable.

@@ -533,6 +533,13 @@ no choice places the order exactly as before (`paymentTerms` stays null).
   `utils/receivableAging.js`). The aging report uses the same reading, so a part
   is overdue once its own day has passed, and an order without parts keeps the
   report's day limit.
+- On `collection_v2`, commission is still worked out by invoice date
+  (`allocateFromEntries`), not by due date. With two credit orders open at once,
+  one order's remainder can differ between the collections table and its parts;
+  the account's total debt cannot. Changing that would change when commission
+  accrues, so it is the owner's decision.
 - `services/paymentTerms.service.js` reminds the pharmacy the day before a part
   falls due and tells the warehouse when one is late. Each notice is claimed on
-  the order before it is sent, so two servers cannot both send it.
+  the order before it is sent, so two servers cannot both send it. A
+  notice skipped because the part was paid becomes due again if that payment is
+  reversed.

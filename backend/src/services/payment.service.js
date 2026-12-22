@@ -435,7 +435,7 @@ async function reversePayment(id, warehouseId, actorUserId, { reason, idempotenc
   }
 
   try {
-    return await runInTransaction(async (session) => {
+    const result = await runInTransaction(async (session) => {
       // Compare-and-swap on the status: two operators reversing the same
       // payment at once means the second matches zero documents and gets a
       // clean conflict rather than a second reversal entry.
@@ -523,6 +523,8 @@ async function reversePayment(id, warehouseId, actorUserId, { reason, idempotenc
 
       return reversal;
     });
+    await require('./paymentTerms.service').rearmReminders(original.pharmacyId, warehouseId);
+    return result;
   } catch (err) {
     if (err && err.code === 11000 && key) {
       const existing = await findReplayOrReject(key, idempotency);

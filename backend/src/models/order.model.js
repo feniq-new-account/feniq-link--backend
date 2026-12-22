@@ -143,6 +143,8 @@ const paymentTermsSchema = new Schema(
             dueDate: { type: String, required: true },
             remindedAt: { type: Date, default: null },
             overdueNotifiedAt: { type: Date, default: null },
+            // Its last notice was skipped because the part was paid by then.
+            passedPaid: { type: Boolean, default: false },
           },
           { _id: false }
         ),

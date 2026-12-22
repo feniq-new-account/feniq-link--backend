@@ -221,3 +221,54 @@ test('an edit before delivery changes the parts with the total', async () => {
   const { rows } = await require('../src/services/warehouseOrder.service').listOrdersForWarehouse(warehouse.id, 'delivered');
   assert.equal(rows.find((r) => r.order.id === id).order.paymentTerms.installments, 2);
 });
+
+test('a payment reversed after its part was passed over in silence brings the alert back, once', async () => {
+  const id = (await place({ method: 'credit', installments: 1 })).order.id;
+  await answer(owner, id, 'approve');
+  await advance(id); await advance(id); await advance(id);
+  // Clears the whole account, this order included.
+  const { balanceCache } = await Account.findOne({ pharmacyId: pharmacy.id, warehouseId: warehouse.id }).lean();
+  const { payment } = await pay(balanceCache.syp, 'credit-reversed');
+  const [part] = (await mine(id)).paymentTerms.parts;
+  assert.equal(part.state, 'paid');
+  const lateDay = addDays(part.dueDate, 1);
+  const alerts = () => Notification.countDocuments({ userId: owner.id, relatedOrderId: id, titleAr: 'دفعة متأخرة' });
+  await paymentTerms.sendDueReminders(at(lateDay, 10));
+  assert.equal(await alerts(), 0);
+  assert.equal((await Order.findById(id)).paymentTerms.nextCheckAt, null);
+
+  await call(accountant, `/warehouse/payments/${payment.id}/reverse`, 'POST', { reason: 'Entered by mistake', idempotencyKey: 'credit-reversal' }, 201);
+  await paymentTerms.sendDueReminders(at(lateDay, 11));
+  assert.equal(await alerts(), 1);
+  const [alert] = await Notification.find({ userId: owner.id, relatedOrderId: id, titleAr: 'دفعة متأخرة' }).lean();
+  assert.match(alert.bodyAr, /غير مسدّدة/);
+  // Already told: another reversal does not repeat it.
+  await paymentTerms.rearmReminders(pharmacy.id, warehouse.id);
+  await paymentTerms.sendDueReminders(at(lateDay, 12));
+  assert.equal(await alerts(), 1);
+});
+
+test('approve, cash, cancel and advance at once leave one consistent order', async () => {
+  for (let round = 0; round < 6; round += 1) {
+    const id = (await place({ method: 'credit', installments: 2 })).order.id;
+    const post = (user, path, body = {}) => fetch(`${base}${path}`, { method: 'POST', body: JSON.stringify(body),
+      headers: { authorization: `Bearer ${token(user)}`, 'content-type': 'application/json' } }).then((r) => r.status);
+    const moves = [
+      () => post(owner, `/warehouse/orders/${id}/payment-terms`, { decision: 'approve' }),
+      () => post(accountant, `/warehouse/orders/${id}/payment-terms`, { decision: 'cash' }),
+      () => post(pharmacist, `/orders/${id}/cancel`),
+      () => post(owner, `/warehouse/orders/${id}/advance-status`),
+    ];
+    const statuses = await Promise.all([...moves.slice(round % 4), ...moves.slice(0, round % 4)].map((move) => move()));
+    assert.ok(statuses.every((status) => status < 500), statuses.join());
+    const { status, paymentTerms: terms } = await Order.findById(id);
+    if (status !== 'cancelled' && status !== 'pending') assert.notEqual(terms.status, 'requested');
+    assert.equal(terms.method, terms.status === 'declined' ? 'cash' : 'credit');
+    if (status !== 'cancelled') await call(pharmacist, `/orders/${id}/cancel`, 'POST');
+  }
+});
+
+test('the reminder job and the parts read only what they need', async () => {
+  const plan = await Order.find({ 'paymentTerms.nextCheckAt': { $type: 'date', $lte: new Date() } }).explain('queryPlanner');
+  assert.match(JSON.stringify(plan.queryPlanner.winningPlan), /IXSCAN/);
+});

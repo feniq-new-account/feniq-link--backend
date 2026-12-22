@@ -4,6 +4,7 @@ const Warehouse = require('../models/warehouse.model');
 const Pharmacy = require('../models/pharmacy.model');
 const LedgerEntry = require('../models/ledgerEntry.model');
 const notificationService = require('./notification.service');
+const ledger = require('./ledger.service');
 const { ApiError } = require('../utils/ApiError');
 const { settleAccount } = require('../utils/receivableAging');
 const { businessDateOf, zoneOffsetMs } = require('../utils/businessTime');
@@ -137,7 +138,11 @@ async function partsOf(order, { now = new Date(), session = null } = {}) {
   if (!order.pharmacyId || !order.warehouseId) throw new Error('partsOf needs the order\'s pharmacy and warehouse.');
   const account = { pharmacyId: order.pharmacyId, warehouseId: order.warehouseId };
   // One after the other: a session cannot run two operations at once.
-  const entries = await LedgerEntry.find(account).select(LEDGER_FIELDS).session(session).lean();
+  const ledgerAccount = await ledger.findAccount(order.pharmacyId, order.warehouseId, session);
+  if (!ledgerAccount) return [];
+  // By account, which is indexed: by pharmacy it would read the whole
+  // warehouse's ledger.
+  const entries = await LedgerEntry.find({ accountId: ledgerAccount._id }).select(LEDGER_FIELDS).session(session).lean();
   const schedules = await schedulesFor(account, session);
   const today = businessDateOf(now);
   return settleAccount(entries, { schedules }).pieces
@@ -168,7 +173,8 @@ function businessHourOf(now) {
 async function sendDueReminders(now = new Date()) {
   const hour = businessHourOf(now);
   if (hour < NOTIFY_FROM_HOUR || hour >= NOTIFY_UNTIL_HOUR) return 0;
-  const orders = await Order.find({ 'paymentTerms.nextCheckAt': { $lte: now } })
+  // $type as well: without it the partial index is not used.
+  const orders = await Order.find({ 'paymentTerms.nextCheckAt': { $type: 'date', $lte: now } })
     .select('orderNumber pharmacyId warehouseId paymentTerms')
     .sort({ 'paymentTerms.nextCheckAt': 1 }).limit(REMINDER_BATCH);
   let sent = 0;
@@ -191,13 +197,14 @@ async function remindOrder(order, now) {
   const schedule = order.paymentTerms.schedule.map((entry) => {
     const part = entry.toObject();
     const live = parts.get(part.number);
+    const passedPaid = !(live?.remainingSyp > 0);
     if (!part.overdueNotifiedAt && part.dueDate < today) {
-      if (live?.remainingSyp > 0) late.push(live);
-      return { ...part, remindedAt: part.remindedAt ?? now, overdueNotifiedAt: now };
+      if (!passedPaid) late.push(live);
+      return { ...part, remindedAt: part.remindedAt ?? now, overdueNotifiedAt: now, passedPaid };
     }
     if (!part.remindedAt && part.dueDate <= tomorrow) {
-      if (live?.remainingSyp > 0) upcoming.push(live);
-      return { ...part, remindedAt: now };
+      if (!passedPaid) upcoming.push(live);
+      return { ...part, remindedAt: now, passedPaid };
     }
     return part;
   });
@@ -211,6 +218,34 @@ async function remindOrder(order, now) {
   for (const part of upcoming) { await remindPharmacy(order, part, today); sent += 1; }
   if (late.length) { await alertWarehouse(order, late); sent += 1; }
   return sent;
+}
+
+// A reversed payment can reopen a part whose notice was skipped because it was
+// paid: that notice becomes due again. A part whose notice did go out is not
+// told twice. Runs after the reversal is committed and never fails it.
+async function rearmReminders(pharmacyId, warehouseId, now = new Date()) {
+  try {
+    const orders = await Order.find({
+      warehouseId, pharmacyId, 'paymentTerms.status': 'approved', 'paymentTerms.schedule.passedPaid': true,
+    }).select('pharmacyId warehouseId paymentTerms');
+    const today = businessDateOf(now);
+    for (const order of orders) {
+      const open = new Set((await partsOf(order, { now }))
+        .filter((part) => part.remainingSyp > 0).map((part) => part.number));
+      const schedule = order.paymentTerms.schedule.map((entry) => {
+        const part = entry.toObject();
+        if (!part.passedPaid || !open.has(part.number)) return part;
+        return { ...part, remindedAt: part.dueDate < today ? part.remindedAt : null, overdueNotifiedAt: null, passedPaid: false };
+      });
+      await Order.updateOne(
+        { _id: order._id, 'paymentTerms.nextCheckAt': order.paymentTerms.nextCheckAt },
+        { $set: { 'paymentTerms.schedule': schedule, 'paymentTerms.nextCheckAt': nextCheckAt(schedule) } }
+      );
+    }
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('Payment reminders were not re-armed after a reversal.', err.message);
+  }
 }
 
 async function remindPharmacy(order, part, today) {
@@ -244,8 +279,8 @@ async function alertWarehouse(order, late) {
   await notificationService.sendToAll(await warehouseOrderRecipients(warehouse), {
     titleAr: 'دفعة متأخرة',
     titleEn: 'Late payment',
-    bodyAr: `${nameAr}: مضى موعد ${amount} ل.س من الطلب رقم ${order.orderNumber} ولم تُسجَّل كدفعة.`,
-    bodyEn: `${nameEn}: ${amount} SYP of order #${order.orderNumber} is past its date with no payment recorded.`,
+    bodyAr: `${nameAr}: مضى موعد ${amount} ل.س من الطلب رقم ${order.orderNumber} وما زالت غير مسدّدة. ما تقبضونه يسدّد الأقدم استحقاقاً أولاً.`,
+    bodyEn: `${nameEn}: ${amount} SYP of order #${order.orderNumber} is past its date and still unpaid. What you collect settles the earliest due first.`,
     type: 'order_update',
     relatedOrderId: order._id,
   });
@@ -257,6 +292,7 @@ module.exports = {
   decide,
   partsOf,
   partsTextAr,
+  rearmReminders,
   schedulesFor,
   sendDueReminders,
 };

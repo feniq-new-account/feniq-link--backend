@@ -56,7 +56,7 @@ export function CollectionAccountingPanel({ warehouseId }) {
         })}</dl>
         <p>{['open', 'partial', 'paid', 'void'].map(state => <span key={state}> {t(`collectionAccounting.${state}`)}: <b>{data.summary.invoiceStates[state]}</b> </span>)}</p>
       </>}
-      <h3>{t('collectionAccounting.invoices')}</h3>
+      <h3>{t('collectionAccounting.invoices')}</h3><p className="hint">{t('collectionAccounting.invoiceOrderHint')}</p>
       {!data.invoices.length ? <p>{t('collectionAccounting.noInvoices')}</p> : <div className="table-scroll"><table className="wh-table">
         <thead><tr>{['accounting.pharmacy', 'accounting.reference', 'collectionAccounting.invoices', 'collectionAccounting.cash', 'collectionAccounting.credit', 'collectionAccounting.outstanding', 'collectionAccounting.eligible', 'collectionAccounting.feniq', 'collectionAccounting.rep'].map(key => <th key={key}>{t(key)}</th>)}</tr></thead>
         <tbody>{data.invoices.map(row => <tr key={row.id}>

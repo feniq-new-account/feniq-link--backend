@@ -1303,7 +1303,7 @@
   "warehouseInsightsAsOf": "آخر تحديث:",
   "warehouseInsightsDamascus": "توقيت دمشق",
   "warehouseInsightsAging": "أعمار الديون — بالأيام",
-  "warehouseInsightsAgingMethod": "تُسوّى الحركات الأقدم أولاً. المرتجع يُنقص فاتورته الأصلية، وإلغاء الدفعة يعيد عمر الدين الأصلي. هذا تقدير للمتابعة؛ الدفعات غير مربوطة بفواتير محددة.",
+  "warehouseInsightsAgingMethod": "يُسدَّد الأقدم استحقاقاً أولاً (ودفعات الآجل حسب مواعيدها). المرتجع يُنقص فاتورته الأصلية، وإلغاء الدفعة يعيد عمر الدين الأصلي. هذا تقدير للمتابعة؛ الدفعات غير مربوطة بفواتير محددة.",
   "warehouseInsightsDailyTable": "جدول التفاصيل اليومية",
   "warehouseInsightsDate": "التاريخ",
   "warehouseInsightsPharmacy": "الصيدلية",
