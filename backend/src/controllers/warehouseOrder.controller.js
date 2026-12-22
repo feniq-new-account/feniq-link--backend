@@ -64,6 +64,17 @@ const updateItems = asyncHandler(async (req, res) => {
   });
 });
 
+// The warehouse's answer to a pharmacy's credit request:
+// { decision: 'approve' | 'cash' } (paymentTerms.service.js).
+const decidePaymentTerms = asyncHandler(async (req, res) => {
+  const warehouse = await loadWarehouseOrThrow(req.user._id);
+  await require('../services/paymentTerms.service').decide(
+    req.params.id, warehouse._id, req.user._id, req.body?.decision
+  );
+  const detail = await warehouseOrderService.getOrderDetailForWarehouse(req.params.id, warehouse._id);
+  res.json({ success: true, message: 'Payment terms updated.', ...warehouseOrderViewModel.toWarehouseOrderDetailResponse(detail) });
+});
+
 // Section: the warehouse turns this one order's seal-photo requirement on/off
 // from the order-detail screen. Own-warehouse only (resolved from the JWT).
 const setDeliverySealRequirement = asyncHandler(async (req, res) => {
@@ -87,4 +98,4 @@ const setDeliverySealRequirement = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { list, getDetail, advance, updateItems, setDeliverySealRequirement };
+module.exports = { list, getDetail, advance, updateItems, decidePaymentTerms, setDeliverySealRequirement };

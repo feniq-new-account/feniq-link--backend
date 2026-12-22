@@ -17,6 +17,7 @@ import { formatSyp, formatMoneyFromUsd, remainingPaymentAmountFromSyp, formatPro
 import { PAYMENT_METHODS, PAYMENT_CURRENCIES as CURRENCIES, createIdempotencyKeys } from '../utils/payments';
 import { mayAdvance } from './orderStatusFlow';
 import { CollectPaymentModal } from '../components/CollectPaymentModal';
+import { PaymentTermsCard } from '../components/PaymentTermsCard';
 import { useDeliveryCollections } from '../components/DeliveryCollections';
 import { isEditable, nextStatusOf } from './warehouseOrdersList';
 import { realtimeBatchMatchesOrder } from './warehouseOrderDetailRealtime';
@@ -788,6 +789,9 @@ export function WarehouseOrderDetailPage() {
     }
   };
 
+  // The server refuses to move an order whose credit request has no answer.
+  const awaitsCreditAnswer = order?.paymentTerms?.status === 'requested';
+
   const handlePaymentRecorded = () => {
     setShowPaymentModal(false);
     setPaymentMessage(t('orderDetail.paymentRecorded'));
@@ -1047,6 +1051,8 @@ export function WarehouseOrderDetailPage() {
               )}
             </div>
 
+            <PaymentTermsCard order={order} onChanged={() => load({ silent: true })} />
+
             {/* The rep's commission on this order, as it was when the order
                 was placed: half to the rep, a quarter to Feniq, and the rest
                 the warehouse keeps. Counted in the rep's totals on delivery. */}
@@ -1129,12 +1135,13 @@ export function WarehouseOrderDetailPage() {
               {ADVANCE_KEYS[order.status] && (
                 <button
                   className="btn-primary"
-                  disabled={isAdvancing}
+                  disabled={isAdvancing || awaitsCreditAnswer}
                   onClick={order.status === 'out_for_delivery' && canRecord ? () => setShowCollect(true) : handleAdvance}
                 >
                   {isAdvancing ? t('orders.updating') : t(ADVANCE_KEYS[order.status])}
                 </button>
               )}
+              {awaitsCreditAnswer && <p className="hint">{t('paymentTerms.answerFirst')}</p>}
               {isEditable(order.status) && (
                 <button type="button" className="btn-secondary" onClick={scrollToEdit}>
                   {t('orders.editOrder')}
@@ -1158,6 +1165,7 @@ export function WarehouseOrderDetailPage() {
         <CollectPaymentModal
           orderNumber={order.orderNumber}
           totalSyp={order.netAfterReturnCreditSyp ?? order.finalPrice}
+          allowsCredit={order.paymentTerms?.status === 'approved' ? true : undefined}
           onChoose={handleCollectChoice}
           onClose={() => setShowCollect(false)}
         />

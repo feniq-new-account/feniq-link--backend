@@ -1,3 +1,5 @@
+import 'package:feniq/features/cart/data/models/payment_terms.dart';
+
 import 'order_line_item.dart';
 import 'order_status_history_entry.dart';
 
@@ -136,6 +138,7 @@ class OrderModel {
     this.creditUsedSyp = 0,
     this.discountCode,
     required this.finalPrice,
+    this.paymentTerms,
     this.notes,
     this.cancelReason,
     this.warehouseId,
@@ -170,6 +173,8 @@ class OrderModel {
   // The discount code this order used, or null. Its own line on the invoice.
   final OrderDiscountCode? discountCode;
   final num finalPrice;
+  // Cash or credit in parts; null on an order placed before the choice.
+  final PaymentTerms? paymentTerms;
   final String? notes;
   final String? cancelReason;
 
@@ -272,6 +277,7 @@ class OrderModel {
     creditUsedSyp: creditUsedSyp,
     discountCode: discountCode,
     finalPrice: finalPrice,
+    paymentTerms: paymentTerms,
     notes: notes,
     cancelReason: cancelReason,
     warehouseId: warehouseId,
@@ -308,6 +314,7 @@ class OrderModel {
           )
         : null,
     finalPrice: json['finalPrice'] as num,
+    paymentTerms: PaymentTerms.fromJson(json['paymentTerms']),
     deliveryEstimate: (json['deliveryEstimate'] as Map?)
         ?.cast<String, dynamic>(),
     notes: json['notes'] as String?,

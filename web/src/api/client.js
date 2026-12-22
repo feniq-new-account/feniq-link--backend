@@ -592,6 +592,9 @@ export const api = {
   warehouseOrderDetail: (orderId) => request(`/warehouse/orders/${orderId}`),
   advanceOrderStatus: (orderId, transition) =>
     request(`/warehouse/orders/${orderId}/advance-status`, { method: 'POST', body: transition }),
+  // The answer to a pharmacy's credit request: 'approve', or 'cash' to turn it down.
+  decidePaymentTerms: (orderId, decision) =>
+    request(`/warehouse/orders/${orderId}/payment-terms`, { method: 'POST', body: { decision } }),
   updateOrderItems: (orderId, { addItems, removeItems, updateItems, updatePackages, removePackages }) =>
     request(`/warehouse/orders/${orderId}/items`, {
       method: 'PATCH',

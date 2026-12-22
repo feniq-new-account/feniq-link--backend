@@ -56,6 +56,7 @@ const { codeDiscountSyp } = discountCodes;
 const { loadActiveAdvertisementOrThrow, isAdvertisementAvailable } = require('./advertisement.service');
 const { emitToWarehouse, EVENTS } = require('../realtime');
 const notificationService = require('./notification.service');
+const { paymentOptions } = require('../utils/paymentTerms');
 const Pharmacy = require('../models/pharmacy.model');
 const User = require('../models/user.model');
 const { FEATURES } = require('../config/features');
@@ -389,7 +390,7 @@ function compareStrings(a, b) {
 // The "order-v1:" prefix versions the format: changing what goes in here must
 // change the prefix too, or orders stored under the old format would start
 // refusing their own retries.
-function computeOrderFingerprint({ warehouseId, items, packageRequests, notes, discountCode = null }) {
+function computeOrderFingerprint({ warehouseId, items, packageRequests, notes, discountCode = null, paymentTerms = null }) {
   const lines = mergeDuplicateItems(Array.isArray(items) ? items : [])
     .map((item) => [
       String(item.productId),
@@ -425,6 +426,9 @@ function computeOrderFingerprint({ warehouseId, items, packageRequests, notes, d
     ? discountCode.trim().toUpperCase()
     : null;
   if (normalizedCode) payload.discountCode = normalizedCode;
+  // Asking for credit changes the order too, and is added the same way: a cash
+  // order hashes exactly as it did before the choice existed.
+  if (paymentTerms?.method === 'credit') payload.credit = paymentTerms.installments;
   return requestFingerprint('order-v1', payload);
 }
 
@@ -724,6 +728,10 @@ async function createOrder({
   // of the idempotency fingerprint (it changes the order); the revision is not.
   discountCode = null,
   discountCodeRevision = null,
+  // { method: 'cash' | 'credit', installments } from the cart, already parsed
+  // (utils/paymentTerms.js), or null from an app that does not offer it. Credit
+  // is only a request here: the warehouse answers it (paymentTerms.service.js).
+  paymentTerms = null,
 }) {
   // Money-Flow V2 idempotency. A retried submission (flaky network, a
   // double-tap on "Place order") must not become a second order the pharmacy
@@ -734,7 +742,7 @@ async function createOrder({
   // The packages are normalized first because the fingerprint covers them.
   const packageRequests = normalizePackageRequests({ packages, advertisementId });
   const idempotencyFingerprint = idempotencyKey
-    ? computeOrderFingerprint({ warehouseId, items, packageRequests, notes, discountCode })
+    ? computeOrderFingerprint({ warehouseId, items, packageRequests, notes, discountCode, paymentTerms })
     : null;
   if (idempotencyKey) {
     const existing = await Order.findOne({ pharmacyId, idempotencyKey });
@@ -771,6 +779,9 @@ async function createOrder({
   }
 
   const warehouse = await Warehouse.findById(warehouseId);
+  if (paymentTerms?.method === 'credit' && warehouse.allowsCredit !== true) {
+    throw require('./paymentTerms.service').creditNotAllowed();
+  }
   const collectionContract = await collectionContracts.selectedForWarehouse(warehouse);
   const collectionPharmacy = collectionContract ? await Pharmacy.findById(pharmacyId).select('areaType').lean() : null;
 
@@ -1191,6 +1202,10 @@ async function createOrder({
           // The order total in USD, frozen at this rate. Reports sum this
           // rather than dividing finalPrice by whatever the rate is later.
           finalAmountUsd: usdToSyp ? Math.round((finalPrice / usdToSyp) * 100) / 100 : null,
+          // An order that costs nothing has nothing to put on credit.
+          paymentTerms: paymentTerms?.method === 'credit' && finalPrice > 0
+            ? { method: 'credit', installments: paymentTerms.installments, status: 'requested' }
+            : paymentTerms ? { method: 'cash' } : null,
           notes: notes || null,
           idempotencyKey: idempotencyKey ?? null,
           idempotencyFingerprint,
@@ -1286,14 +1301,16 @@ async function notifyWarehouseOfOrder(order, kind) {
     const fromAr = pharmacy?.nameAr || pharmacy?.nameEn;
     const fromEn = pharmacy?.nameEn || pharmacy?.nameAr;
     const created = kind === 'created';
+    const credit = created && order.paymentTerms?.status === 'requested';
+    const parts = credit ? order.paymentTerms.installments : 0;
     await notificationService.sendToAll(recipients, {
       titleAr: created ? 'طلب جديد' : 'طلب ملغى',
       titleEn: created ? 'New order' : 'Order cancelled',
       bodyAr: created
-        ? `طلب رقم ${order.orderNumber}${fromAr ? ` من ${fromAr}` : ''}`
+        ? `طلب رقم ${order.orderNumber}${fromAr ? ` من ${fromAr}` : ''}${credit ? ` - يطلب الدفع بالآجل على ${require('./paymentTerms.service').partsTextAr(parts)}` : ''}`
         : `${fromAr ? `ألغت ${fromAr}` : 'أُلغي'} الطلب رقم ${order.orderNumber}`,
       bodyEn: created
-        ? `Order #${order.orderNumber}${fromEn ? ` from ${fromEn}` : ''}`
+        ? `Order #${order.orderNumber}${fromEn ? ` from ${fromEn}` : ''}${credit ? ` - asks for credit in ${parts} part(s)` : ''}`
         : `${fromEn ? `${fromEn} cancelled` : 'Cancelled:'} order #${order.orderNumber}`,
       type: 'order_update',
       relatedOrderId: order._id,
@@ -1350,7 +1367,7 @@ async function quoteOrder({ pharmacyId, warehouseId, items, packages = null, dis
   const usdToSyp = rate.usdToSyp;
 
   const [warehouse, { advertisements: loadedAdvertisements }] = await Promise.all([
-    Warehouse.findById(warehouseId).select('discountRate commissionRate loyalty').lean(),
+    Warehouse.findById(warehouseId).select('discountRate commissionRate loyalty allowsCredit').lean(),
     loadRequestedPackages(packageRequests, warehouseId, { lenient: true }),
   ]);
   const mergedAll = deductLegacyPackageItems(mergeDuplicateItems(plainItems), loadedAdvertisements);
@@ -1421,6 +1438,9 @@ async function quoteOrder({ pharmacyId, warehouseId, items, packages = null, dis
     discountSyp: rolled.discountCodeSyp,
     discountUsd: Math.round((rolled.discountCodeSyp / usdToSyp) * 100) / 100,
     finalSyp: rolled.finalPrice,
+    // Cash or credit in parts, with the amounts of every plan this warehouse
+    // offers on this total.
+    paymentOptions: paymentOptions(rolled.finalPrice, warehouse?.allowsCredit),
     usdToSyp,
   };
 }
@@ -1940,6 +1960,7 @@ module.exports = {
   quoteOrder,
   normalizePackageRequests,
   computeOrderFingerprint,
+  warehouseOrderRecipients,
   bonusSnapshotFor,
   bonusSnapshotForTerms,
   // Tests only.

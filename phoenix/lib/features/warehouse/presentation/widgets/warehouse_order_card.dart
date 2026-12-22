@@ -58,7 +58,12 @@ class WarehouseOrderCard extends StatelessWidget {
               ),
               Wrap(
                 spacing: 6,
+                runSpacing: 6,
                 children: [
+                  if (order.paymentTerms?.isRequested == true)
+                    StatusBadge(label: l10n.warehouseCreditRequestBadge, tone: StatusBadgeTone.pending)
+                  else if (order.paymentTerms?.isApproved == true)
+                    StatusBadge(label: l10n.paymentCredit, tone: StatusBadgeTone.info),
                   if (isNew) StatusBadge(label: l10n.warehouseOrderNewBadge, tone: StatusBadgeTone.info),
                   StatusBadge(label: orderStatusLabel(l10n, order.status), tone: warehouseStatusTone(order.status)),
                 ],

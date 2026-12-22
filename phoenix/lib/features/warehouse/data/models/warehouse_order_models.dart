@@ -1,5 +1,6 @@
 import 'package:feniq/features/catalog/data/models/bonus_tier.dart';
 import 'package:feniq/core/utils/pricing.dart';
+import 'package:feniq/features/cart/data/models/payment_terms.dart';
 
 // Models for a warehouse account's own orders in the app
 // (backend/src/viewmodels/warehouseOrder.viewmodel.js). Tolerant on purpose:
@@ -150,6 +151,7 @@ class WarehouseOrderSummary {
     this.notes,
     this.createdAt,
     this.autoDeliverAt,
+    this.paymentTerms,
   });
 
   final String id;
@@ -163,6 +165,8 @@ class WarehouseOrderSummary {
   // On the road: when the server closes it as delivered (and charges it) on
   // its own if nobody marks it. Null otherwise.
   final DateTime? autoDeliverAt;
+  // Cash or credit in parts; null on an order placed before the choice.
+  final PaymentTerms? paymentTerms;
 
   /// [autoDeliverAt] is a getter so it can be set to null (delivered).
   WarehouseOrderSummary copyWith({
@@ -170,6 +174,7 @@ class WarehouseOrderSummary {
     double? finalPrice,
     int? itemCount,
     DateTime? Function()? autoDeliverAt,
+    PaymentTerms? paymentTerms,
   }) => WarehouseOrderSummary(
     id: id,
     orderNumber: orderNumber,
@@ -180,6 +185,7 @@ class WarehouseOrderSummary {
     notes: notes,
     createdAt: createdAt,
     autoDeliverAt: autoDeliverAt != null ? autoDeliverAt() : this.autoDeliverAt,
+    paymentTerms: paymentTerms ?? this.paymentTerms,
   );
 
   /// After a one-tap advance: the new status and the deadline the server sent
@@ -194,6 +200,7 @@ class WarehouseOrderSummary {
     notes: notes,
     createdAt: createdAt,
     autoDeliverAt: result.autoDeliverAt,
+    paymentTerms: paymentTerms,
   );
 
   factory WarehouseOrderSummary.fromJson(Map<String, dynamic> json) {
@@ -210,6 +217,7 @@ class WarehouseOrderSummary {
       notes: _strOrNull(json['notes']),
       createdAt: _date(json['createdAt']),
       autoDeliverAt: _date(json['autoDeliverAt']),
+      paymentTerms: PaymentTerms.fromJson(json['paymentTerms']),
     );
   }
 }
@@ -342,6 +350,7 @@ class WarehouseOrderDetail {
     this.deliverySealPhoto,
     this.hasReturn = false,
     this.autoDeliverAt,
+    this.paymentTerms,
   });
 
   final String id;
@@ -374,6 +383,7 @@ class WarehouseOrderDetail {
   final bool hasReturn;
   // See WarehouseOrderSummary.autoDeliverAt.
   final DateTime? autoDeliverAt;
+  final PaymentTerms? paymentTerms;
 
   bool get isEditable => isAwaitingApproval(status);
 
@@ -416,6 +426,7 @@ class WarehouseOrderDetail {
     deliverySealPhoto: deliverySealPhoto,
     hasReturn: hasReturn,
     autoDeliverAt: autoDeliverAt,
+    paymentTerms: paymentTerms,
   );
 
   factory WarehouseOrderDetail.fromJson(Map<String, dynamic> json) {
@@ -458,6 +469,7 @@ class WarehouseOrderDetail {
       cancelReason: _strOrNull(order['cancelReason']),
       createdAt: _date(order['createdAt']),
       autoDeliverAt: _date(order['autoDeliverAt']),
+      paymentTerms: PaymentTerms.fromJson(order['paymentTerms']),
       requiresDeliverySealPhoto: order['requiresDeliverySealPhoto'] == true,
       deliverySealPhoto: _strOrNull(order['deliverySealPhoto']),
       hasReturn: order['hasReturn'] == true,

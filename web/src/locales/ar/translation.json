@@ -2339,5 +2339,36 @@
       "CUSTODY_SOURCE_LIMIT_EXCEEDED": "حجم المصادر يتطلب مطابقة على دفعات؛ لا يُعتمد رقم ناقص.",
       "CUSTODY_MISSING_CUSTODY": "قبض فينيق بلا سجل أمانة مرتبط."
     }
+  },
+  "paymentTerms": {
+    "title": "طريقة الدفع",
+    "cash": "نقداً",
+    "requested": "الصيدلية تطلب الدفع بالآجل: {{parts}}",
+    "approved": "آجل بموافقتكم: {{parts}}",
+    "declined": "نقداً (حوّلتم طلب الآجل إلى نقدي)",
+    "parts_zero": "{{count}} دفعة",
+    "parts_one": "دفعة واحدة",
+    "parts_two": "دفعتان",
+    "parts_few": "{{count}} دفعات",
+    "parts_many": "{{count}} دفعة",
+    "parts_other": "{{count}} دفعة",
+    "part": "الدفعة {{number}}",
+    "daysAfterDelivery_zero": "يوم التسليم",
+    "daysAfterDelivery_one": "بعد يوم من التسليم",
+    "daysAfterDelivery_two": "بعد يومين من التسليم",
+    "daysAfterDelivery_few": "بعد {{count}} أيام من التسليم",
+    "daysAfterDelivery_many": "بعد {{count}} يوماً من التسليم",
+    "daysAfterDelivery_other": "بعد {{count}} يوم من التسليم",
+    "paid": "مدفوعة",
+    "late": "متأخرة · المتبقي {{amount}}",
+    "left": "المتبقي {{amount}}",
+    "riskNote": "لا يتحرك الطلب قبل جوابكم. الآجل دين على الصيدلية يتابعه المستودع، ومواعيده تبدأ من يوم التسليم.",
+    "approve": "موافق على الآجل",
+    "toCash": "حوّله إلى نقدي",
+    "confirm_approve": "الموافقة على الآجل؟ ستصل الصيدلية رسالة بذلك، ولا يمكن تغيير الجواب بعدها.",
+    "confirm_cash": "تحويل الطلب إلى نقدي؟ ستصل الصيدلية رسالة بذلك ويمكنها إلغاء الطلب قبل خروجه. لا يمكن تغيير الجواب بعدها.",
+    "badgeRequested": "يطلب آجل",
+    "badgeCredit": "آجل",
+    "answerFirst": "أجب على طلب الآجل أولاً ليتحرك الطلب."
   }
 }

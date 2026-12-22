@@ -301,6 +301,7 @@ class WarehouseOrdersCubit extends Cubit<WarehouseOrdersState> {
                     finalPrice: detail.finalPrice,
                     itemCount: detail.items.length,
                     autoDeliverAt: () => detail.autoDeliverAt,
+                    paymentTerms: detail.paymentTerms,
                   )
                 : o,
         ],

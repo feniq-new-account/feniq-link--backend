@@ -83,6 +83,7 @@ class CartDraftStore {
     'warehouseName': cart.warehouseName,
     'notes': cart.notes,
     'discountCode': cart.discountCode,
+    'creditInstallments': cart.creditInstallments,
     'pendingIdempotencyKey': cart.pendingIdempotencyKey,
     'minOrderAmountUsd': cart.minOrderAmountUsd,
     'maxOrderAmountUsd': cart.maxOrderAmountUsd,
@@ -97,6 +98,8 @@ class CartDraftStore {
       warehouseName: json['warehouseName'] as String?,
       notes: json['notes'] as String? ?? '',
       discountCode: json['discountCode'] as String?,
+      // Kept with the idempotency key: a retry must ask for the same terms.
+      creditInstallments: json['creditInstallments'] as int?,
       pendingIdempotencyKey: json['pendingIdempotencyKey'] as String?,
       minOrderAmountUsd: json['minOrderAmountUsd'] as num? ?? 0,
       maxOrderAmountUsd: json['maxOrderAmountUsd'] as num?,

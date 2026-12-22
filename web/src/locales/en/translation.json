@@ -2316,5 +2316,28 @@
       "CUSTODY_SOURCE_LIMIT_EXCEEDED": "Source limit exceeded. Verified sources required; net approval blocked.",
       "CUSTODY_MISSING_CUSTODY": "Missing custody. Verified sources required; net approval blocked."
     }
+  },
+  "paymentTerms": {
+    "title": "Payment",
+    "cash": "Cash",
+    "requested": "The pharmacy asks for credit: {{parts}}",
+    "approved": "Credit, approved by you: {{parts}}",
+    "declined": "Cash (you turned the credit request down)",
+    "parts_one": "1 part",
+    "parts_other": "{{count}} parts",
+    "part": "Part {{number}}",
+    "daysAfterDelivery_one": "1 day after delivery",
+    "daysAfterDelivery_other": "{{count}} days after delivery",
+    "paid": "Paid",
+    "late": "Late · {{amount}} left",
+    "left": "{{amount}} left",
+    "riskNote": "The order waits for your answer. Credit is a debt the warehouse follows up; its dates start on delivery day.",
+    "approve": "Approve credit",
+    "toCash": "Turn to cash",
+    "confirm_approve": "Approve the credit? The pharmacy will be told, and the answer cannot be changed afterwards.",
+    "confirm_cash": "Turn this order to cash? The pharmacy will be told and may cancel before it goes out. The answer cannot be changed afterwards.",
+    "badgeRequested": "Asks for credit",
+    "badgeCredit": "Credit",
+    "answerFirst": "Answer the credit request first so the order can move on."
   }
 }

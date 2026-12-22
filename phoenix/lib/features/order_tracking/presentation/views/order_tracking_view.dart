@@ -33,6 +33,7 @@ import 'package:feniq/features/order_tracking/presentation/managers/order_tracki
 import 'package:feniq/features/order_tracking/presentation/widgets/delivery_seal_section.dart';
 import 'package:feniq/features/order_tracking/presentation/widgets/order_invoice_section.dart';
 import 'package:feniq/features/order_tracking/presentation/widgets/order_progress_bar.dart';
+import 'package:feniq/features/order_tracking/presentation/widgets/payment_terms_section.dart';
 import 'package:feniq/features/order_tracking/presentation/widgets/status_history_list.dart';
 import 'package:feniq/features/returns/data/models/return_model.dart';
 import 'package:feniq/features/returns/data/repositories/return_repository.dart';
@@ -297,6 +298,10 @@ class _OrderTrackingViewState extends State<OrderTrackingView> {
               discountCode: order.discountCode,
               finalPrice: order.finalPrice,
             ),
+            if (order.paymentTerms != null && !order.isCancelled) ...[
+              const SizedBox(height: AppSizes.spacingMedium),
+              PaymentTermsSection(terms: order.paymentTerms!),
+            ],
           ],
           if (order.isReorderable) ...[
             const SizedBox(height: AppSizes.spacingMedium),

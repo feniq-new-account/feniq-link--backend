@@ -25,6 +25,7 @@ class OrderRepositoryImpl implements OrderRepository {
     double? rateUsed,
     String? discountCode,
     int? discountCodeRevision,
+    Map<String, dynamic>? paymentTerms,
   }) async {
     try {
       final response = await _apiClient.dio.post(
@@ -44,6 +45,7 @@ class OrderRepositoryImpl implements OrderRepository {
           if (discountCode != null) 'discountCode': discountCode,
           if (discountCode != null && discountCodeRevision != null)
             'discountCodeRevision': discountCodeRevision,
+          'paymentTerms': ?paymentTerms,
         },
       );
       final data = response.data as Map<String, dynamic>;

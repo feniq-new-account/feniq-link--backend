@@ -68,7 +68,7 @@ class _WarehouseOrdersTabState extends State<WarehouseOrdersTab> {
       context,
       orderNumber: order.orderNumber,
       totalSyp: order.finalPrice,
-      allowsCredit: payments.getAllowsCredit(),
+      allowsCredit: order.paymentTerms?.isApproved == true ? Future.value(true) : payments.getAllowsCredit(),
     );
     if (collected == null) return;
     var message = l10n.warehouseOrderAdvanced(order.orderNumber, orderStatusLabel(l10n, 'delivered'));
@@ -97,6 +97,11 @@ class _WarehouseOrdersTabState extends State<WarehouseOrdersTab> {
   }
 
   void _confirmAdvance(WarehouseOrderSummary order) {
+    // A credit request is answered on the order itself, before it moves on.
+    if (order.paymentTerms?.isRequested == true) {
+      _open(order);
+      return;
+    }
     if (nextWarehouseStatus(order.status) == 'delivered' && canRecordWarehousePayments(context)) {
       _deliverAndCollect(order);
       return;

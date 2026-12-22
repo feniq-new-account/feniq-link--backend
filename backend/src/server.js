@@ -164,6 +164,7 @@ async function start() {
 
   startKeepAlive();
   startAutoDelivery();
+  startPaymentReminders();
 }
 
 // Render's free plan puts the service to sleep after 15 minutes without
@@ -199,6 +200,21 @@ function startAutoDelivery() {
       console.error('Auto-delivery run failed.', err.message);
     });
   setInterval(run, AUTO_DELIVERY_INTERVAL_MS).unref();
+  run();
+}
+
+// The dated parts of credit orders (paymentTerms.service.js): a reminder to
+// the pharmacy the day before, an alert to the warehouse once one is late.
+const PAYMENT_REMINDER_INTERVAL_MS = 60 * 60 * 1000;
+
+function startPaymentReminders() {
+  const { sendDueReminders } = require('./services/paymentTerms.service');
+  const run = () =>
+    sendDueReminders().catch((err) => {
+      // eslint-disable-next-line no-console
+      console.error('Payment reminder run failed.', err.message);
+    });
+  setInterval(run, PAYMENT_REMINDER_INTERVAL_MS).unref();
   run();
 }
 

@@ -91,6 +91,7 @@ function toPreviewResponse(quote) {
       finalSyp: quote.finalSyp,
       usdToSyp: quote.usdToSyp,
     },
+    paymentOptions: quote.paymentOptions ?? null,
   };
 }
 

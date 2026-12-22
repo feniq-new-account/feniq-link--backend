@@ -33,6 +33,11 @@ abstract class OrderRepository {
     // is refused with DISCOUNT_CODE_CHANGED (details.reason says why).
     String? discountCode,
     int? discountCodeRevision,
+    // {method: 'cash'} or {method: 'credit', installments: 1..3}
+    // (CartState.paymentTermsToSend). Credit is a request the warehouse
+    // answers; refused outright with CREDIT_NOT_ALLOWED where it sells for
+    // cash only. Null sends nothing - a server or cart without the choice.
+    Map<String, dynamic>? paymentTerms,
   });
 
   // What this cart costs right now - the same cart payload an order takes

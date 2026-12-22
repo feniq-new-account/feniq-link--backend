@@ -2090,5 +2090,82 @@
       }
     }
   },
-  "invoicePdfGift": "Gift"
+  "invoicePdfGift": "Gift",
+  "paymentMethodTitle": "Payment",
+  "paymentCash": "Cash",
+  "paymentCredit": "Credit",
+  "paymentCashOnly": "Cash on delivery (this warehouse sells for cash only).",
+  "paymentPartsCount": "{count, plural, one{1 part} other{{count} parts}}",
+  "@paymentPartsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentPartNumber": "Part {number}",
+  "@paymentPartNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentDaysAfterDelivery": "{days} days after delivery",
+  "@paymentDaysAfterDelivery": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentPartPaid": "Paid",
+  "paymentPartLate": "Late",
+  "paymentPartRemaining": "{amount} left",
+  "@paymentPartRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentCreditCartNote": "Credit needs the warehouse's approval. It may accept or ask for cash, and you will be told. No interest and no late fees.",
+  "submitOrderCreditLine": "Payment: credit, {parts}. Waits for the warehouse's approval.",
+  "@submitOrderCreditLine": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "cartCreditTurnedCash": "This warehouse no longer sells on credit, so your cart is now cash. Review it and send it if that suits you.",
+  "paymentStatusRequested": "Waiting for the warehouse to approve the credit.",
+  "paymentStatusApproved": "The warehouse approved the credit.",
+  "paymentStatusDeclined": "You asked for credit; the warehouse asks for cash on delivery.",
+  "warehouseCreditRequested": "The pharmacy asks for credit: {parts}",
+  "@warehouseCreditRequested": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "warehouseCreditApproved": "Credit, approved by you: {parts}",
+  "@warehouseCreditApproved": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "warehouseCreditDeclined": "Cash (you turned the credit request down)",
+  "warehouseCreditRiskNote": "The order waits for your answer. Credit is a debt the warehouse follows up; its dates start on delivery day.",
+  "warehouseApproveCredit": "Approve credit",
+  "warehouseTurnToCash": "Turn to cash",
+  "warehouseApproveCreditConfirm": "The pharmacy will be told it is approved. The answer cannot be changed afterwards.",
+  "warehouseTurnToCashConfirm": "The pharmacy will be told to pay cash and may cancel before it goes out. The answer cannot be changed afterwards.",
+  "warehouseCreditRequestBadge": "Asks for credit",
+  "errorCreditNotAllowed": "Credit is not enabled for this warehouse right now.",
+  "errorPaymentTermsPending": "The pharmacy asked for credit. Open the order and approve it or turn it to cash first.",
+  "errorPaymentTermsDecided": "This order is no longer waiting for an answer on credit."
 }

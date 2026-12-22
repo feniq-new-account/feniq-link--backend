@@ -8,6 +8,7 @@ const Pharmacy = require('../models/pharmacy.model');
 const Return = require('../models/return.model');
 const { runInTransaction } = require('../utils/transaction');
 const { ageAccount, dayNumber } = require('../utils/receivableAging');
+const { schedulesFor } = require('./paymentTerms.service');
 const { businessDateOf, BUSINESS_TIME_ZONE } = require('../utils/businessTime');
 const { resolveSummaryPeriod } = require('./warehouseSummary.service');
 const { ApiError } = require('../utils/ApiError');
@@ -26,11 +27,13 @@ async function loadSnapshot(warehouseId, now) {
     const warehouse = await Warehouse.findById(id).select('followUp').session(session).lean();
     if (!warehouse) throw ApiError.notFound('Warehouse not found.');
     const settings = configuration(warehouse);
+    // The dated parts of credit orders: a part is overdue by its own date.
+    const schedules = await schedulesFor({ warehouseId: id }, session);
     const movements = new Map();
     const agedAccounts = new Map();
     let accountId = null, pharmacyId = null, accountEntries = [];
     const flushAccount = () => {
-      if (pharmacyId !== null) agedAccounts.set(pharmacyId, ageAccount(accountEntries, { overdueDays: settings.overdueDays, now }));
+      if (pharmacyId !== null) agedAccounts.set(pharmacyId, ageAccount(accountEntries, { overdueDays: settings.overdueDays, now, schedules }));
       accountEntries = [];
     };
     const pharmacyIds = new Set();
