@@ -1,10 +1,12 @@
 // One self-contained HTML file: panel + recorded data + small pictures.
-// usage: DEMO_OUT=... node pack.js
+// usage: DEMO_OUT=... node pack.js [accountant|admin]
 const fs = require('fs'); const D = process.env.DEMO_OUT; const { chromium } = require('playwright');
-const FX = fs.readFileSync(D + '/fx_accountant.json', 'utf8').replace(/http:\/\/127\.0\.0\.1:\d+\/media/g, '{MEDIA}');
-const M = JSON.parse(fs.readFileSync(D + '/manager.json', 'utf8'));
+const ROLE = process.argv[2] || 'accountant'; const ADMIN = ROLE === 'admin';
+const [PHONE, TITLE, FILE] = ADMIN ? ['955555555', 'لوحة أدمن فينيق', 'admin.html'] : ['944444444', 'لوحة محاسب فينيق', 'panel.html'];
+const FX = fs.readFileSync(`${D}/fx_${ROLE}.json`, 'utf8').replace(/http:\/\/127\.0\.0\.1:\d+\/media/g, '{MEDIA}');
+const M = ADMIN ? { orders: {}, returns: {} } : JSON.parse(fs.readFileSync(D + '/manager.json', 'utf8'));
 (async () => {
-  const data = `{"fx":${FX},"tree":${JSON.stringify(M.orders)},"returns":${JSON.stringify(M.returns)}}`;
+  const data = `{"phone":"${PHONE}","fx":${FX},"tree":${JSON.stringify(M.orders)},"returns":${JSON.stringify(M.returns)}}`;
   const files = [...new Set(data.match(/\{MEDIA\}\/[^"\\]+/g) || [])]; const pics = {};
   const b = await chromium.launch(); const g = await b.newPage();
   for (const f of files) {
@@ -24,6 +26,6 @@ const M = JSON.parse(fs.readFileSync(D + '/manager.json', 'utf8'));
   };
   const run = `(${boot})(${JSON.stringify(data)},${JSON.stringify(pics)});`;
   const css = fs.readFileSync(D + '/panel/panel.css', 'utf8'), js = fs.readFileSync(D + '/panel/panel.js', 'utf8');
-  fs.writeFileSync(D + '/panel.html', `<!DOCTYPE html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة محاسب فينيق (نسخة عرض)</title><meta name="claude:search" content="لوحة محاسب مستودع فينيق، نسخة عرض ببيانات وهمية"><style>${css}</style></head><body><div id="root"></div><script>${safe(run)}</script><script>${safe(js)}</script></body></html>`);
-  console.log('panel.html', (fs.statSync(D + '/panel.html').size / 1e6).toFixed(1) + ' MB', files.length, 'pictures');
+  fs.writeFileSync(`${D}/${FILE}`, `<!DOCTYPE html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${TITLE} (نسخة عرض)</title><meta name="claude:search" content="${TITLE}، نسخة عرض ببيانات وهمية"><style>${css}</style></head><body><div id="root"></div><script>${safe(run)}</script><script>${safe(js)}</script></body></html>`);
+  console.log(FILE, (fs.statSync(`${D}/${FILE}`).size / 1e6).toFixed(1) + ' MB', files.length, 'pictures');
 })();

@@ -103,7 +103,7 @@ export function FeatureControlCenter({ warehouseId, quickOnly = false }) {
   }
   const label = key => t(`warehouseAccess.features.${key}`, { defaultValue: key });
   return <section className="feature-control-center">
-    {warehouseId ? <h3>{t('featureControl.title')}</h3> : <h1>{t('featureControl.title')}</h1>}
+    {warehouseId ? <h3>{t('featureControl.title')}</h3> : <h1>{t('adminUx.featuresAdvanced')}</h1>}
     <p className="hint">{t('featureControl.help')}</p>
     {!warehouseId && <section className="adm-card reg-card" aria-label="التحكم باستقبال الطلبات">
       <h2>مفاتيح التشغيل العامة</h2>

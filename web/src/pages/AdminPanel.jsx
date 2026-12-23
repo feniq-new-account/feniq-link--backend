@@ -4,6 +4,7 @@ import { AdminAppReleasePage } from './AdminAppReleasePage';
 import { AdminMaintenancePage } from './AdminMaintenancePage';
 import { AdminWarehouseAccessPage } from './AdminWarehouseAccessPage';
 import { AdminWarehouseCreditPage } from './AdminWarehouseCreditPage';
+import { AdminSwitchboardPage } from './AdminSwitchboardPage';
 import { FeatureControlCenter } from '../components/FeatureControlCenter';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
@@ -49,32 +50,43 @@ export function AdminPanel() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  // On a phone the account actions sit behind one button, so the bar stays
+  // one line; on a wide screen they are always in view (AdminUX.css).
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   // Per-tab "new since you last looked" counts - see realtime/unreadBadges.js.
   const { countUnder, total: unreadTotal } = useUnreadBadges();
 
   // Keep the exact existing routes and role/feature rules. Groups are a
   // presentation affordance, not a permission or endpoint change.
+  // Ordered by subject, daily work first (owner request 2026-12-23).
   const SECTIONS = [
     { key: 'overview', tabs: [
-      { path: '/admin/dashboard', label: t('nav.dashboard') },
+      { path: '/admin/dashboard', label: t('adminUx.home') },
+      { path: '/admin/controls', label: t('switchboard.title') },
+      { path: '/admin/complaints', label: t('nav.complaints') },
       { path: '/admin/analytics', label: t('analytics.title') },
     ] },
-    { key: 'operations', tabs: [
+    { key: 'pharmacies', tabs: [
       { path: '/admin/accounts', label: t('nav.accounts') },
       { path: '/admin/registration', label: t('nav.registration') },
       { path: '/admin/pharmacy-licences', label: t('nav.pharmacyLicences') },
+      { path: '/admin/visit-verification', label: t('visitVerification.title') },
+    ] },
+    { key: 'warehouses', tabs: [
       { path: '/admin/warehouse-access', label: t('warehouseAccess.title') },
       { path: '/admin/warehouse-credit', label: t('warehouseCredit.title') },
-      { path: '/admin/visit-verification', label: t('visitVerification.title') },
       { path: '/admin/distribution', label: t('nav.distributionTrips') },
-      { path: '/admin/notifications', label: t('nav.notifications') },
-      { path: '/admin/complaints', label: t('nav.complaints') },
+    ] },
+    { key: 'finance', tabs: [
+      { path: '/admin/commission', label: t('nav.commission') },
+      { path: '/admin/exchange-rate', label: t('nav.exchangeRate') },
     ] },
     { key: 'promotion', tabs: [
       { path: '/admin/offers', label: t('nav.offers') },
-      { path: '/admin/discount-codes', label: t('nav.discountCodes'), feature: 'discountCodes' },
       { path: '/admin/advertisements', label: t('nav.advertisements') },
+      { path: '/admin/discount-codes', label: t('nav.discountCodes'), feature: 'discountCodes' },
+      { path: '/admin/notifications', label: t('nav.notifications') },
     ] },
     { key: 'catalog', tabs: [
       { path: '/admin/products', label: t('nav.products') },
@@ -83,12 +95,8 @@ export function AdminPanel() {
       { path: '/admin/manufacturers', label: t('nav.manufacturers') },
       { path: '/admin/categories', label: t('nav.categories') },
     ] },
-    { key: 'finance', tabs: [
-      { path: '/admin/commission', label: t('nav.commission') },
-      { path: '/admin/exchange-rate', label: t('nav.exchangeRate') },
-    ] },
     { key: 'system', tabs: [
-      { path: '/admin/features', label: t('featureControl.title') },
+      { path: '/admin/features', label: t('adminUx.featuresAdvanced') },
       { path: '/admin/app-release', label: t('appRelease.title') },
       { path: '/admin/maintenance', label: t('maintenance.title') },
     ] },
@@ -108,11 +116,11 @@ export function AdminPanel() {
     .filter((section) => section.tabs.length > 0);
   const currentTab = SECTIONS.flatMap((section) => section.tabs)
     .find((tab) => pathname === tab.path || pathname.startsWith(tab.path + '/'));
-  const activePageTitle = currentTab?.label || t('nav.dashboard');
+  const activePageTitle = currentTab?.label || t('adminUx.home');
 
   // The mobile drawer closes on browser back, programmatic navigation, and
   // escape, not only when a sidebar link is clicked.
-  useEffect(() => { setIsSidebarOpen(false); }, [pathname]);
+  useEffect(() => { setIsSidebarOpen(false); setIsAccountOpen(false); }, [pathname]);
   useEffect(() => {
     if (!isSidebarOpen) return;
     const onKeyDown = (event) => {
@@ -191,9 +199,12 @@ export function AdminPanel() {
               <div className="adm-topbar-title">{activePageTitle}</div>
             </div>
           </div>
-          <div className="adm-topbar-actions">
+          <button type="button" className="adm-account-toggle" aria-label={t('adminUx.accountMenu')}
+            aria-controls="admin-account-actions" aria-expanded={isAccountOpen}
+            onClick={() => setIsAccountOpen((open) => !open)}>⋮</button>
+          <div id="admin-account-actions" className={`adm-topbar-actions${isAccountOpen ? ' is-open' : ''}`}>
             <span className="user-name">{user?.name}</span>
-            <button type="button" className="btn-secondary" onClick={() => setIsChangingPassword(true)}>
+            <button type="button" className="btn-secondary" onClick={() => { setIsAccountOpen(false); setIsChangingPassword(true); }}>
               {t('changePassword.button')}
             </button>
             <LanguageToggle />
@@ -214,6 +225,7 @@ export function AdminPanel() {
             <Route path="/admin/accounts" element={<AccountsPage />} />
             <Route path="/admin/warehouse-access" element={<AdminWarehouseAccessPage />} />
             <Route path="/admin/warehouse-credit" element={<AdminWarehouseCreditPage />} />
+            <Route path="/admin/controls" element={<AdminSwitchboardPage />} />
             <Route path="/admin/features" element={<FeatureControlCenter />} />
             <Route path="/admin/app-release" element={<AdminAppReleasePage />} />
             <Route path="/admin/maintenance" element={<AdminMaintenancePage />} />
@@ -247,7 +259,7 @@ export function AdminPanel() {
             <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
             <Route path="/admin/complaints" element={<AdminComplaintsPage />} />
             <Route path="/admin/complaints/:complaintId" element={<AdminComplaintDetailPage />} />
-            <Route path="*" element={<Navigate to="/admin/accounts" replace />} />
+            <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
           </Routes>
         </div>
       </div>

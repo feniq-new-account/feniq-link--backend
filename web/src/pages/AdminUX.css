@@ -463,3 +463,101 @@
   .admin-shell .adm-dashboard-page .adm-stat-card { transition: none; }
   .admin-shell .adm-dashboard-spinner { animation: none; }
 }
+
+/* Account actions: one ⋮ button on a phone, always in view on a wide screen. */
+.admin-shell .adm-account-toggle { display: none; }
+.admin-shell .adm-catalog-stats { margin-bottom: 12px; padding: 12px 16px; }
+.admin-shell .adm-catalog-stats p { margin: 0; }
+
+/* Phone pass (owner request 2026-12-23: the panel is used from a phone).
+   Pages written at different times left their fields and buttons at browser
+   defaults; here every one of them gets the full width, a 44px touch height
+   and 16px text, which also stops the browser zooming in on focus. */
+@media (max-width: 768px) {
+  .admin-shell .adm-topbar { flex-wrap: nowrap; min-height: 58px; padding: 7px 12px; }
+  .admin-shell .adm-topbar-left { flex: 1; }
+  .admin-shell .adm-topbar-overline { display: none; }
+  .admin-shell .adm-topbar-title { overflow-wrap: anywhere; line-height: 1.35; }
+  .admin-shell .adm-hamburger,
+  .admin-shell .adm-account-toggle {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 44px; height: 44px; padding: 0; border: 1px solid #dce3ee; border-radius: 12px;
+    background: #fff; color: #16283f; font-size: 20px; line-height: 1;
+  }
+  .admin-shell .adm-topbar-actions { display: none; }
+  .admin-shell .adm-topbar-actions.is-open {
+    display: grid; gap: 8px; position: absolute; top: calc(100% + 6px); inset-inline-end: 12px; z-index: 30;
+    width: 210px; padding: 12px; background: #fff; border: 1px solid #dce3ee; border-radius: 16px;
+    box-shadow: 0 16px 40px rgb(22 40 63 / .2);
+  }
+  .admin-shell .adm-topbar-actions.is-open .user-name { display: block; text-align: center; }
+  .admin-shell .adm-topbar-actions.is-open :is(button, .btn-secondary, .adm-logout-btn) {
+    width: 100%; min-height: 46px; font-size: 14px;
+  }
+  .admin-shell .adm-nav-link { min-height: 46px; font-size: 14.5px; }
+  .admin-shell .adm-nav-section-title { font-size: 12.5px; }
+  .admin-shell .adm-nav-search { font-size: 16px; }
+
+  /* Scrolls with the page: the bar above already names it. */
+  .admin-shell .adm-content { padding: 14px 12px 40px; }
+  .admin-shell .adm-content h1 { font-size: 22px; line-height: 1.4; }
+  .admin-shell .adm-content .hint { line-height: 1.75; }
+
+  .admin-shell .adm-content :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']), select, textarea) {
+    box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: 46px; margin: 0;
+    padding: 9px 12px; border: 1px solid #cfd9e5; border-radius: 12px; background-color: #fff;
+    color: #16283f; font-family: inherit; font-size: 16px;
+  }
+  .admin-shell .adm-content input[type='checkbox'] { width: 24px; height: 24px; flex: none; accent-color: #1f8a55; }
+  .admin-shell .adm-content label:has(> :is(input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea)) {
+    display: grid; gap: 6px; width: 100%; margin-block: 10px; font-size: 14.5px;
+  }
+  .admin-shell .adm-content fieldset {
+    box-sizing: border-box; min-width: 0; width: 100%; margin: 14px 0; padding: 14px;
+    border: 1px solid #dce3ee; border-radius: 16px; background: #fff;
+  }
+  .admin-shell .adm-content fieldset fieldset { background: #f8fafc; }
+  .admin-shell .adm-content legend { padding-inline: 6px; font-weight: 750; }
+  .admin-shell .adm-content :is(.btn-primary, .btn-secondary, .adm-row-action) { min-height: 46px; border-radius: 12px; }
+
+  /* Filters: a search takes a line, two choices share one. */
+  .admin-shell .adm-filters-row { gap: 8px; }
+  .admin-shell .adm-filters-row > * { flex: 1 1 calc(50% - 4px); min-width: 0; }
+  .admin-shell .adm-filters-row > .adm-filter-search,
+  .admin-shell .adm-filters-row > :is(input[type='search'], button) { flex-basis: 100%; max-width: none; }
+
+  /* Status pills: one line that slides sideways, not three uneven rows. */
+  .admin-shell .adm-content .adm-pills {
+    display: flex; flex-wrap: nowrap; gap: 7px; margin-inline: -12px; padding: 2px 12px 6px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .admin-shell .adm-content .adm-pills::-webkit-scrollbar { display: none; }
+  .admin-shell .adm-content .adm-pills > * { flex: none; min-height: 42px; }
+
+  /* A record's buttons share its full width under the record. */
+  .admin-shell .adm-table tbody td:has(.adm-row-actions, .table-row-actions) { display: block; padding-top: 10px; }
+  .admin-shell .adm-table tbody td:has(.adm-row-actions, .table-row-actions)::before { content: none; }
+  .admin-shell .adm-content :is(.adm-row-actions, .table-row-actions) { display: flex; flex-flow: row wrap; gap: 8px; width: 100%; }
+  .admin-shell .adm-content :is(.adm-row-actions, .table-row-actions) > * { flex: 1 1 30%; min-width: 88px; min-height: 44px; margin: 0; border-radius: 12px; font-size: 13.5px; }
+  .admin-shell .adm-content .adm-table .adm-tag { white-space: normal; }
+  .admin-shell .adm-table tbody td { overflow-wrap: break-word; }
+  .admin-shell .adm-table .adm-table-sub[dir='ltr'] { white-space: nowrap; }
+  .admin-shell .adm-content .adm-row-action { white-space: normal; }
+  /* The picture chooser is a caption and two buttons: a line of its own. */
+  .admin-shell .adm-content :is(.adm-row-actions, .table-row-actions) > .image-picker {
+    order: 9; flex-basis: 100%; display: flex; align-items: center; gap: 8px; min-height: 0;
+  }
+  .admin-shell .adm-content .image-picker > button { flex: 1; min-height: 44px; margin: 0; }
+  .admin-shell .adm-content .hint { margin-bottom: 12px; }
+  .admin-shell .adm-content .reg-card-body { align-items: stretch; }
+  .admin-shell .adm-content .reg-card-body > * { min-width: 0; }
+  .admin-shell .feature-control-center { padding: 0; border: 0; margin: 0; }
+  .admin-shell .feature-control-center > .adm-card { margin-block: 14px; padding: 16px; }
+  .admin-shell .feature-control-center > .adm-card h2 { margin: 0 0 6px; font-size: 17px; }
+
+  .admin-shell .adm-rate-hero, .admin-shell .adm-rate-section, .admin-shell .adm-rate-footer { padding: 18px 16px; }
+  .admin-shell .adm-rate-value { font-size: 30px; line-height: 1.35; }
+  .admin-shell .adm-rate-form, .admin-shell .adm-rate-footer { flex-direction: column; align-items: stretch; }
+  .admin-shell .adm-rate-form .btn-primary, .admin-shell .adm-rate-footer .btn-secondary { width: 100%; }
+  .admin-shell .adm-rate-disclaimer { max-width: none; }
+}

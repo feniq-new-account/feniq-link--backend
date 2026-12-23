@@ -5,7 +5,6 @@ import { api } from '../api/client';
 import { REALTIME_EVENTS, useRealtimeSync } from '../realtime/useRealtimeSync';
 import { offerValueLabel } from '../utils/offerValue';
 import { AdminOperationsOverview } from './AdminOperationsOverview';
-import { FeatureControlCenter } from '../components/FeatureControlCenter';
 
 function accountName(account) {
   return account.pharmacy?.nameEn || account.warehouse?.nameEn || account.user.name;
@@ -114,7 +113,7 @@ export function AdminDashboardPage() {
       <header className="adm-dashboard-hero">
         <div>
           <p className="adm-dashboard-eyebrow">{t('adminUx.commandCenter')}</p>
-          <h1>{t('nav.dashboard')}</h1>
+          <h1>{t('adminUx.home')}</h1>
           <p className="adm-dashboard-intro">{t('adminUx.dashboardSubtitle')}</p>
         </div>
         <button type="button" className="adm-dashboard-refresh" onClick={load}
@@ -124,10 +123,10 @@ export function AdminDashboardPage() {
       </header>
 
       <nav className="adm-dashboard-shortcuts" aria-label={t('adminUx.quickNavigation')}>
+        <Link to="/admin/controls">{t('switchboard.title')}</Link>
         <Link to="/admin/accounts">{t('nav.accounts')}</Link>
         <Link to="/admin/catalog-requests">{t('nav.catalogRequests')}</Link>
         <Link to="/admin/commission">{t('nav.commission')}</Link>
-        <Link to="/admin/features">{t('featureControl.title')}</Link>
       </nav>
 
       {error && <section className="adm-dashboard-error" role="alert">
@@ -229,7 +228,6 @@ export function AdminDashboardPage() {
           </div>
         </div>
         <AdminOperationsOverview />
-        <FeatureControlCenter quickOnly />
       </section>
     </div>
   );

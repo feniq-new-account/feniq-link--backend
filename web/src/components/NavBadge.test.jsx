@@ -130,7 +130,7 @@ describe('badges in the admin sidebar', () => {
     expect(badgeIn(html, 'Exceptional offers')).toBe('4');
     expect(badgeIn(html, 'Accounts')).toBe('2');
     expect(badgeIn(html, 'Complaints')).toBe('99+');
-    for (const label of ['Dashboard', 'Products', 'Central Catalog', 'Exchange rate', 'Notifications']) {
+    for (const label of ['Home', 'Products', 'Central Catalog', 'Exchange rate', 'Notifications']) {
       expect(badgeIn(html, label), label).toBeNull();
     }
   });

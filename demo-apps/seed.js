@@ -57,7 +57,7 @@ const log = (...a) => console.log(...a);
   await M('exchangeRate').create({ _id: 'singleton', usdToSyp: RATE, source: 'manual', manualOverride: true });
   const hash = await bcrypt.hash(PASS, 10);
   const person = (name, role, phone, x = {}) => M('user').create({ name, role, phone, password: hash, status: 'active', ...x });
-  const admin = await person('إدارة فينيق', 'admin', '0944000100');
+  const admin = await person('إدارة فينيق', 'admin', '0955555555');
   const W = [];
   for (const [i, w] of WH.entries()) {
     const owner = await M('user').findOneAndUpdate({ phone: w[0] }, { $set: { name: ['أبو كريم', 'أبو جاد', 'أبو نور', 'أبو علي', 'أبو ليث'][i], password: hash, warehouseRole: 'owner' } }, { new: true });
@@ -83,7 +83,7 @@ const log = (...a) => console.log(...a);
   // Subscriptions so every feature shows, an accountant each, reps for the main warehouse.
   for (const [i, w] of W.entries()) {
     await soft('sub', () => require(B + 'src/services/warehouseSubscription.service').configureSubscription(w.id, admin.id, { status: 'trial', plan: 'field_team', note: '' }));
-    const m = await soft('accountant', () => call(admin, `/admin/warehouses/${w.id}/members`, 'POST', { name: ['محاسب الياسمين', 'محاسب السنابل', 'محاسب النورس', 'محاسب السنديان', 'محاسب أوغاريت'][i], phone: i ? `09440004${String(i).padStart(2, '0')}` : '0944444444', password: PASS + 'x', warehouseRole: 'accountant' }));
+    const m = await soft('accountant', () => call(admin, `/admin/warehouses/${w.id}/members`, 'POST', { name: ['محاسب الياسمين', 'محاسب الشفاء', 'محاسب الأمل', 'محاسب السنديان', 'محاسب أوغاريت'][i], phone: i ? `09440004${String(i).padStart(2, '0')}` : '0944444444', password: PASS + 'x', warehouseRole: 'accountant' }));
     if (m) { await M('user').updateOne({ _id: m.member.id }, { $set: { mustChangePassword: false, password: hash } }); w.acc = await M('user').findById(m.member.id); }
   }
   const rs = require(B + 'src/services/rep.service'); const reps = [];
@@ -162,6 +162,17 @@ const log = (...a) => console.log(...a);
     [0, 3, { method: 'cash' }, null, 1, 120], [0, 7, { method: 'cash' }, null, 0, 45], [0, 1, { method: 'credit', installments: 3 }, null, 0, 22], [0, 0, { method: 'credit', installments: 2 }, null, 0, 8]];
   for (const [wi, pi, terms, dec, steps, m] of live) await soft('live', async () => { minsAgo(m); const id = await place(W[wi], P[pi], terms, m === 45 ? 'لو سمحتوا قبل الساعة 4' : null, 5); if (dec) await decide(W[wi], id, dec); for (let i = 0; i < steps; i++) await adv(W[wi], id); });
   await soft('license', () => M('pharmacy').updateMany({}, { $set: { 'license.status': 'approved', licenseStatus: 'approved' } }));
+  // What the admin finds waiting: new medicines to add, and the day's delivery trips.
+  await soft('launch text', () => M('platformSetting').updateOne({ key: 'pharmacistLaunch' }, { $set: { 'value.message': 'استقبال الطلبات متاح الآن.' } }));
+  const makers = await M('manufacturer').find().limit(3).lean();
+  for (const [i, n] of ['شراب سعال أطفال 120 مل', 'كريم مرطب يوريا 10%', 'فيتامين B12 حقن'].entries()) await soft('catalog request', () => M('catalogRequest').create({ warehouseId: W[i].id, nameAr: n, manufacturerAr: makers[i].nameAr, manufacturerId: makers[i]._id, priceUsd: [1.4, 2.1, 0.9][i], requestedBy: W[i].owner._id }));
+  const today = new Date(START).toISOString().slice(0, 10);
+  for (const [i, [region, driver, stops]] of [['وسط اللاذقية', 'أبو سليمان', [0, 1, 5, 8]], ['جبلة', 'أبو يزن', [3, 10]], ['ريف الشمال', 'أبو سليمان', [4, 7]]].entries()) await soft('trip', async () => {
+    const T = '/admin/distribution/trips'; let { trip } = await call(admin, T, 'POST', { region, driverName: driver, driverPhone: '', serviceDate: today, pharmacyIds: stops.map((n) => P[n].id) });
+    if (i === 2) return; trip = (await call(admin, `${T}/${trip._id}/start`, 'POST', { revision: trip.revision })).trip;
+    for (const stop of trip.stops.slice(0, 2)) trip = (await call(admin, `${T}/${trip._id}/stops/${stop._id}`, 'PATCH', { revision: trip.revision, status: 'delivered', note: '' })).trip;
+    if (i) await call(admin, `${T}/${trip._id}/complete`, 'POST', { revision: trip.revision });
+  });
   setClock(START);
   await soft('reminders', () => require(B + 'src/services/paymentTerms.service').sendDueReminders(new Date()));
   for (const a of await Account.find()) if (!(await require(B + 'src/services/ledger.service').verifyAccount(a.id)).ok) log('LEDGER MISMATCH', a.id);

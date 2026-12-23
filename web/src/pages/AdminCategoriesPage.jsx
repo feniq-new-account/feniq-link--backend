@@ -59,8 +59,8 @@ export function AdminCategoriesPage() {
       ) : categories.length === 0 ? (
         <p className="hint">{t('categories.empty')}</p>
       ) : (
-        <div className="table-scroll">
-          <table className="product-table">
+        <div className="adm-card table-scroll">
+          <table className="adm-table">
             <thead>
               <tr>
                 <th>{t('categories.nameAr')}</th>

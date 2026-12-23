@@ -1,0 +1,30 @@
+.switchboard { max-width: 760px; margin-inline: auto; display: grid; gap: 14px; }
+.switchboard-head h1 { margin: 0 0 4px; font-size: clamp(22px, 5vw, 28px); color: #16283f; }
+.switchboard-head p, .switchboard-intro { margin: 0; color: #53667b; font-size: 14px; line-height: 1.75; }
+.switchboard-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: #e4eaf2; }
+.switchboard-tabs button { min-height: 46px; padding: 6px 4px; border: 0; border-radius: 11px; background: none; color: #40546b; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.switchboard-tabs button.is-on { background: #16283f; color: #fff; }
+.switchboard-title { margin: 6px 4px 8px; font-size: 14px; font-weight: 750; color: #53667b; }
+.switchboard-card { background: #fff; border: 1px solid #dce3ee; border-radius: 16px; overflow: hidden; }
+.switchboard-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; }
+.switchboard-row + .switchboard-row { border-top: 1px solid #e8edf4; }
+.switchboard-text { display: grid; gap: 3px; min-width: 0; }
+.switchboard-text strong { font-size: 15.5px; color: #16283f; }
+.switchboard-text span { font-size: 13px; line-height: 1.65; color: #5a6c80; overflow-wrap: anywhere; }
+.switchboard-switch { flex: none; display: grid; justify-items: center; gap: 4px; min-width: 62px; min-height: 48px; padding: 2px; border: 0; background: none; font: inherit; cursor: pointer; }
+.switchboard-switch:disabled { cursor: default; opacity: .6; }
+.switchboard-switch[aria-busy='true'] { opacity: .4; }
+.switchboard-track { position: relative; display: block; width: 54px; height: 32px; border-radius: 99px; background: #aab6c5; transition: background .18s; }
+.switchboard-track i { position: absolute; top: 3px; inset-inline-start: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(22 40 63 / .35); transition: inset-inline-start .18s; }
+.switchboard-switch[aria-checked='true'] .switchboard-track { background: #1f8a55; }
+.switchboard-switch[aria-checked='true'] .switchboard-track i { inset-inline-start: 25px; }
+.switchboard-state { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #5a6c80; }
+.switchboard-switch[aria-checked='true'] .switchboard-state { color: #17693f; }
+.switchboard-switch:focus-visible, .switchboard-tabs button:focus-visible, .switchboard-links a:focus-visible { outline: 3px solid #f59a41; outline-offset: 2px; }
+.switchboard-notice { margin: 0; padding: 11px 14px; border-radius: 12px; background: #e5f5ec; color: #17593a; font-size: 14px; }
+.switchboard-links { display: grid; background: #fff; border: 1px solid #dce3ee; border-radius: 16px; overflow: hidden; }
+.switchboard-links a { display: flex; align-items: center; justify-content: space-between; min-height: 50px; padding: 0 16px; color: #253e55; font-weight: 650; font-size: 14.5px; text-decoration: none; }
+.switchboard-links a + a { border-top: 1px solid #e8edf4; }
+.switchboard-links a::after { content: '‹'; font-size: 20px; opacity: .55; }
+[dir='ltr'] .switchboard-links a::after { content: '›'; }
+@media (prefers-reduced-motion: reduce) { .switchboard-track, .switchboard-track i { transition: none; } }

@@ -8,7 +8,8 @@ import { LoadMoreControl } from '../components/LoadMoreControl';
 // (owner request 2026-12-23). The choice is the warehouse owner's; the admin
 // only records it here. Same switch as the one on the warehouse's own card in
 // AdminWarehouseAccessPage, and the same audited endpoint.
-export function AdminWarehouseCreditPage() {
+// `embedded`: the same list as a tab of AdminSwitchboardPage, under its title.
+export function AdminWarehouseCreditPage({ embedded = false }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   // Saved answers from the server, kept over the listed rows so a change shows
@@ -39,8 +40,8 @@ export function AdminWarehouseCreditPage() {
   };
 
   return <section className="warehouse-credit-page">
-    <h1>{t('warehouseCredit.title')}</h1>
-    <p className="hint">{t('warehouseCredit.help')}</p>
+    {!embedded && <h1>{t('warehouseCredit.title')}</h1>}
+    <p className="hint">{t(embedded ? 'switchboard.creditHelp' : 'warehouseCredit.help')}</p>
     <label>{t('common.search')}<input type="search" value={search} disabled={busyId !== null}
       onChange={(event) => setSearch(event.target.value)} /></label>
     {error && <p className="error-text" role="alert">{error}</p>}

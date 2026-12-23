@@ -1,5 +1,7 @@
 // Demo layer: the real panel runs on recorded sample data. No server.
-const { fx: FX, tree: TREE, returns: RETURNS } = window.__DEMO;
+import { adminMock } from './mock-admin.js';
+const { fx: FX, tree: TREE, returns: RETURNS, phone: PHONE } = window.__DEMO;
+const ADMIN = FX['/auth/me'].user.role === 'admin' ? adminMock(FX) : null;
 const mem = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); }, clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } }; };
 for (const n of ['localStorage', 'sessionStorage']) Object.defineProperty(window, n, { value: mem(), configurable: true });
 localStorage.setItem('phoenix_lang', 'ar');
@@ -21,6 +23,7 @@ function find(path, q) {
   return d;
 }
 function read(path, q) {
+  const own = ADMIN?.read(path, q); if (own) return own;
   const one = path.match(/^\/warehouse\/orders\/([0-9a-f]{24})$/); if (one && node(one[1])) return copy(node(one[1]).detail);
   const d = find(path, q); if (!d) return null;
   if (path === '/warehouse/orders' && d.orders) {
@@ -33,7 +36,7 @@ function read(path, q) {
 const move = (id) => (moved[id] ||= { charge: 0, paid: 0 });
 function write(method, path, body) {
   if (path.startsWith('/auth/login')) {
-    if (!String(body.phone).replace(/\D/g, '').endsWith('944444444') || body.password !== 'feniq2026') return { status: 401, success: false, code: 'INVALID_CREDENTIALS', message: 'Incorrect phone number or password.' };
+    if (!String(body.phone).replace(/\D/g, '').endsWith(PHONE) || body.password !== 'feniq2026') return { status: 401, success: false, code: 'INVALID_CREDENTIALS', message: 'Incorrect phone number or password.' };
     return { success: true, token: 'demo', refreshToken: 'demo', ...copy(FX['/auth/me']) };
   }
   if (path.startsWith('/auth/logout')) return { success: true };
@@ -54,6 +57,7 @@ function write(method, path, body) {
     for (const k of Object.keys(FX)) if (k.startsWith('/warehouse/returns?')) FX[k].returns = FX[k].returns.map((x) => (x.id === m[1] ? { ...x, status: done.status, creditSyp: done.creditSyp, creditUsd: done.creditUsd, resolvedAt: done.resolvedAt } : x)).filter((x) => !k.includes('status=') || k.includes('status=' + x.status));
     return copy(answer.resp);
   }
+  const own = ADMIN?.write(method, path, body); if (own) return own;
   const settings = FX['/warehouse/settings']?.settings;
   if (path === '/warehouse/settings/credit') { Object.assign(settings, { allowsCredit: body.allowsCredit, creditMaxInstallments: body.maxInstallments ?? settings.creditMaxInstallments }); return { success: true, settings: copy(settings) }; }
   if (path === '/warehouse/settings/loyalty') { settings.loyalty = { ...body, revision: (settings.loyalty?.revision || 0) + 1 }; return { success: true, settings: copy(settings) }; }

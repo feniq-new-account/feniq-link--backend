@@ -48,12 +48,13 @@
     "closeNavigation": "Close navigation",
     "noNavigationResults": "No matching sections. Try another search.",
     "sections": {
-      "overview": "Overview & analytics",
-      "operations": "Accounts & operations",
-      "promotion": "Promotions & ads",
-      "catalog": "Products & catalog",
+      "overview": "Daily follow-up",
+      "pharmacies": "Pharmacies and accounts",
+      "warehouses": "Warehouses and delivery",
+      "promotion": "Offers and ads",
+      "catalog": "Medicines and items",
       "finance": "Finance",
-      "system": "System & settings"
+      "system": "System"
     },
     "commandCenter": "Feniq command center",
     "dashboardSubtitle": "Review pending work, recent queues and essential admin shortcuts in one place.",
@@ -66,7 +67,10 @@
     "recentQueues": "Recently pending items",
     "queueHint": "A preview of recent items. Open the relevant section to make decisions.",
     "platformTools": "Platform health and features",
-    "platformToolsHint": "Operational overview and feature switches using the existing administration tools."
+    "platformToolsHint": "Operational overview and feature switches using the existing administration tools.",
+    "home": "Home",
+    "featuresAdvanced": "Warehouse bundles and rights",
+    "accountMenu": "Account options"
   },
   "nav": {
     "accountingDashboard": "Accounting dashboard",
@@ -2363,5 +2367,55 @@
     "badgeRequested": "Asks for credit",
     "badgeCredit": "Credit",
     "answerFirst": "Answer the credit request first so the order can move on."
+  },
+  "switchboard": {
+    "title": "On/off switches",
+    "help": "Every on/off choice in one place. Tap a switch and the change is saved at once.",
+    "on": "ON",
+    "off": "OFF",
+    "tabs": {
+      "general": "General",
+      "features": "Features",
+      "credit": "Cash / credit"
+    },
+    "confirmOff": "Turn off “{{name}}”?",
+    "nowOn": "“{{name}}” is on.",
+    "nowOff": "“{{name}}” is off.",
+    "more": "Other settings",
+    "ordering": {
+      "title": "Accept orders",
+      "text": "When off, pharmacies can still browse but cannot send new orders."
+    },
+    "approval": {
+      "title": "Approve new pharmacies",
+      "text": "When on, a pharmacy whose name does not match the syndicate list waits for you.",
+      "waiting": "Waiting for you now: {{count}}. Turning this off accepts them all."
+    },
+    "pilot": {
+      "title": "Notice bar at the top of the app",
+      "text": "A fixed line shown on every app page."
+    },
+    "featuresHelp": "These switches apply to every warehouse. For one warehouse, open its page under warehouses and subscriptions.",
+    "groups": {
+      "sales": "Customers and sales",
+      "field": "Reps and delivery",
+      "reports": "Follow-up and reports",
+      "accounts": "Accounting and owner app",
+      "other": "Other features"
+    },
+    "featureText": {
+      "loyalty": "A pharmacy discount by the tiers the warehouse sets.",
+      "mutualRatings": "Pharmacies rate warehouses and warehouses rate pharmacies.",
+      "repTracking": "Recording and following rep visits.",
+      "deliverySchedule": "Organising delivery times.",
+      "salesReports": "Wider sales reports for the warehouse.",
+      "ownerInsights": "Performance figures for the warehouse owner.",
+      "ownerAlerts": "Alerts inside the owner's panel.",
+      "overdueReceivables": "The list of debts past their due date.",
+      "inactivePharmacies": "Pharmacies that stopped ordering.",
+      "accounting": "Its advanced scope is awaiting approval. Basic accounting is not affected.",
+      "ownerMobileAccess": "The owner's right to use the mobile app."
+    },
+    "creditHelp": "Choose for each warehouse: cash only, or credit in parts too. Credit orders already accepted do not change."
   }
 }

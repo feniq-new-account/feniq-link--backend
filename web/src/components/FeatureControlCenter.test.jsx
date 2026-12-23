@@ -50,7 +50,7 @@ it('a stale configuration fails visibly and can be reloaded without automatic re
 it('global controls work without a warehouse and do not request or invent warehouse entitlements', async () => {
   api.getWarehouseEntitlements.mockClear();
   await act(async () => root.render(<MemoryRouter><FeatureControlCenter /></MemoryRouter>));
-  expect(host.querySelector('h1').textContent).toBe('featureControl.title');
+  expect(host.querySelector('h1').textContent).toBe('adminUx.featuresAdvanced');
   expect(api.getWarehouseEntitlements).not.toHaveBeenCalled();
   expect(host.querySelector('a').getAttribute('href')).toBe('/admin/warehouse-access');
   expect(host.textContent).not.toContain('featureControl.grant');
