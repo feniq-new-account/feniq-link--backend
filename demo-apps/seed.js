@@ -24,8 +24,8 @@ const pick = (a) => a[Math.floor(rnd() * a.length)]; const int = (a, b) => a + M
 const PASS = 'feniq2026';
 const WH = [ // phone, names, address, city, price factor, offer on, %, sells on credit, most parts, logo, ad
   ['0933333333', 'مستودع الياسمين', 'Al-Yasmin Warehouse', 'المنطقة الصناعية', 'Latakia', 1, 'Paracetamol 500mg', 15, true, 4, 'art/yasmin.png', 'art/yasmin-ad.jpg'],
-  ['0930000102', 'مستودع الشفاء', 'Al-Shifa Warehouse', 'شارع المرفأ', 'Latakia', 0.96, 'Amoxicillin 500mg', 10, false, 3, 'demo-logos/0930000102.png', 'demo-banners/0930000102.jpg'],
-  ['0930000103', 'مستودع الأمل', 'Al-Amal Warehouse', 'الكورنيش الجنوبي', 'Latakia', 1.04, 'Vitamin D 50000 IU', 20, true, 2, 'demo-logos/0930000103.png', 'demo-banners/0930000103.jpg'],
+  ['0930000102', 'مستودع الشفاء', 'Al-Shifa Warehouse', 'شارع المرفأ', 'Latakia', 0.96, 'Amoxicillin 500mg', 10, false, 3, 'art/shifa.png', 'art/shifa-ad.jpg'],
+  ['0930000103', 'مستودع الأمل', 'Al-Amal Warehouse', 'الكورنيش الجنوبي', 'Latakia', 1.04, 'Vitamin D 50000 IU', 20, true, 2, 'art/amal.png', 'art/amal-ad.jpg'],
   ['0930000105', 'مستودع السنديان', 'Al-Sindyan Warehouse', 'مدخل جبلة', 'Jableh', 0.98, 'Ibuprofen 400mg', 12, false, 3, 'art/sindyan.png', 'art/sindyan-ad.jpg'],
   ['0930000106', 'مستودع أوغاريت', 'Ugarit Warehouse', 'رأس شمرا', 'Latakia', 1.02, 'Azithromycin 250mg', 8, true, 6, 'art/ugarit.png', 'art/ugarit-ad.jpg'],
 ];
@@ -140,7 +140,7 @@ const log = (...a) => console.log(...a);
   const pics = new Map((await M('productCatalog').find({ imageUrl: { $ne: null } }).lean()).map((x) => [String(x._id), x.imageUrl]));
   for (const [i, w] of W.entries()) await soft('promo', async () => {
     const ps = prods[w.id].filter((x) => pics.has(String(x.masterProductId))).slice(i * 3, i * 3 + 4);
-    const ad = await require(B + 'src/services/warehouseAdvertisement.service').createAdvertisement(w.id, { titleAr: ['سلة الشتاء', 'سلة الأمراض المزمنة', 'سلة الأطفال', 'سلة الصيدلية الجديدة', 'سلة المسكنات'][i], titleEn: 'Package ' + (i + 1), items: ps.slice(0, 3).map((x) => ({ productId: String(x._id), quantity: 5 })), totalPriceUsd: Math.round(ps.slice(0, 3).reduce((s, x) => s + x.price * 5, 0) * 85) / 100, startDate: new Date().toISOString(), endDate: new Date(Date.now() + 30 * DAY).toISOString(), imageUrl: pics.get(String(ps[0].masterProductId)) });
+    const ad = await require(B + 'src/services/warehouseAdvertisement.service').createAdvertisement(w.id, { titleAr: ['سلة الشتاء', 'سلة الأمراض المزمنة', 'سلة الالتهابات', 'سلة الصيدلية الجديدة', 'سلة القلب والضغط'][i], titleEn: 'Package ' + (i + 1), items: ps.slice(0, 3).map((x) => ({ productId: String(x._id), quantity: 5 })), totalPriceUsd: Math.round(ps.slice(0, 3).reduce((s, x) => s + x.price * 5, 0) * 85) / 100, startDate: new Date().toISOString(), endDate: new Date(Date.now() + 30 * DAY).toISOString(), imageUrl: await require(B + 'src/services/upload.service').uploadImage(fs.readFileSync(`${OUT}/art/pack-${['winter', 'chronic', 'infection', 'pharmacy', 'heart'][i]}.jpg`), 'banners') });
     if (i !== 3) await require(B + 'src/services/adminAdvertisement.service').approveAdvertisement(String((ad.advertisement || ad)._id || (ad.advertisement || ad).id), admin._id);
   });
   await soft('ads', async () => { const up = require(B + 'src/services/upload.service').uploadImage; let n = 900;

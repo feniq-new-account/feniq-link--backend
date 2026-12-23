@@ -1,44 +1,67 @@
-// Draws the logos and ads of the invented warehouses, in the style of the first
-// demo ads (backend/src/data/demo-banners), which are reused as they are.
-const fs = require('fs'); const path = require('path');
-const { chromium } = require('playwright');
-const ROOT = path.join(__dirname, '..'); const OUT = process.env.DEMO_OUT + '/art'; fs.mkdirSync(OUT, { recursive: true });
-const uri = (f, t) => `data:${t};base64,${fs.readFileSync(f).toString('base64')}`;
-const font = (w) => `@font-face{font-family:R;font-weight:${w};src:url(${uri(`${ROOT}/phoenix/assets/fonts/ReadexPro-${w}.ttf`, 'font/ttf')})}`;
-const petal = (n, d) => Array.from({ length: n }, (_, i) => `<path transform="rotate(${(i * 360) / n} 50 50)" d="${d}"/>`).join('');
-const MARK = {
-  yasmin: petal(5, 'M50 50C38 36 40 18 50 8C60 18 62 36 50 50Z') + '<circle cx="50" cy="50" r="6" fill="#ffd166"/>',
-  sindyan: '<path d="M50 8L74 42H62L84 72H56V92H44V72H16L38 42H26Z"/>',
-  ugarit: '<path d="M12 40L50 12L88 40V50H12ZM18 54H30V80H18ZM44 54H56V80H44ZM70 54H82V80H70ZM10 84H90V93H10Z"/>',
+// Draws the logos, ads and package covers of the invented warehouses.
+// art/packs: real product pictures cut out of their white background.
+// art/props: Microsoft Fluent Emoji 3D (MIT). art/fonts: OFL. See art/CREDITS.md.
+const fs = require('fs'); const path = require('path'); const { chromium } = require('playwright');
+const { logo, KEYS } = require('./logos');
+const OUT = process.env.DEMO_OUT + '/art'; fs.mkdirSync(OUT, { recursive: true });
+const A = path.join(__dirname, 'art'); const u = (d, n) => `file://${A}/${d}/${n}.webp`;
+const FONTS = [['Aref Ruqaa', 700, 'aref-ruqaa-arabic-700-normal'], ['Reem Kufi', 700, 'reem-kufi-arabic-700-normal'], ['Lalezar', 400, 'lalezar-arabic-400-normal'], ['Rakkas', 400, 'rakkas-arabic-400-normal'], ['El Messiri', 700, 'el-messiri-arabic-700-normal']]
+  .map(([n, w, f]) => `@font-face{font-family:"${n}";font-weight:${w};src:url(file://${A}/fonts/${f}.woff2)}`).join('') + `@font-face{font-family:R;font-weight:200 700;src:url(file://${path.join(__dirname, '../web/public/fonts/readex-pro.woff2')})}`;
+const rnd = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+// x is the left edge, b the floor line, w the width; s darkens the contact shadow.
+const pack = (n, x, b, w, { r = 0, z = 3, s = 0.45 } = {}) => `<i class="sh" style="left:${x + w * 0.02}px;width:${w * 0.96}px;top:${b - w * 0.07}px;height:${w * 0.13}px;opacity:${s};z-index:${z}"></i><img src="${u('packs', n)}" style="left:${x}px;width:${w}px;bottom:${500 - b}px;transform:rotate(${r}deg);z-index:${z};filter:drop-shadow(-6px 10px 9px #0005)">`;
+const prop = (n, x, y, w, { r = 0, z = 4, blur = 0, o = 1 } = {}) => `<img src="${u('props', n)}" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${r}deg);z-index:${z};opacity:${o};filter:${blur ? `blur(${blur}px)` : 'drop-shadow(0 8px 8px #0004)'}">`;
+const podium = (x, y, w, h, top, a, b, z = 2) => `<div class="pod" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:linear-gradient(90deg,${b},${a} 35%,${b});z-index:${z}"></div><div class="top" style="left:${x}px;top:${y - w * 0.09}px;width:${w}px;height:${w * 0.18}px;background:${top};z-index:${z}"></div>`;
+const seal = (pct, x, y, a, b, ink) => `<svg class="seal" style="left:${x}px;top:${y}px" width="142" height="142" viewBox="-71 -71 142 142"><defs><linearGradient id="se" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path fill="url(#se)" d="${Array.from({ length: 48 }, (_, i) => { const r = i % 2 ? 61 : 69; const t = (i * Math.PI) / 24; return `${i ? 'L' : 'M'}${(Math.cos(t) * r).toFixed(1)} ${(Math.sin(t) * r).toFixed(1)}`; }).join('')}Z"/><circle r="54" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-dasharray="3 5"/><text y="9" text-anchor="middle" font-family="R" font-weight="700" font-size="41" fill="${ink}">${pct}%</text><text y="33" text-anchor="middle" font-family="R" font-weight="600" font-size="19" fill="${ink}">خصم</text></svg>`;
+const text = (k, name, city, title, sub, { color = '#fff', soft = '#ffffffd9', font, size = 74, fill, btn, ink }) => `<div class="t" style="color:${color}"><div class="b"><span class="lg">${logo(k, { size: 66, words: false })}</span><span>مستودع ${name}<small style="color:${soft}">${city}</small></span></div><h1 style="font-family:'${font}';font-size:${size}px;${fill ? `background:${fill};-webkit-background-clip:text;color:transparent` : ''}">${title}</h1><p style="color:${soft}">${sub}</p><span class="cta" style="background:${btn};color:${ink}">اطلب الآن</span></div>`;
+
+const snow = () => { const r = rnd(9); return Array.from({ length: 70 }, () => { const s = 3 + r() * 9; return `<i class="dot" style="left:${r() * 640}px;top:${r() * 420}px;width:${s}px;height:${s}px;opacity:${0.25 + r() * 0.6};filter:blur(${r() * 2}px)"></i>`; }).join(''); };
+const svg = (inner, z = 1) => `<svg style="position:absolute;inset:0;z-index:${z}" width="1200" height="500" viewBox="0 0 1200 500">${inner}</svg>`;
+const ADS = {
+  yasmin: () => `<main style="background:radial-gradient(700px 480px at 300px 210px,#b79bff,#6b41d6 45%,#2a0f73 100%)">${snow()}
+${svg('<path d="M0 330Q150 262 330 322T700 330T1200 296V500H0Z" fill="#d9ccff" opacity=".45"/><path d="M0 384Q210 322 430 378T820 402T1200 380V500H0Z" fill="#efe8ff"/><path d="M0 440Q260 396 560 436T1200 440V500H0Z" fill="#fff"/>')}
+${prop('snowflake', 20, 20, 104, { r: 12 })}${prop('snowflake', 470, 34, 66, { r: -20, o: 0.9 })}${prop('snowflake', 600, 170, 40, { blur: 1.5, o: 0.8 })}${prop('snowman', 18, 236, 172)}
+${pack('vita', 330, 400, 262, { s: 0.3 })}${pack('orapect', 200, 428, 128, { s: 0.3, z: 4 })}${pack('algor', 372, 448, 196, { s: 0.3, z: 5 })}${prop('lemon', 556, 366, 92, { r: 8, z: 6 })}${seal(15, 86, 78, '#fff0b3', '#f3ad2b', '#4a1d8f')}
+${text('yasmin', 'الياسمين', 'اللاذقية', 'عروض الشتاء بلّشت', 'خصم حتى 15% على أصناف الشتا المختارة', { font: 'Aref Ruqaa', size: 74, fill: 'linear-gradient(#fffdf2,#ffd982)', btn: 'linear-gradient(#ffe9a3,#f4b233)', ink: '#3d1a86' })}</main>`,
+  shifa: () => `<main style="background:linear-gradient(115deg,#7fd6f2,#d8f3fc 46%,#f7fdff)">${svg('<circle cx="330" cy="250" r="250" fill="#fff" opacity=".45"/><circle cx="330" cy="250" r="186" fill="#fff" opacity=".55"/><path d="M0 398H1200V500H0Z" fill="#c4e9f7"/><path d="M0 398H1200" stroke="#fff" stroke-width="3"/>')}
+${prop('shield', 214, 46, 236, { z: 1 })}${prop('microbe', 36, 66, 96, { r: -14 })}${prop('microbe', 474, 40, 74, { r: 30 })}${prop('microbe', 146, 24, 46, { blur: 2, o: 0.75 })}
+${podium(34, 392, 210, 66, '#fff', '#eafaff', '#9ad4ea')}${podium(222, 414, 250, 60, '#fff', '#eafaff', '#9ad4ea', 3)}${podium(452, 396, 196, 66, '#fff', '#eafaff', '#9ad4ea')}
+${pack('rocef', 52, 398, 172)}${pack('clavenen', 226, 424, 246, { z: 5 })}${prop('capsule', 498, 300, 104, { z: 5 })}${seal(10, 508, 136, '#ff8d7a', '#e0344e', '#fff')}
+${text('shifa', 'الشفاء', 'اللاذقية', 'المضادات الحيوية<br>بأسعار الموسم', 'شراب وكبسول وحقن، مع خصم 10%', { color: '#0c2f6b', soft: '#28527f', font: 'R', size: 52, btn: 'linear-gradient(#2b86f0,#1747bd)', ink: '#fff' })}</main>`,
+  amal: () => `<main style="background:linear-gradient(100deg,#ffb15c,#f0576a 48%,#6d2595)">${svg(`<defs><radialGradient id="sg"><stop stop-color="#fffbe0"/><stop offset=".62" stop-color="#ffe07a"/><stop offset="1" stop-color="#ffc24d"/></radialGradient></defs><g opacity=".28">${Array.from({ length: 24 }, (_, i) => `<path d="M330 236L${330 + 900 * Math.cos((i * Math.PI) / 12)} ${236 + 900 * Math.sin((i * Math.PI) / 12)}L${330 + 900 * Math.cos(((i + 0.42) * Math.PI) / 12)} ${236 + 900 * Math.sin(((i + 0.42) * Math.PI) / 12)}Z" fill="#fff3c0"/>`).join('')}</g><circle cx="330" cy="236" r="196" fill="url(#sg)"/><path d="M0 372q75 -26 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0V500H0Z" fill="#c23f86" opacity=".85"/><path d="M-60 412q75 -24 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0V500H-60Z" fill="#5d2391"/>`)}
+${pack('hemoflavon', 60, 330, 214, { r: -9, s: 0 })}${pack('diclozone', 392, 318, 208, { r: 9, s: 0 })}${pack('tazalytic', 236, 184, 214, { r: -4, s: 0, z: 2 })}${prop('box', 214, 262, 224, { z: 5 })}${pack('plexadol', 70, 440, 186, { r: -3, z: 6, s: 0.3 })}${pack('pioglit', 412, 442, 200, { r: 3, z: 6, s: 0.3 })}${prop('sparkles', 34, 40, 92)}${prop('sparkles', 560, 60, 66, { r: 14 })}${seal(20, 540, 178, '#fff6cf', '#ffc13d', '#7a1f6d')}
+${text('amal', 'الأمل', 'اللاذقية', 'وصل حديثاً', 'أصناف جديدة، وخصم 20% لفترة محدودة', { font: 'Lalezar', size: 104, btn: 'linear-gradient(#fff3c4,#ffc645)', ink: '#5a1a7a' })}</main>`,
+  sindyan: () => { const shelf = (y) => `<div style="position:absolute;left:0;top:${y}px;width:690px;height:20px;background:linear-gradient(#c99554,#8a5a28);box-shadow:0 14px 20px #0006;z-index:4;border-radius:0 6px 6px 0"></div>`;
+    return `<main style="background:linear-gradient(100deg,#17683d,#0d4a2a 55%,#07331c)"><div style="position:absolute;left:0;top:0;width:690px;height:500px;background:linear-gradient(#f8f0d9,#e6d5ac);clip-path:polygon(0 0,100% 0,93% 100%,0 100%)"></div>${shelf(214)}${shelf(424)}
+${pack('clobeden', 26, 216, 104)}${pack('bitophyllin', 142, 216, 188)}${pack('metaphage', 346, 216, 168)}${pack('barkacine', 540, 216, 80)}
+${pack('pioglit', 22, 426, 206)}${pack('diclozone', 236, 426, 176)}${pack('orapect', 420, 426, 74)}${prop('truck', 486, 322, 172, { z: 6 })}${prop('leaves', 636, 14, 92, { r: 20, z: 6 })}${prop('acorn', 676, 440, 46, { r: 24, z: 6 })}${seal(12, 566, 216, '#ffe9a3', '#f0ab2e', '#0d4a2a')}
+${text('sindyan', 'السنديان', 'جبلة', 'كل يلي بتحتاجه<br>صيدليتك', 'أصناف من 12 شركة، وبونص على الكميات', { font: 'Rakkas', size: 66, fill: 'linear-gradient(#fffbea,#e6cf8e)', btn: 'linear-gradient(#ffe08a,#eda92a)', ink: '#0b3d22' })}</main>`; },
+  ugarit: () => `<main style="background:radial-gradient(760px 520px at 330px 230px,#d2496a,#8b1b40 52%,#3a0619)">${svg('<path d="M0 262H120l22 -26l24 26h40l18 -112l34 214l26 -140l16 38h92l22 -34l26 34h40l18 -96l34 180l26 -120l16 36H720" fill="none" stroke="#ffd9c9" stroke-width="5" stroke-linejoin="round" opacity=".42"/><path d="M0 430H1200V500H0Z" fill="#2b0312" opacity=".55"/>')}
+${prop('heart', 214, 22, 232, { z: 1 })}${podium(26, 398, 214, 72, 'linear-gradient(#ffe2b0,#dba75c)', '#b34a5e', '#5d0f2a')}${podium(218, 362, 256, 116, 'linear-gradient(#ffecc6,#e3b265)', '#c25a6c', '#6b1431', 3)}${podium(452, 398, 206, 72, 'linear-gradient(#ffe2b0,#dba75c)', '#b34a5e', '#5d0f2a')}
+${pack('pioglit_met', 34, 404, 196)}${pack('metaphage', 240, 372, 212, { z: 5 })}${pack('rovaltro', 462, 404, 186)}${prop('blood', 60, 96, 74, { r: -10 })}${prop('stethoscope', 536, 42, 116, { r: 10 })}${seal(8, 566, 172, '#ffeec2', '#e9ae4c', '#6a1233')}
+${text('ugarit', 'أوغاريت', 'اللاذقية', 'أدوية الأمراض<br>المزمنة', 'ضغط وسكري وشحوم، ودفع آجل على دفعات', { font: 'El Messiri', size: 62, fill: 'linear-gradient(#fff6dc,#f3c46f)', btn: 'linear-gradient(#ffeab8,#e6a544)', ink: '#5c0f2c' })}</main>`,
 };
-const W = [
-  ['yasmin', 'الياسمين', 'اللاذقية', '#4b2ea8', '#8b6cf0', '#ffd166', '#3a2380', '15%', 'عروض الشتاء بلّشت', 'خصم حتى 15% على أصناف مختارة، وتوصيل بنفس اليوم'],
-  ['sindyan', 'السنديان', 'جبلة', '#0f5a35', '#2fa36b', '#ffd166', '#0f4a2d', '12%', 'كل يلي بتحتاجه صيدليتك', 'مئات الأصناف من 12 شركة، وبونص على الكميات'],
-  ['ugarit', 'أوغاريت', 'اللاذقية', '#7d1f2b', '#d2574f', '#ffd9a0', '#7d1f2b', '8%', 'أدوية الأمراض المزمنة', 'أسعار خاصة للضغط والسكري والشحوم، ودفع آجل على دفعات'],
-];
-const M = JSON.parse(fs.readFileSync(`${ROOT}/data/catalog-images/manifest.json`));
-const pic = (n) => { const x = M.find((r) => r.nameAr.startsWith(n)); if (!x) throw new Error('no picture ' + n); return uri(`${ROOT}/data/catalog-images/images/${x.file}`, 'image/webp'); };
-const PICS = { yasmin: ['BARAVIT', 'AMOXIPEN'], sindyan: ['BILAXINE', 'ASIAPROFEN'], ugarit: ['NORMOTEN', 'PIOGLIT'] };
+// Covers of the packages on the offers screen.
+const COVERS = {
+  winter: ['yasmin', 'سلة الشتاء', 'Aref Ruqaa', '#8d68ee', '#32127f', ['honey', 'thermometer', 'lemon', 'snowflake']],
+  chronic: ['shifa', 'سلة الأمراض المزمنة', 'R', '#37b3e8', '#123f9c', ['stethoscope', 'blood', 'calendar', 'capsule']],
+  infection: ['amal', 'سلة الالتهابات', 'Lalezar', '#ff8a5c', '#7a2590', ['microbe', 'shield', 'syringe', 'capsule']],
+  pharmacy: ['sindyan', 'سلة الصيدلية الجديدة', 'Rakkas', '#3b9c5c', '#0b4527', ['cart', 'box', 'capsule', 'leaves']],
+  heart: ['ugarit', 'سلة القلب والضغط', 'El Messiri', '#c9486a', '#4a0a22', ['heart', 'stethoscope', 'calendar', 'capsule']],
+};
+const cover = ([k, title, font, a, b, p]) => `<main class="cv" style="background:radial-gradient(520px 460px at 50% 40%,${a},${b})">${svg(`<g fill="#fff" opacity=".07"><circle cx="400" cy="215" r="300"/><circle cx="400" cy="215" r="210"/></g>`)}<div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:#0003;border-radius:50% 50% 0 0/40px 40px 0 0"></div>
+${prop(p[3], 520, 206, 150, { r: 14, z: 3 })}${prop(p[2], 130, 196, 160, { r: -10, z: 3 })}${prop(p[1], 420, 88, 176, { r: 10, z: 2 })}${prop(p[0], 236, 96, 236, { r: -4, z: 4 })}
+<h2 style="font-family:'${font}'">${title}</h2><span class="lg" style="position:absolute;right:28px;top:26px;z-index:9">${logo(k, { size: 66, words: false })}</span></main>`;
+const CSS = `<style>${FONTS}*{margin:0;box-sizing:border-box}main{position:fixed;inset:0;overflow:hidden;font-family:R}main>img,.sh,.dot,.pod,.top,.seal{position:absolute}
+.sh{border-radius:50%;background:#000;filter:blur(9px)}.dot{border-radius:50%;background:#fff}.pod{border-radius:0 0 50% 50%/0 0 22px 22px}.top{border-radius:50%;box-shadow:inset 0 -3px 5px #0002}.seal{z-index:8;transform:rotate(-9deg);filter:drop-shadow(0 8px 10px #0006)}
+.t{position:absolute;right:56px;top:0;height:500px;width:476px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;z-index:9}.b{display:flex;gap:14px;align-items:center;font:600 28px/1.25 R}.b small{display:block;font:400 18px R}.lg{display:block;width:66px;height:66px;border-radius:16px;overflow:hidden;box-shadow:0 5px 14px #0005,0 0 0 2px #fff8}.lg svg{display:block}
+h1{line-height:1.2;margin:16px 0 8px;padding:4px 0;font-weight:700}p{font:400 23px/1.5 R}.cta{margin-top:18px;border-radius:40px;padding:11px 38px;font:700 25px R;box-shadow:0 7px 16px #0004,inset 0 2px 0 #fff8}
+.cv h2{position:absolute;left:0;right:0;bottom:26px;text-align:center;color:#fff;font-size:62px;line-height:1.2;z-index:9;text-shadow:0 4px 14px #0007}</style>`;
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1200, height: 500 } });
-  for (const [k, name, city, a, c, accent, ink, pct, title, sub] of W) {
-    const svg = (size, fill = '#fff') => `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="${fill}">${MARK[k]}</svg>`;
-    await p.setViewportSize({ width: 512, height: 512 });
-    await p.setContent(`<style>${font(700)}*{margin:0}body{width:512px;height:512px;background:linear-gradient(145deg,${c},${a});display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:700 82px R;color:#fff}</style>${svg(270)}<div>${name}</div>`);
-    await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `${OUT}/${k}.png` });
-    await p.setViewportSize({ width: 1200, height: 500 });
-    await p.setContent(`<html dir=rtl><style>${font(400)}${font(600)}${font(700)}*{margin:0;box-sizing:border-box}
-main{position:fixed;inset:0;background:linear-gradient(120deg,${a},${c});font-family:R;color:#fff;overflow:hidden}
-.glow{position:absolute;left:-60px;top:-120px;width:680px;height:680px;border-radius:50%;background:radial-gradient(#fff 0 45%,#ffffffcc 60%,#fff0 72%)}
-.card{position:absolute;background:#fff;border-radius:28px;box-shadow:0 16px 36px #0004;display:flex;align-items:center;justify-content:center;padding:18px}.card img{max-width:100%;max-height:100%}
-.pct{position:absolute;left:36px;top:300px;width:150px;height:150px;border-radius:50%;background:${accent};border:6px solid #fff;color:${ink};display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 40px/1.05 R;transform:rotate(-6deg)}.pct small{font-size:24px}
-.t{position:absolute;right:64px;top:62px;width:560px}.b{display:flex;gap:14px;align-items:center;font:700 30px R}.b i{width:58px;height:58px;border-radius:14px;background:#fff3;display:grid;place-items:center}.b small{display:block;font:400 17px R;opacity:.85}
-h1{font:700 60px/1.18 R;margin:30px 0 10px}p{font:400 23px/1.5 R}.cta{display:inline-block;margin-top:20px;background:${accent};color:${ink};border-radius:40px;padding:13px 30px;font:600 24px R}</style>
-<main><div class=glow></div><div class=card style="left:70px;top:70px;width:300px;height:300px;transform:rotate(-4deg)"><img src="${pic(PICS[k][0])}"></div>
-<div class=card style="left:305px;top:210px;width:232px;height:232px;transform:rotate(6deg)"><img src="${pic(PICS[k][1])}"></div>
-<div class=pct><span dir=ltr>${pct}</span><small>خصم</small></div>
-<div class=t><div class=b><i>${svg(38)}</i><span>مستودع ${name}<small>${city} · عبر فينيق</small></span></div><h1>${title}</h1><p>${sub}</p><span class=cta>اطلب الآن من التطبيق ←</span></div></main>`);
-    await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `${OUT}/${k}-ad.jpg`, type: 'jpeg', quality: 88 });
-  }
-  await b.close(); console.log('art ok');
+  const b = await chromium.launch(); const tmp = `${OUT}/.page.html`;
+  const shot = async (body, w, h, scale, file, type) => { const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale }); fs.writeFileSync(tmp, `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">${CSS}<body>${body}`); await p.goto(`file://${tmp}`, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `${OUT}/${file}`, ...(type ? { type: 'jpeg', quality: 88 } : {}) }); await p.close(); };
+  for (const k of KEYS) { await shot(logo(k), 512, 512, 1, `${k}.png`); await shot(ADS[k](), 1200, 500, 1.5, `${k}-ad.jpg`, 1); }
+  for (const [k, c] of Object.entries(COVERS)) await shot(cover(c), 800, 450, 1.25, `pack-${k}.jpg`, 1);
+  fs.unlinkSync(tmp); await b.close(); console.log('art ok');
 })().catch((e) => { console.error(e); process.exit(1); });
