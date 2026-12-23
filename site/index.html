@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>فينيق لينك | منصة الصيدليات ومستودعات الأدوية</title>
-<meta name="description" content="فينيق لينك منصة للصيدليات ومستودعات الأدوية في اللاذقية: اكتشف الأصناف والعروض، وتابع العمل حسب صلاحية كل حساب. التسجيل والتصفح متاحان في مرحلة الإطلاق.">
-<meta name="theme-color" content="#0E1A2C">
-<meta property="og:title" content="فينيق لينك | شغلك الدوائي بمكان واحد">
-<meta property="og:description" content="كتالوج وعروض للصيدليات، وأدوات للمستودع والمندوب والمحاسب، كل حساب بصلاحياته.">
+<title>فينيق لينك | الصيدليات ومستودعات الأدوية بتطبيق واحد</title>
+<meta name="description" content="فينيق لينك يربط الصيدليات بمستودعات الأدوية في اللاذقية: أصناف وعروض، والدفع نقداً أو على دفعات أسبوعية بموافقة المستودع. التسجيل والتصفح متاحان في مرحلة الإطلاق.">
+<meta name="theme-color" content="#F2760A">
+<meta property="og:title" content="فينيق لينك | اطلب الدواء من موبايلك">
+<meta property="og:description" content="الصيدليات ومستودعات الأدوية بتطبيق واحد. نقداً، أو على دفعات أسبوعية بموافقة المستودع.">
 <meta property="og:image" content="https://feniq-site.onrender.com/img/og.jpg">
 <meta property="og:image:alt" content="فينيق لينك — منصة الصيدليات والمستودعات">
 <meta property="og:type" content="website">
@@ -28,23 +28,26 @@
 <header class="bar">
   <div class="bar__in">
     <a class="brand" href="#top" aria-label="فينيق، الصفحة الرئيسية">
-      <img src="img/mark-dark.webp" width="32" height="39" alt="">
+      <img src="img/mark-light.webp" width="32" height="39" alt="">
       <span>فينيق</span>
     </a>
     <nav class="bar__nav" aria-label="أقسام الصفحة">
-      <a href="#sides">للصيدليات والمستودعات</a>
-      <a href="#roles">واجهات الفريق</a>
-      <a href="#start">كيف نبدأ</a>
-      <a href="#contact">تواصل</a>
+      <a href="#credit">نقداً أو آجل</a>
+      <a href="#roles">لكل شخص شاشته</a>
+      <a href="#demo">جرّب</a>
+      <a href="#start">للمستودعات</a>
+      <a href="#faq">أسئلة</a>
     </nav>
-    <button type="button" class="mobile-menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="افتح قائمة الموقع"><span aria-hidden="true">☰</span><span class="mobile-menu-toggle__label">القائمة</span></button>
-    <a class="btn btn--pull btn--sm" href="#download">نزّل التطبيق</a>
+    <a class="btn btn--navy btn--sm" href="#download">نزّل التطبيق</a>
+    <button type="button" class="mobile-menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="افتح قائمة الموقع">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
   </div>
   <nav class="mobile-menu" id="mobile-menu" aria-label="قائمة الموقع على الهاتف" hidden>
-    <a href="#sides">للصيدليات والمستودعات</a>
-    <a href="#roles">واجهات الفريق</a>
-    <a href="#demo">جرّب المنصة</a>
-    <a href="#start">كيف نبدأ</a>
+    <a href="#credit">نقداً أو آجل</a>
+    <a href="#roles">لكل شخص شاشته</a>
+    <a href="#demo">جرّب طلبية</a>
+    <a href="#start">للمستودعات: كيف نبدأ</a>
     <a href="#faq">الأسئلة الشائعة</a>
     <a href="#contact">تواصل معنا</a>
   </nav>
@@ -53,91 +56,163 @@
 <main id="main">
 
 <section class="hero" id="top" aria-labelledby="hero-title">
-  <div class="hero__copy">
-    <p class="eyebrow"><span class="hero-bullet" aria-hidden="true"></span> فينيق لينك · نبدأ من اللاذقية</p>
-    <h1 id="hero-title">صيدليتك ومستودعك، <em>على اتصال.</em></h1>
-    <p class="lede">من البحث عن الصنف ومتابعة العروض إلى تنظيم الطلبات والحسابات: منصة واحدة، وواجهة مناسبة لكل دور.</p>
-    <div class="actions">
-      <a class="btn btn--pull" href="#download">نزّل تطبيق فينيق</a>
-      <a class="btn btn--plate" href="#contact">للمستودعات: احجز تواصلاً</a>
+  <div class="hero__in">
+    <div class="hero__copy">
+      <h1 id="hero-title">اطلب الدواء من موبايلك، وادفع نقداً أو على دفعات.</h1>
+      <p class="lede">فينيق بيجمع الصيدليات ومستودعات الأدوية بتطبيق واحد. نبدأ من اللاذقية.</p>
+      <div class="actions">
+        <a class="btn btn--navy" href="#download">نزّل التطبيق للصيدلية</a>
+        <a class="btn btn--line" href="#contact">عندي مستودع، تواصلوا معي</a>
+      </div>
+      <p class="hero__note">التسجيل والتصفح متاحان الآن. إرسال الطلبات مرتبط بموعد تفعيل الخدمة داخل التطبيق.</p>
     </div>
-    <p class="launch-pill"><span aria-hidden="true">●</span> التسجيل والتصفح متاحان الآن؛ إرسال الطلبات مرتبط بموعد تفعيل الخدمة داخل التطبيق.</p>
+    <div class="scene">
+      <div class="phone-frame p2"><img src="img/app/home.webp" width="560" height="1149" alt="شاشة المستودعات في تطبيق الصيدلية"></div>
+      <div class="phone-frame p1"><img src="img/app/cart.webp" width="560" height="1149" alt="السلة: الدفع بالآجل على 3 دفعات مع موعد كل دفعة"></div>
+      <img class="pack k3" src="img/packs/clobeden.webp" width="235" height="360" alt="">
+      <img class="pack k1" src="img/packs/clavenen.webp" width="360" height="272" alt="">
+      <img class="pack k2" src="img/packs/orapect.webp" width="190" height="360" alt="">
+      <img class="pack k4" src="img/packs/vita.webp" width="360" height="278" alt="">
+    </div>
   </div>
-  <figure class="hero-preview hero-preview--journey" aria-label="مخطط تعريفي مبسط لتجربة فينيق">
-    <div class="journey-top"><span class="journey-brand">✦ فينيق لينك</span><span class="journey-label">تجربة مبسطة</span></div>
-    <div class="journey-title">كل طرف يعرف وين صارت الطلبية</div>
-    <ol class="journey-steps">
-      <li><span class="journey-number">01</span><span><strong>الصيدلية</strong><small>تبحث عن الأصناف والعروض وتجهّز الطلبية</small></span></li>
-      <li><span class="journey-number">02</span><span><strong>المستودع</strong><small>يراجع الطلبات وفق حالة الإطلاق والصلاحيات</small></span></li>
-      <li><span class="journey-number">03</span><span><strong>المندوب والمدير والمحاسب</strong><small>لكل شخص أدواته ومعلوماته المسموحة</small></span></li>
-    </ol>
-    <figcaption>رسم توضيحي لمسار العمل، وليس بيانات طلبات حقيقية.</figcaption>
-  </figure>
+  <div class="shelf" aria-hidden="true"></div>
+  <p class="scene__cap">شاشات من نسخة العرض. الأسماء والأسعار فيها تجريبية.</p>
 </section>
 
-<section class="vid" id="video" aria-labelledby="vid-h" hidden>
+<section class="vid dark" id="video" aria-labelledby="vid-h" hidden>
   <div class="wrap">
     <h2 id="vid-h">فينيق بدقيقة.</h2>
     <p class="sec-lede">شاهد كيف تصل الطلبية من الصيدلية إلى مستودعك، وكيف تتابع حسابك.</p>
-    <div class="vid__frame">
-      <video id="vid-el" controls playsinline preload="none"></video>
-    </div>
+    <div class="vid__frame"><video id="vid-el" controls playsinline preload="none"></video></div>
   </div>
 </section>
 
-
-
-<section class="sides" id="sides" aria-labelledby="sides-h">
+<section class="credit dark" id="credit" aria-labelledby="credit-h">
   <div class="wrap">
-    <p class="eyebrow">منصة واحدة، احتياجات مختلفة</p>
-    <h2 id="sides-h">بنتعامل مع يومك، مو بنغيّر طريقة شغلك بالقوة.</h2>
-    <p class="sec-lede">ابحث واطّلع على الأصناف المتاحة، وتابع عملك بحسب دورك. تفعيل إرسال الطلبات مرتبط بمرحلة الإطلاق وإعدادات المنصة.</p>
-    <div class="audiences">
-      <article class="audience">
-        <p class="eyebrow">للصيدلية · Android</p>
-        <h3>كل ما تحتاجه لتبدأ من موبايلك.</h3>
-        <ul>
-          <li><b>كتالوج واضح</b>تصفّح الأصناف والأسعار والعروض المسموح بعرضها لحسابك.</li>
-          <li><b>تجهيز الطلب</b>كوّن سلتك وتابع حالة تفعيل الطلبات من داخل التطبيق.</li>
-          <li><b>استمرار الوصول</b>راجع البيانات المحفوظة دون اتصال عند توفر نسخة مزامنة سابقة.</li>
-        </ul>
-        <a class="btn btn--pull" href="#download">التطبيق للصيدليات</a>
+    <h2 id="credit-h">الدين صار واضح: كم دفعة، كم كل دفعة، وأي يوم.</h2>
+    <p class="sec-lede">الصيدلي بيختار من السلة، والمستودع هو اللي بيقرر. جرّبها على فاتورة مثال.</p>
+    <div class="credit__in">
+      <div class="pay-controls">
+        <div>
+          <div class="amount"><label for="amount">قيمة الطلبية</label><output id="amount-out" for="amount">10,000 ل.س</output></div>
+          <input id="amount" type="range" min="1000" max="50000" step="500" value="10000">
+        </div>
+        <fieldset>
+          <legend>طريقة الدفع</legend>
+          <div class="choice">
+            <button type="button" data-method="cash" aria-pressed="false">نقداً</button>
+            <button type="button" data-method="credit" aria-pressed="true">آجل</button>
+          </div>
+        </fieldset>
+        <fieldset class="weeks" id="weeks">
+          <legend>على كم دفعة؟</legend>
+          <div class="choice">
+            <button type="button" data-parts="1" aria-pressed="false">دفعة</button>
+            <button type="button" data-parts="2" aria-pressed="false">دفعتان</button>
+            <button type="button" data-parts="3" aria-pressed="true">3</button>
+            <button type="button" data-parts="4" aria-pressed="false">4</button>
+          </div>
+          <p class="pay-help">بهالمثال، المستودع سمح لحد 4 دفعات. كل مستودع بيحدد العدد اللي بيناسبه.</p>
+        </fieldset>
+      </div>
+      <div>
+        <div class="bill" aria-live="polite">
+          <div class="bill__head">
+            <div class="bill__top"><img src="img/mark-light.webp" width="26" height="32" alt=""> فينيق <small>فاتورة مثال</small></div>
+            <div class="bill__total"><span>الإجمالي</span><b id="bill-total">10,000 ل.س</b></div>
+          </div>
+          <p class="stamp" id="stamp">بموافقة المستودع</p>
+          <ol class="stubs" id="stubs">
+            <li class="stub"><span><strong>الدفعة 1</strong><small>بعد 7 أيام من التسليم</small></span><b>3,400 ل.س</b></li>
+            <li class="stub"><span><strong>الدفعة 2</strong><small>بعد 14 يوماً من التسليم</small></span><b>3,300 ل.س</b></li>
+            <li class="stub"><span><strong>الدفعة 3</strong><small>بعد 21 يوماً من التسليم</small></span><b>3,300 ل.س</b></li>
+          </ol>
+        </div>
+        <p class="bill__note">بلا فوائد ولا غرامات تأخير: مجموع الدفعات دايماً بيساوي قيمة الطلبية. المبالغ بالليرة الجديدة.</p>
+      </div>
+    </div>
+    <div class="deal">
+      <article>
+        <div class="phone-frame"><img src="img/app/cart.webp" width="560" height="1149" alt="سلة الصيدلية مع خيار الدفع بالآجل" loading="lazy"></div>
+        <div><h3>عند الصيدلية</h3>
+        <ul class="ticks"><li>بتشوف كل دفعة وموعدها قبل ما تبعت الطلب.</li><li>المواعيد بتبدأ من يوم التسليم.</li><li>بيوصلك تذكير قبل الدفعة بيوم.</li></ul></div>
       </article>
-      <article class="audience">
-        <p class="eyebrow">للمستودع · الويب وAndroid</p>
-        <h3>فريقك يشتغل، وكل حساب بصلاحياته.</h3>
-        <ul>
-          <li><b>الطلبات والأصناف</b>متابعة الطلبات وتحديث الكتالوج ضمن الصلاحيات الممنوحة.</li>
-          <li><b>متابعة المدير</b>رؤية النشاط والتقارير والمستحقات دون تسجيل قبض أو تغيير قيود.</li>
-          <li><b>عمل المحاسب والمندوب</b>أدوات مالية وميدانية منفصلة مع ضبط صلاحيات كل دور.</li>
-        </ul>
-        <a class="btn btn--plate" href="#contact">تواصل لتفعيل مستودعك</a>
+      <article>
+        <div class="phone-frame"><img src="img/app/terms.webp" width="546" height="740" alt="إعداد المستودع: نقداً فقط أو يقبل الآجل مع أكبر عدد دفعات" loading="lazy"></div>
+        <div><h3>عند المستودع</h3>
+        <ul class="ticks"><li>إنت بتختار: نقداً فقط، أو آجل ولحد كم دفعة.</li><li>كل طلب آجل بينطر موافقتك، أو بتحوّله لنقدي.</li><li>بيوصلك تنبيه إذا تأخرت دفعة.</li></ul></div>
       </article>
     </div>
   </div>
 </section>
 
-<section class="roles" id="roles" aria-labelledby="roles-h">
+<section class="roles light" id="roles" aria-labelledby="roles-h">
   <div class="wrap">
-    <p class="eyebrow">خمس واجهات حسب الصلاحية</p>
-    <h2 id="roles-h">نفس المنصة، وما حدا بيشوف إلا شغله.</h2>
-    <div class="role-grid">
-      <article class="role"><span class="role-index">01</span><h3>الصيدلاني</h3><p>كتالوج، عروض، سلة، وسجل الطلبات عند تفعيلها.</p></article>
-      <article class="role"><span class="role-index">02</span><h3>المندوب</h3><p>صيدلياته ومتابعة الزيارات والمهام المصرح بها.</p></article>
-      <article class="role"><span class="role-index">03</span><h3>مدير المستودع</h3><p>إشراف وتقارير للقراءة، دون تنفيذ عمليات قبض.</p></article>
-      <article class="role"><span class="role-index">04</span><h3>المحاسب</h3><p>سجلات المستودع والتحصيل والتسويات ضمن الصلاحيات.</p></article>
-      <article class="role"><span class="role-index">05</span><h3>إدارة فينيق</h3><p>التحكم بالمنصة، ومراجعة الحسابات، وتفعيل الميزات.</p></article>
+    <h2 id="roles-h">نفس المنصة، وكل واحد بيشوف شغله بس.</h2>
+    <div class="tabs" role="tablist" aria-label="اختر الدور" hidden>
+      <button type="button" role="tab" id="tab-pharmacy" aria-controls="panel-pharmacy" aria-selected="true">الصيدلاني</button>
+      <button type="button" role="tab" id="tab-manager" aria-controls="panel-manager" aria-selected="false">مدير المستودع</button>
+      <button type="button" role="tab" id="tab-rep" aria-controls="panel-rep" aria-selected="false">المندوب</button>
+      <button type="button" role="tab" id="tab-accountant" aria-controls="panel-accountant" aria-selected="false">المحاسب</button>
     </div>
+    <article class="panel" role="tabpanel" id="panel-pharmacy" aria-labelledby="tab-pharmacy">
+      <div class="panel__text">
+        <h3>كل مستودع وأصنافه وعروضه قدامك.</h3>
+        <ul class="ticks">
+          <li>بتدوّر على الصنف بالاسم أو الشركة، وبتشوف السعر والبدائل.</li>
+          <li>بتجهّز السلة وبتختار نقداً أو آجل.</li>
+          <li>بتتابع الطلبية من القبول للتسليم، وبترجع تطلبها مرة تانية.</li>
+          <li>الكتالوج اللي نزل عندك بيضل ينفتح بلا إنترنت.</li>
+        </ul>
+        <a class="btn btn--navy" href="#download">نزّل التطبيق</a>
+      </div>
+      <div class="panel__shot"><div class="phone-frame"><img src="img/app/company.webp" width="560" height="1149" alt="أصناف شركة داخل المستودع مع السعر والبدائل" loading="lazy"></div><div class="phone-frame"><img src="img/app/home.webp" width="560" height="1149" alt="المستودعات والعروض في تطبيق الصيدلية" loading="lazy"></div></div>
+    </article>
+    <article class="panel" role="tabpanel" id="panel-manager" aria-labelledby="tab-manager">
+      <div class="panel__text">
+        <h3>مستودعك بجيبتك وين ما كنت.</h3>
+        <ul class="ticks">
+          <li>الطلبات الجديدة بتوصلك مرتبة، ومكتوب مين طالب آجل.</li>
+          <li>بتقرر نقداً أو آجل، ولحد كم دفعة.</li>
+          <li>بتتابع المبيعات والديون والمناديب.</li>
+        </ul>
+        <a class="btn btn--navy" href="#contact">فعّل مستودعك</a>
+      </div>
+      <div class="panel__shot"><div class="phone-frame"><img src="img/app/orders.webp" width="560" height="1149" alt="طلبات المستودع بانتظار الموافقة" loading="lazy"></div><div class="phone-frame"><img src="img/app/terms.webp" width="546" height="740" alt="إعداد نقداً أو آجل" loading="lazy"></div></div>
+    </article>
+    <article class="panel" role="tabpanel" id="panel-rep" aria-labelledby="tab-rep">
+      <div class="panel__text">
+        <h3>المندوب بيضل أساس العلاقة، ومعه أدواته.</h3>
+        <ul class="ticks">
+          <li>صيدلياته وآخر زيارة لكل وحدة.</li>
+          <li>الزيارة بتتوثّق بمسح رمز الصيدلية.</li>
+          <li>بيعرف مين بحاجة زيارة.</li>
+        </ul>
+      </div>
+      <div class="panel__shot"><div class="phone-frame"><img src="img/app/rep.webp" width="560" height="1149" alt="صيدليات المندوب وزياراته" loading="lazy"></div></div>
+    </article>
+    <article class="panel" role="tabpanel" id="panel-accountant" aria-labelledby="tab-accountant">
+      <div class="panel__text">
+        <h3>الحساب من سجل واحد، من المتصفح.</h3>
+        <ul class="ticks">
+          <li>الفواتير والمقبوضات والذمم بمكان واحد.</li>
+          <li>دفعات الآجل ومواعيدها، والمرتجعات.</li>
+          <li>تسجيل القبض للمخوّلين بس.</li>
+        </ul>
+      </div>
+      <div class="panel__shot"><div class="phone-frame"><img src="img/app/accountant.webp" width="560" height="1149" alt="لوحة المحاسب على الموبايل" loading="lazy"></div></div>
+    </article>
+    <p class="shots-note">الشاشات من نسخة العرض، والأسماء والأرقام فيها تجريبية. إدارة فينيق بتراجع الحسابات وبتتحكم بتفعيل الميزات.</p>
   </div>
 </section>
 
-<section class="demo" id="demo" aria-labelledby="demo-h">
-  <div class="wrap demo__in"><div>
-    <p class="eyebrow">كل أصناف المستودع، بدرج واحد بجيبتك.</p>
-    <h2 id="demo-h">جرّب فكرة الطلبية، بدون تسجيل.</h2>
-    <p class="sec-lede">ابحث عن دواء أو افتح درج، أضف صنف، وبعدين جرّب محاكاة إرسال الطلبية وشوف مراحلها الافتراضية.</p>
-    <p class="demo-help">هذه محاكاة مستقلة للتعريف بالتجربة. لا تعرض أسعاراً حقيقية ولا تنشئ طلباً أو حساباً.</p>
-  </div>  <div class="cabinet-wrap">
+<section class="demo dark" id="demo" aria-labelledby="demo-h">
+  <div class="wrap demo__in">
+    <div>
+      <h2 id="demo-h">افتح الدرج، وجهّز طلبية بلا تسجيل.</h2>
+      <p class="sec-lede">اكتب اسم دواء أو افتح درج، أضف صنف، وابعت الطلبية لتشوف مراحلها.</p>
+    </div>
+    <div class="cabinet-wrap">
     <div class="cabinet" id="cabinet">
       <form class="labeler" role="search" id="labeler" autocomplete="off">
         <label for="q" class="labeler__label">جرّب: اكتب اسم دواء</label>
@@ -176,46 +251,28 @@
       </div>
     </div>
     <p class="demo-note" id="demo-note">محاكاة توضيحية لا ترتبط ببيانات المستودعات الحقيقية؛ لا يُرسل منها أي طلب.</p>
-  </div></div>
-</section>
-<section class="launch" aria-labelledby="launch-h"><div class="wrap launch__in">
-  <div><p class="eyebrow">الإطلاق التدريجي · اللاذقية</p><h2 id="launch-h">ابدأ بالتسجيل والتصفح. والباقي خطوة بخطوة.</h2></div>
-  <p>تفعيل الطلبات تحدّده إدارة فينيق ويظهر داخل التطبيق. نضيف المستودعات تدريجياً، ونعرّف الصيدليات على الخدمات الفعلية دون وعود بتواريخ أو ميزات غير مفعّلة.</p>
-</div></section>
-
-<section class="screens" id="screens" aria-labelledby="screens-h">
-  <div class="wrap">
-    <p class="eyebrow">كيف بننظّم العمل</p>
-    <h2 id="screens-h">متابعة واضحة من دون خلط الصلاحيات.</h2>
-    <p class="sec-lede">كل عملية لها صاحب صلاحية. التفاصيل والخيارات المتاحة تتحدد حسب حساب المستودع وحالة تفعيل الخدمة.</p>
-    <div class="capability-grid">
-      <article class="capability"><span aria-hidden="true">01 /</span><h3>إدارة الطلبات</h3><p>خطوات متابعة منظمة للحالة من الطلب حتى التسليم عند السماح باستقبال الطلبات.</p></article>
-      <article class="capability"><span aria-hidden="true">02 /</span><h3>المحاسبة والتحصيل</h3><p>عرض السجلات وتنفيذ العمليات المالية المخوّلة من خلال المحاسب، مع الفصل بين القبض والمستحقات.</p></article>
-      <article class="capability"><span aria-hidden="true">03 /</span><h3>متابعة المدير</h3><p>مؤشرات وتقارير للقراءة دون إعطاء المدير صلاحية تسجيل قبض أو تعديل القيود المالية.</p></article>
-      <article class="capability"><span aria-hidden="true">04 /</span><h3>التحكم المركزي</h3><p>تدير فينيق حالة الإطلاق وتفعيل الميزات من لوحة الإدارة، بما فيها الميزات الاختيارية.</p></article>
-    </div>
+  </div>
   </div>
 </section>
 
-<section class="start" id="start" aria-labelledby="start-h">
+<section class="start light" id="start" aria-labelledby="start-h">
   <div class="wrap">
-    <h2 id="start-h">كيف نبدأ مع مستودعك</h2>
-    <p class="sec-lede">فريق فينيق بيسجّل مستودعك وبيرتّب البداية معك:</p>
+    <h2 id="start-h">مستودعك على فينيق بأربع خطوات، ونحنا معك بكل خطوة.</h2>
     <ol class="steps">
-      <li><span class="num" aria-hidden="true">1</span><h3>حساب المستودع</h3><p>بنساعدكم في إنشاء حسابات المستودع وتحديد أدوار المدير والمحاسب والمندوب.</p></li>
-      <li><span class="num" aria-hidden="true">2</span><h3>الأصناف والأسعار</h3><p>منساعدكم بأول رفع للأصناف من ملف Excel، ومنعرّف الصيدليات بمستودعكم.</p></li>
-      <li><span class="num" aria-hidden="true">3</span><h3>استقبال الطلبيات</h3><p>عندما تفعّل إدارة المنصة استقبال الطلبات، تظهر في لوحة المستودع وفق صلاحيات الحساب.</p></li>
-      <li><span class="num" aria-hidden="true">4</span><h3>متابعة وتطوير</h3><p>دعم فني مستمر، ونحسّن التجربة بناءً على ملاحظاتكم.</p></li>
+      <li><h3>منزورك</h3><p>منشوف طريقة شغلك ومنعمل حسابات المدير والمحاسب والمندوب.</p></li>
+      <li><h3>منرفع أصنافك</h3><p>ملف Excel بالأصناف والأسعار بيكفي. منساعدك بأول رفع.</p></li>
+      <li><h3>بتختار شروطك</h3><p>نقداً فقط أو آجل، عدد الدفعات، والعروض.</p></li>
+      <li><h3>بتستقبل الطلبات</h3><p>عند تفعيل الطلبات بتوصلك على اللوحة والتطبيق، والدعم مستمر.</p></li>
     </ol>
   </div>
 </section>
 
-<section class="dl" id="download" aria-labelledby="dl-h">
+<section class="dl dark" id="download" aria-labelledby="dl-h">
   <div class="wrap dl__in">
     <img class="dl__logo" src="img/logo-dark.webp" width="160" height="260" alt="شعار فينيق" loading="lazy">
     <div class="dl__copy">
-      <h2 id="dl-h">تطبيق فينيق — واجهتك حسب حسابك</h2>
-      <p>ملف Android واحد بواجهة مختلفة بحسب الحساب. التنزيل المباشر متاح عند نشر نسخة موقّعة ومعتمدة؛ لا تحتاج إلى Google Play.</p>
+      <h2 id="dl-h">تطبيق واحد، وبيفتح على شاشتك إنت.</h2>
+      <p>لموبايلات Android، والتنزيل مباشر بلا Google Play. نسخة iPhone ليست جاهزة بعد.</p>
       <a class="btn btn--pull btn--lg" id="apk" href="https://wa.me/963938456457?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A8%D8%AF%D9%8A%20%D9%86%D8%B3%D8%AE%D8%A9%20%D9%81%D9%8A%D9%86%D9%8A%D9%82%20%D8%A7%D9%84%D9%85%D8%B9%D8%AA%D9%85%D8%AF%D8%A9">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
         <span id="apk-label">تحقق من نسخة التطبيق</span>
@@ -230,35 +287,36 @@
           <li>افتح التطبيق واختر تسجيل الدخول أو إنشاء حساب، ثم اتبع الحقول المناسبة لدورك.</li>
         </ol>
       </details>
-      <p class="dl__ios">نسخة iPhone ليست جاهزة بعد.</p>
     </div>
   </div>
 </section>
 
-<section class="faq" id="faq" aria-labelledby="faq-h"><div class="wrap">
-<h2 id="faq-h">قبل ما تبدأ، يمكن عم تسأل…</h2>
-<div class="faq__list">
+<section class="faq light" id="faq" aria-labelledby="faq-h">
+  <div class="wrap faq__in">
+    <h2 id="faq-h">أسئلة بتنسأل كتير</h2>
+    <div class="faq__list">
 <details><summary>كيف بسجّل مستودعي؟</summary><p>تواصل مع فريق فينيق لحجز زيارة. فريقنا بينشئ حساب المستودع وبيساعدك بإعداد الأصناف والدخول للوحة.</p></details>
 <details><summary>مين بيشوف أسعار المستودع؟</summary><p>الصيدليات المسجّلة والمفعّلة داخل التطبيق. الأسعار مو منشورة للعامة على هالموقع؛ والتجربة هون بدون أسعار.</p></details>
 <details><summary>مين بيشوف طلبياتي وحساباتي؟</summary><p>البيانات مو متاحة للعامة. الوصول حسب صلاحيات الحساب: أطراف التعامل والمستخدمون المخوّلون، ومشرفو المنصة لأغراض التشغيل والدعم. التفاصيل في <a href="privacy.html">سياسة الخصوصية</a> وداخل التطبيق.</p></details>
+<details><summary>كيف بيشتغل الدفع بالآجل؟</summary><p>الصيدلي بيختار «آجل» وعدد الدفعات من السلة، والمستودع بيوافق أو بيحوّل الطلب لنقدي. المواعيد بتبدأ من يوم التسليم، دفعة كل أسبوع. ما في فوائد ولا غرامات تأخير، والمجموع بيضل نفسه.</p></details>
+<details><summary>كل المستودعات بتبيع بالآجل؟</summary><p>لا. كل مستودع بيختار لحاله: نقداً فقط، أو آجل مع أكبر عدد دفعات بيناسبه. إذا المستودع بيبيع نقداً فقط، خيار الآجل ما بيظهر بالسلة. والآجل اتفاق بين المستودع والصيدلية؛ فينيق بينظّم المواعيد والتذكير، وما بيقدّم قروض.</p></details>
 <details><summary>هل فينيق بيستبدل المندوب؟</summary><p>لا. المندوب بيكمل علاقته مع الصيدليات، ومعه أدوات لمتابعة صيدلياته وزياراته وطلبياته وعمولته.</p></details>
 <details><summary>شو الكلفة؟</summary><p>تسجيل الصيدليات واستخدام الوظائف الأساسية مجاني. الوظائف الأساسية للمستودعات متاحة بنظام Freemium، أما الميزات المتقدمة فتخضع للعروض والباقات وحالة الحساب. نوضح رسوم الاشتراك وأي عمولة أو توزيع باتفاق منفصل قبل تفعيل الخدمات المدفوعة.</p></details>
 <details><summary>بيشتغل بلا إنترنت؟</summary><p>بتقدر تراجع بيانات الكتالوج التي سبق مزامنتها من داخل التطبيق حتى لو انقطع الاتصال. تحديث الأسعار وإرسال الطلبات يحتاجان إلى الإنترنت، ولا تُنفّذ العمليات المالية دون تأكيد اتصال الخدمة.</p></details>
 <details><summary>كيف بتوصلني التحديثات؟</summary><p>عند توفر إصدار معتمد، يمكن تنزيله من رابط فينيق أو من مسار التحديث داخل التطبيق إذا كان متاحاً. يجب تثبيت النسخة الجديدة فوق القديمة بنفس التوقيع للحفاظ على بيانات التطبيق.</p></details>
 <details><summary>شو الأجهزة اللي بحتاجها؟</summary><p>تطبيق فينيق مخصص لهواتف Android، وتعمل لوحة المحاسب ولوحة إدارة فينيق من المتصفح. لا تتوفر نسخة iPhone حالياً.</p></details>
 <details><summary>إذا نفد صنف أو صار في مشكلة بطلبية؟</summary><p>المستودع بيقدر يخفي الصنف من الكتالوج، والتطبيق بيعرض بدائل حسب المادة الفعالة والعيار. وللمتابعة في تواصل مع المستودع وطلبات إرجاع، وشكاوى بتوصل للإدارة.</p></details>
-</div></div></section>
+    </div>
+  </div>
+</section>
 
 <section class="contact" id="contact" aria-labelledby="contact-h">
-  <div class="wrap contact__in">
-    <h2 id="contact-h">نزوركم في المستودع.</h2>
-    <p class="sec-lede">نشرح فينيق عملياً في زيارة قصيرة ونتفق معكم على طريقة التعاون المناسبة. نعمل حالياً في اللاذقية.</p>
-    <p class="deck-link"><a class="btn btn--plate" href="https://wa.me/963938456457?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A8%D8%AF%D9%8A%20%D8%B9%D8%B1%D8%B6%20%D9%81%D9%8A%D9%86%D9%8A%D9%82%20%D9%84%D9%84%D9%85%D8%B3%D8%AA%D9%88%D8%AF%D8%B9" rel="noopener">اطلب عرض المستودعات</a></p>
-    <div class="phones">
-      <div class="phone">
-        <a class="phone__num" href="tel:+963938456457" dir="ltr">0938456457</a>
-        <a class="btn btn--plate btn--sm" href="https://wa.me/963938456457?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A8%D8%AF%D9%8A%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AB%D8%B1%20%D8%B9%D9%86%20%D9%81%D9%8A%D9%86%D9%8A%D9%82" rel="noopener">راسلنا واتساب</a>
-      </div>
+  <div class="wrap">
+    <h2 id="contact-h">منزورك بالمستودع.</h2>
+    <p class="sec-lede">زيارة قصيرة منشرح فيها فينيق عملياً، ومنتفق على الطريقة اللي بتناسبك. نعمل حالياً في اللاذقية.</p>
+    <div class="contact__acts">
+      <a class="btn btn--navy btn--lg" href="https://wa.me/963938456457?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A8%D8%AF%D9%8A%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AB%D8%B1%20%D8%B9%D9%86%20%D9%81%D9%8A%D9%86%D9%8A%D9%82" rel="noopener">راسلنا واتساب</a>
+      <a class="phone__num" href="tel:+963938456457" dir="ltr">0938456457</a>
     </div>
   </div>
 </section>
@@ -275,6 +333,7 @@
   </div>
 </footer>
 
+<script src="credit.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

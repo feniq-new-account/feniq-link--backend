@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import vm from 'node:vm';
 const load = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const html = load('../index.html');
 const script = load('../app.js');
@@ -24,7 +26,8 @@ test('launch content reflects actual role boundaries and closed launch', () => {
 });
 test('no historical screenshot or brochure markets stale finance flows', () => {
   assert.doesNotMatch(html, /screen-collect\.webp|screen-voice\.webp|screen-accounts\.webp|feniq-warehouses\.pdf/);
-  assert.match(html, /capability-grid/);
+  for (const [, src] of html.matchAll(/src="(img\/[^"]+)"/g)) assert.ok(existsSync(new URL('../' + src, import.meta.url)), src);
+  assert.match(html, /شاشات من نسخة العرض\. الأسماء والأسعار فيها تجريبية/);
 });
 test('mobile navigation is accessible and dismissible', () => {
   assert.match(html, /id="menu-toggle"[^>]*aria-expanded="false"/);
@@ -70,4 +73,25 @@ test('public contact is consistently the approved Syrian number', () => {
   }
   assert.match(html, /0938456457/);
   assert.match(privacy, /0938456457/);
+});
+
+test('credit example splits an order exactly as the server does', () => {
+  const page = vm.createContext({});
+  vm.runInContext(load('../credit.js'), page);
+  const { splitAmount } = createRequire(import.meta.url)('../../backend/src/utils/paymentTerms.js');
+  for (let total = 1000; total <= 50000; total += 500) {
+    for (const parts of [1, 2, 3, 4]) {
+      const shown = [...page.feniqCredit.splitAmount(total, parts)];
+      assert.deepEqual(shown, splitAmount(total, parts), `${total} / ${parts}`);
+      assert.equal(shown.reduce((sum, part) => sum + part, 0), total);
+    }
+  }
+});
+test('credit is presented as the warehouse\'s choice, without interest or lending by Feniq', () => {
+  for (const content of ['بموافقة المستودع', 'بلا فوائد ولا غرامات تأخير', 'نقداً فقط', 'وما بيقدّم قروض', 'فاتورة مثال']) {
+    assert.ok(html.includes(content), content);
+  }
+});
+test('every role tab controls an existing panel', () => {
+  for (const [, id] of html.matchAll(/role="tab" [^>]*aria-controls="([^"]+)"/g)) assert.ok(html.includes(`role="tabpanel" id="${id}"`), id);
 });
