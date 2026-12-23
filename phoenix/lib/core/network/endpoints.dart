@@ -79,6 +79,7 @@ class Endpoints {
   static const String warehouseOrders = '/warehouse/orders';
   static String warehouseOrder(String orderId) => '/warehouse/orders/$orderId';
   static String warehouseOrderAdvance(String orderId) => '/warehouse/orders/$orderId/advance-status';
+  static String warehouseOrderPaymentTerms(String orderId) => '/warehouse/orders/$orderId/payment-terms';
   static String warehouseOrderItems(String orderId) => '/warehouse/orders/$orderId/items';
   // The warehouse's own products, searched a page at a time (the order-edit
   // "add an item" picker - warehouseProduct.routes.js).
@@ -95,6 +96,7 @@ class Endpoints {
   static String warehouseBalance(String pharmacyId) => '/warehouse/balances/$pharmacyId';
   static const String warehousePayments = '/warehouse/payments';
   static const String warehouseSettings = '/warehouse/settings';
+  static const String warehouseCredit = '/warehouse/settings/credit';
   static const String warehouseLoyalty = '/warehouse/settings/loyalty';
   static const String warehouseReturns = '/warehouse/returns';
   static String warehouseReturn(String returnId) => '/warehouse/returns/$returnId';

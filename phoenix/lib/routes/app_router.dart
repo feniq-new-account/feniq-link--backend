@@ -79,6 +79,7 @@ import 'package:feniq/features/warehouse/data/repositories/warehouse_orders_repo
 import 'package:feniq/features/warehouse/presentation/managers/warehouse_accounts_cubit.dart';
 import 'package:feniq/features/warehouse/presentation/managers/warehouse_summary_cubit.dart';
 import 'package:feniq/features/warehouse/presentation/managers/warehouse_loyalty_cubit.dart';
+import 'package:feniq/features/warehouse/presentation/views/warehouse_credit_view.dart';
 import 'package:feniq/features/warehouse/presentation/views/warehouse_loyalty_view.dart';
 import 'package:feniq/features/warehouse/presentation/views/warehouse_feature_preferences_view.dart';
 import 'package:feniq/features/warehouse/data/repositories/warehouse_feature_preferences_repository.dart';
@@ -534,6 +535,14 @@ class AppRouter {
             repository: context.read<WarehouseManagementRepository>(),
             warehouseRole: context.read<AuthCubit>().state.user?.warehouseRole ?? 'legacy')..loadAccess(),
             child: const WarehouseInsightsView())),
+      ),
+      GoRoute(
+        name: RouteNames.warehouseCredit,
+        path: RoutePaths.warehouseCredit,
+        pageBuilder: (context, state) => buildPageTransition(
+          state: state,
+          child: WarehouseCreditView(repository: context.read<WarehouseManagementRepository>()),
+        ),
       ),
       GoRoute(
         name: RouteNames.warehouseLoyalty,

@@ -63,14 +63,14 @@ it('groups original admin destinations without exposing hidden legacy routes', a
   const paths = sidebarLinks();
   for (const path of ['/admin/dashboard','/admin/analytics','/admin/accounts',
     '/admin/commission','/admin/exchange-rate','/admin/catalog',
-    '/admin/features','/admin/maintenance','/admin/app-release']) {
+    '/admin/controls','/admin/features','/admin/maintenance','/admin/app-release']) {
     expect(paths).toContain(path);
   }
   expect(paths).not.toContain('/admin/catalog-duplicates');
   expect(paths).not.toContain('/admin/discount-codes');
-  expect(host.querySelectorAll('.adm-nav-section')).toHaveLength(6);
+  expect(host.querySelectorAll('.adm-nav-section')).toHaveLength(7);
   expect(host.textContent).toContain('المالية');
-  expect(host.querySelector('.adm-topbar-title').textContent).toBe('لوحة التحكم');
+  expect(host.querySelector('.adm-topbar-title').textContent).toBe('الرئيسية');
 });
 
 it('searches Arabic sidebar labels while keeping route links and empty feedback', async () => {

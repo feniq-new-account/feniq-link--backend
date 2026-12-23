@@ -2656,6 +2656,39 @@ class AppLocalizationsAr extends AppLocalizations {
       'سبق البتّ في هذا المرتجع. حدّث الصفحة.';
 
   @override
+  String get warehouseCreditTitle => 'نقداً أو آجل';
+
+  @override
+  String get warehouseCreditIntro =>
+      'أنت من يقرّر: تبيع نقداً فقط، أو تقبل الآجل أيضاً وتحدّد أكبر عدد دفعات أسبوعية.';
+
+  @override
+  String get warehouseCreditCashOnly => 'نقداً فقط';
+
+  @override
+  String get warehouseCreditAllowed => 'يقبل الآجل';
+
+  @override
+  String get warehouseCreditMax => 'أكبر عدد دفعات';
+
+  @override
+  String get warehouseCreditFewer => 'دفعات أقل';
+
+  @override
+  String get warehouseCreditMore => 'دفعات أكثر';
+
+  @override
+  String get warehouseCreditOnHint =>
+      'يختار الصيدلاني عدد الدفعات في السلة حتى هذا الحد، ويبقى لك قبول كل طلب آجل أو تحويله إلى نقدي.';
+
+  @override
+  String get warehouseCreditOffHint =>
+      'لن يظهر خيار الآجل للصيدلاني في السلة. الطلبات الآجلة التي سبق أن قبلتها لا تتغيّر.';
+
+  @override
+  String get warehouseCreditSaved => 'تم الحفظ.';
+
+  @override
   String get warehouseLoyaltyTitle => 'حسم الولاء';
 
   @override
@@ -3137,7 +3170,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get warehouseInsightsAgingMethod =>
-      'تُسوّى الحركات الأقدم أولاً. المرتجع يُنقص فاتورته الأصلية، وإلغاء الدفعة يعيد عمر الدين الأصلي. هذا تقدير للمتابعة؛ الدفعات غير مربوطة بفواتير محددة.';
+      'يُسدَّد الأقدم استحقاقاً أولاً (ودفعات الآجل حسب مواعيدها). المرتجع يُنقص فاتورته الأصلية، وإلغاء الدفعة يعيد عمر الدين الأصلي. هذا تقدير للمتابعة؛ الدفعات غير مربوطة بفواتير محددة.';
 
   @override
   String get warehouseInsightsDailyTable => 'جدول التفاصيل اليومية';
@@ -3797,4 +3830,130 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get invoicePdfGift => 'هدية';
+
+  @override
+  String get paymentMethodTitle => 'طريقة الدفع';
+
+  @override
+  String get paymentCash => 'نقداً';
+
+  @override
+  String get paymentCredit => 'آجل';
+
+  @override
+  String get paymentCashOnly =>
+      'الدفع نقداً عند التسليم (هذا المستودع يبيع نقداً فقط).';
+
+  @override
+  String paymentPartsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دفعة',
+      few: '$count دفعات',
+      two: 'دفعتان',
+      one: 'دفعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String paymentPartNumber(int number) {
+    return 'الدفعة $number';
+  }
+
+  @override
+  String paymentDaysAfterDelivery(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوماً',
+      few: '$days أيام',
+    );
+    return 'بعد $_temp0 من التسليم';
+  }
+
+  @override
+  String get paymentPartPaid => 'مدفوعة';
+
+  @override
+  String get paymentPartLate => 'متأخرة';
+
+  @override
+  String paymentPartRemaining(String amount) {
+    return 'المتبقي $amount';
+  }
+
+  @override
+  String get paymentCreditCartNote =>
+      'الآجل يحتاج موافقة المستودع. قد يقبله أو يطلب الدفع نقداً، وستصلك رسالة بذلك. بلا فوائد ولا غرامات.';
+
+  @override
+  String submitOrderCreditLine(String parts) {
+    return 'الدفع: آجل، $parts. ينتظر موافقة المستودع.';
+  }
+
+  @override
+  String get cartCreditTurnedCash =>
+      'هذا المستودع لم يعد يبيع بالآجل، فصارت سلتك نقداً. راجعها ثم أرسلها إن كان ذلك يناسبك.';
+
+  @override
+  String get paymentStatusRequested => 'بانتظار موافقة المستودع على الآجل.';
+
+  @override
+  String get paymentStatusApproved => 'وافق المستودع على الآجل.';
+
+  @override
+  String get paymentStatusDeclined =>
+      'طلبت الآجل، والمستودع يطلب الدفع نقداً عند التسليم.';
+
+  @override
+  String warehouseCreditRequested(String parts) {
+    return 'الصيدلية تطلب الدفع بالآجل: $parts';
+  }
+
+  @override
+  String warehouseCreditApproved(String parts) {
+    return 'آجل بموافقتكم: $parts';
+  }
+
+  @override
+  String get warehouseCreditDeclined => 'نقداً (حوّلتم طلب الآجل إلى نقدي)';
+
+  @override
+  String get warehouseCreditRiskNote =>
+      'لا يتحرك الطلب قبل جوابكم. الآجل دين على الصيدلية يتابعه المستودع، ومواعيده تبدأ من يوم التسليم.';
+
+  @override
+  String get warehouseApproveCredit => 'موافق على الآجل';
+
+  @override
+  String get warehouseTurnToCash => 'حوّله إلى نقدي';
+
+  @override
+  String get warehouseApproveCreditConfirm =>
+      'ستصل الصيدلية رسالة بالموافقة، ولا يمكن تغيير الجواب بعدها.';
+
+  @override
+  String get warehouseTurnToCashConfirm =>
+      'ستصل الصيدلية رسالة بأن الدفع نقداً، ويمكنها إلغاء الطلب قبل خروجه. لا يمكن تغيير الجواب بعدها.';
+
+  @override
+  String get warehouseCreditRequestBadge => 'يطلب آجل';
+
+  @override
+  String get errorTooManyInstallments =>
+      'المستودع خفّض عدد الدفعات المسموح. اختر عدداً أقل.';
+
+  @override
+  String get errorCreditNotAllowed =>
+      'البيع بالآجل غير مفعّل لهذا المستودع حالياً.';
+
+  @override
+  String get errorPaymentTermsPending =>
+      'الصيدلية طلبت الدفع بالآجل. افتح الطلب واقبل الآجل أو حوّله إلى نقدي أولاً.';
+
+  @override
+  String get errorPaymentTermsDecided =>
+      'لم يعد هذا الطلب ينتظر جواباً على الآجل.';
 }

@@ -570,7 +570,7 @@ export function AdminCatalogPage() {
       </form>
 
       {imageStats && imageStats.total > 0 && (
-        <div className="adm-card" style={{ marginBottom: 12 }}>
+        <div className="adm-card adm-catalog-stats">
           <p>
             {t('admin.catalog.imageStatsLine', {
               withImage: imageStats.withImage,

@@ -42,6 +42,19 @@ class WarehouseOrdersRepositoryImpl implements WarehouseOrdersRepository {
   }
 
   @override
+  Future<WarehouseOrderDetail> decidePaymentTerms(String orderId, {required bool approve}) async {
+    try {
+      final response = await _apiClient.dio.post(
+        Endpoints.warehouseOrderPaymentTerms(orderId),
+        data: {'decision': approve ? 'approve' : 'cash'},
+      );
+      return WarehouseOrderDetail.fromJson(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw ServerFailure.fromDioError(e);
+    }
+  }
+
+  @override
   Future<AdvancedOrderStatus> advance(
     String orderId, {
     String? expectedStatus,

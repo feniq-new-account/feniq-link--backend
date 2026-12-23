@@ -120,6 +120,43 @@ const orderDiscountCodeSchema = new Schema(
   { _id: false }
 );
 
+// How this order is paid (owner decision 2026-12-22; utils/paymentTerms.js).
+// `status` is the warehouse's answer to a credit request and is null on a cash
+// order; a declined request reads method 'cash'. `schedule` is written once,
+// when an approved order is delivered. It says when each part of the order's
+// single ledger charge is due and is never a record of payment: what is paid
+// is always read from the ledger. `dueDate` is a Damascus calendar day.
+const paymentTermsSchema = new Schema(
+  {
+    method: { type: String, enum: ['cash', 'credit'], required: true },
+    installments: { type: Number, min: 1, max: 12, default: 1 },
+    intervalDays: { type: Number, default: 7 },
+    status: { type: String, enum: ['requested', 'approved', 'declined', null], default: null },
+    decidedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    decidedAt: { type: Date, default: null },
+    schedule: {
+      type: [
+        new Schema(
+          {
+            number: { type: Number, required: true },
+            amountSyp: { type: Number, required: true },
+            dueDate: { type: String, required: true },
+            remindedAt: { type: Date, default: null },
+            overdueNotifiedAt: { type: Date, default: null },
+            // Its last notice was skipped because the part was paid by then.
+            passedPaid: { type: Boolean, default: false },
+          },
+          { _id: false }
+        ),
+      ],
+      default: [],
+    },
+    // When the hourly reminder job next has to look at this order.
+    nextCheckAt: { type: Date, default: null },
+  },
+  { _id: false }
+);
+
 const orderSchema = new Schema(
   {
     // Sequential, generated via the counters collection - see counter.model.js.
@@ -253,6 +290,8 @@ const orderSchema = new Schema(
     advertisementDiscountAmount: { type: Number, default: 0 },
     // null on an order placed without a discount code.
     discountCode: { type: orderDiscountCodeSchema, default: null },
+    // null on an order from an app that did not ask (before December 2026).
+    paymentTerms: { type: paymentTermsSchema, default: null },
     notes: { type: String, default: null },
     // Opt-in proof-of-delivery, decided PER ORDER. Seeded at creation from the
     // warehouse's own default (warehouse.requireDeliverySealPhoto), then owned
@@ -330,6 +369,17 @@ orderSchema.index(
 orderSchema.index(
   { pharmacyId: 1, idempotencyKey: 1 },
   { unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } } }
+);
+
+// paymentTerms.service.js's reminder job and the dated parts of an account's
+// orders. Both partial: most orders have no parts.
+orderSchema.index(
+  { 'paymentTerms.nextCheckAt': 1 },
+  { partialFilterExpression: { 'paymentTerms.nextCheckAt': { $type: 'date' } } }
+);
+orderSchema.index(
+  { warehouseId: 1, pharmacyId: 1, 'paymentTerms.status': 1 },
+  { partialFilterExpression: { 'paymentTerms.status': 'approved' } }
 );
 
 orderSchema.index({ createdAt: 1 });

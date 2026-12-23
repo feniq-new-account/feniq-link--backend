@@ -51,8 +51,8 @@ export function AdminManufacturersPage() {
       {isLoading ? (
         <p>{t('common.loading')}</p>
       ) : (
-        <div className="table-scroll">
-          <table className="product-table">
+        <div className="adm-card table-scroll">
+          <table className="adm-table">
             <thead>
               <tr>
                 <th>{t('manufacturers.logo')}</th>

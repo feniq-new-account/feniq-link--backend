@@ -31,7 +31,6 @@ vi.mock('../realtime/useRealtimeSync', () => ({
   useRealtimeSync: () => {},
 }));
 vi.mock('./AdminOperationsOverview', () => ({ AdminOperationsOverview: () => null }));
-vi.mock('../components/FeatureControlCenter', () => ({ FeatureControlCenter: () => null }));
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 let host, root;
@@ -61,11 +60,11 @@ async function render() {
 }
 it('shows only source-backed counts in a clear admin command center with quick shortcuts', async () => {
   await render();
-  expect(host.querySelector('.adm-dashboard-hero h1').textContent).toBe('nav.dashboard');
+  expect(host.querySelector('.adm-dashboard-hero h1').textContent).toBe('adminUx.home');
   const stats = [...host.querySelectorAll('.adm-stat-card .adm-stat-value')].map((node) => node.textContent);
   expect(stats).toEqual(['2','1','1','38']);
   expect(host.querySelector('.adm-dashboard-shortcuts a[href="/admin/commission"]')).not.toBeNull();
-  expect(host.querySelector('.adm-dashboard-shortcuts a[href="/admin/features"]')).not.toBeNull();
+  expect(host.querySelector('.adm-dashboard-shortcuts a[href="/admin/controls"]')).not.toBeNull();
   expect(host.textContent).toContain('Pharmacy A');
   expect(host.textContent).toContain('Pack offer');
   expect(host.querySelector('.adm-dashboard-fx')).not.toBeNull();

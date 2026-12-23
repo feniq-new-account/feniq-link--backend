@@ -44,6 +44,7 @@ class RoutePaths {
   static const String warehouseReturn = '/warehouse/returns/:returnId';
   static const String warehouseAccount = '/warehouse/accounts/:pharmacyId';
   static const String warehouseRep = '/warehouse/reps/:repId';
+  static const String warehouseCredit = '/warehouse/credit';
   static const String warehouseLoyalty = '/warehouse/loyalty';
   static const String warehouseFeaturePreferences = '/warehouse/feature-preferences';
 }

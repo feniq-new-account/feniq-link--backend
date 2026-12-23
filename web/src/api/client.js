@@ -592,6 +592,9 @@ export const api = {
   warehouseOrderDetail: (orderId) => request(`/warehouse/orders/${orderId}`),
   advanceOrderStatus: (orderId, transition) =>
     request(`/warehouse/orders/${orderId}/advance-status`, { method: 'POST', body: transition }),
+  // The answer to a pharmacy's credit request: 'approve', or 'cash' to turn it down.
+  decidePaymentTerms: (orderId, decision) =>
+    request(`/warehouse/orders/${orderId}/payment-terms`, { method: 'POST', body: { decision } }),
   updateOrderItems: (orderId, { addItems, removeItems, updateItems, updatePackages, removePackages }) =>
     request(`/warehouse/orders/${orderId}/items`, {
       method: 'PATCH',
@@ -1149,6 +1152,7 @@ export const api = {
   // `requireDeliverySealPhoto` is optional - omitted keys are left untouched
   // server-side (warehouseSettings.service.js).
   // The warehouse's own loyalty discount: { enabled, tiers: [{ minSyp, discountSyp }] }.
+  updateWarehouseCredit: (body) => request('/warehouse/settings/credit', { method: 'PUT', body }),
   updateWarehouseLoyalty: ({ enabled, tiers, mode, revision }) =>
     request('/warehouse/settings/loyalty', { method: 'PUT', body: { enabled, tiers, mode, revision } }),
   updateWarehouseOrderLimits: ({ minOrderAmountUsd, maxOrderAmountUsd, requireDeliverySealPhoto, rateUsed }) =>

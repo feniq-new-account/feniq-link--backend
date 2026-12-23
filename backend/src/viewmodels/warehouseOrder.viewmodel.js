@@ -1,6 +1,7 @@
 const { serializeOrderDiscountCode } = require('./discountCode.viewmodel');
 const { platformCompensationOf } = require('../services/discountCode.service');
 const { serializePharmacy } = require('./auth.viewmodel');
+const { serializePaymentTerms } = require('./paymentTerms.viewmodel');
 const { FEATURES } = require('../config/features');
 const { collectionOrderFields } = require('./collectionOrder.viewmodel');
 const { shownAutoDeliverAt } = require('../utils/autoDelivery');
@@ -72,6 +73,7 @@ function toWarehouseOrderItem({ order, items, pharmacy, hasReviewed }) {
     orderNumber: order.orderNumber,
     status: order.status,
     finalPrice: order.finalPrice,
+    paymentTerms: serializePaymentTerms(order),
     notes: order.notes,
     createdAt: order.createdAt,
     // On the road: when it is closed as delivered (and charged) on its own if
@@ -92,7 +94,7 @@ function toWarehouseOrdersResponse(rows) {
 // set of existing order fields, not the trimmed list-item shape above.
 // `hasReturn` is deliberately just a boolean (a badge, per the request) -
 // the return's own detail is that feature's own page, not this one's job.
-function toWarehouseOrderDetailResponse({ order, items, pharmacy, hasReturn, hasReviewed }) {
+function toWarehouseOrderDetailResponse({ order, items, pharmacy, hasReturn, hasReviewed, paymentParts }) {
   return {
     order: {
       ...collectionOrderFields(order, { includeCommission: true }),
@@ -118,6 +120,7 @@ function toWarehouseOrderDetailResponse({ order, items, pharmacy, hasReturn, has
       discountCode: serializeOrderDiscountCode(order.discountCode, { forWarehouse: true }),
       platformCompensationSyp: platformCompensationOf(order),
       finalPrice: order.finalPrice,
+      paymentTerms: serializePaymentTerms(order, paymentParts),
       hasReviewed: Boolean(hasReviewed),
       // Money-Flow V2: what the WAREHOUSE actually keeps on this order, once
       // the platform's commission comes off what the pharmacy pays. V1 stored

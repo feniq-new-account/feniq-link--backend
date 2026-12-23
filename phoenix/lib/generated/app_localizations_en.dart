@@ -2660,6 +2660,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'This return was already resolved. Refresh the page.';
 
   @override
+  String get warehouseCreditTitle => 'Cash or credit';
+
+  @override
+  String get warehouseCreditIntro =>
+      'You decide: cash only, or credit too, with the most weekly parts you accept.';
+
+  @override
+  String get warehouseCreditCashOnly => 'Cash only';
+
+  @override
+  String get warehouseCreditAllowed => 'Accepts credit';
+
+  @override
+  String get warehouseCreditMax => 'Most parts';
+
+  @override
+  String get warehouseCreditFewer => 'Fewer parts';
+
+  @override
+  String get warehouseCreditMore => 'More parts';
+
+  @override
+  String get warehouseCreditOnHint =>
+      'The pharmacist picks the number of parts in the cart, up to this limit, and you still accept each credit order or turn it to cash.';
+
+  @override
+  String get warehouseCreditOffHint =>
+      'The cart will not offer credit. Credit orders you already accepted do not change.';
+
+  @override
+  String get warehouseCreditSaved => 'Saved.';
+
+  @override
   String get warehouseLoyaltyTitle => 'Loyalty discount';
 
   @override
@@ -3144,7 +3177,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get warehouseInsightsAgingMethod =>
-      'Oldest debits are settled first. Returns reduce their original invoice; reversing a payment restores its original debt age. This is a monitoring allocation; payments are not invoice-specific.';
+      'Whatever fell due first is settled first (credit parts by their own dates). Returns reduce their original invoice; reversing a payment restores its original debt age. This is a monitoring allocation; payments are not invoice-specific.';
 
   @override
   String get warehouseInsightsDailyTable => 'Daily detail table';
@@ -3804,4 +3837,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invoicePdfGift => 'Gift';
+
+  @override
+  String get paymentMethodTitle => 'Payment';
+
+  @override
+  String get paymentCash => 'Cash';
+
+  @override
+  String get paymentCredit => 'Credit';
+
+  @override
+  String get paymentCashOnly =>
+      'Cash on delivery (this warehouse sells for cash only).';
+
+  @override
+  String paymentPartsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts',
+      one: '1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String paymentPartNumber(int number) {
+    return 'Part $number';
+  }
+
+  @override
+  String paymentDaysAfterDelivery(int days) {
+    return '$days days after delivery';
+  }
+
+  @override
+  String get paymentPartPaid => 'Paid';
+
+  @override
+  String get paymentPartLate => 'Late';
+
+  @override
+  String paymentPartRemaining(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String get paymentCreditCartNote =>
+      'Credit needs the warehouse\'s approval. It may accept or ask for cash, and you will be told. No interest and no late fees.';
+
+  @override
+  String submitOrderCreditLine(String parts) {
+    return 'Payment: credit, $parts. Waits for the warehouse\'s approval.';
+  }
+
+  @override
+  String get cartCreditTurnedCash =>
+      'This warehouse no longer sells on credit, so your cart is now cash. Review it and send it if that suits you.';
+
+  @override
+  String get paymentStatusRequested =>
+      'Waiting for the warehouse to approve the credit.';
+
+  @override
+  String get paymentStatusApproved => 'The warehouse approved the credit.';
+
+  @override
+  String get paymentStatusDeclined =>
+      'You asked for credit; the warehouse asks for cash on delivery.';
+
+  @override
+  String warehouseCreditRequested(String parts) {
+    return 'The pharmacy asks for credit: $parts';
+  }
+
+  @override
+  String warehouseCreditApproved(String parts) {
+    return 'Credit, approved by you: $parts';
+  }
+
+  @override
+  String get warehouseCreditDeclined =>
+      'Cash (you turned the credit request down)';
+
+  @override
+  String get warehouseCreditRiskNote =>
+      'The order waits for your answer. Credit is a debt the warehouse follows up; its dates start on delivery day.';
+
+  @override
+  String get warehouseApproveCredit => 'Approve credit';
+
+  @override
+  String get warehouseTurnToCash => 'Turn to cash';
+
+  @override
+  String get warehouseApproveCreditConfirm =>
+      'The pharmacy will be told it is approved. The answer cannot be changed afterwards.';
+
+  @override
+  String get warehouseTurnToCashConfirm =>
+      'The pharmacy will be told to pay cash and may cancel before it goes out. The answer cannot be changed afterwards.';
+
+  @override
+  String get warehouseCreditRequestBadge => 'Asks for credit';
+
+  @override
+  String get errorTooManyInstallments =>
+      'The warehouse lowered its number of parts. Pick fewer.';
+
+  @override
+  String get errorCreditNotAllowed =>
+      'Credit is not enabled for this warehouse right now.';
+
+  @override
+  String get errorPaymentTermsPending =>
+      'The pharmacy asked for credit. Open the order and approve it or turn it to cash first.';
+
+  @override
+  String get errorPaymentTermsDecided =>
+      'This order is no longer waiting for an answer on credit.';
 }

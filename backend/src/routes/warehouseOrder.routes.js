@@ -21,6 +21,7 @@ router.get('/pipeline', require('../utils/asyncHandler').asyncHandler(async (req
 router.get('/:orderId/invoice', balanceController.invoice);
 router.get('/:id', controller.getDetail);
 router.post('/:id/advance-status', controller.advance);
+router.post('/:id/payment-terms', controller.decidePaymentTerms);
 router.patch('/:id/items', controller.updateItems);
 // Per-order proof-of-delivery toggle - just this one flag on the order.
 router.patch('/:id/delivery-seal', controller.setDeliverySealRequirement);

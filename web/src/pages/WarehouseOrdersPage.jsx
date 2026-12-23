@@ -10,6 +10,7 @@ import { REALTIME_EVENTS, useRealtimeSync } from '../realtime/useRealtimeSync';
 import { displayName } from '../utils/displayName';
 import { formatSyp } from '../utils/currency';
 import { CollectPaymentModal } from '../components/CollectPaymentModal';
+import { PaymentTermsBadge } from '../components/PaymentTermsCard';
 import { useDeliveryCollections } from '../components/DeliveryCollections';
 import { isEditable, mergeAdvancedOrders, nextStatusOf, rememberAdvanced, syncAdvancedWithRows } from './warehouseOrdersList';
 import { formatBusinessDateTime } from '../utils/businessDate';
@@ -162,7 +163,9 @@ export function WarehouseOrdersPage() {
           className={`wh-row-action wh-advance-to-${nextStatusOf(order.status)}`}
           onClick={(event) => {
             event.stopPropagation();
-            if (order.status === 'out_for_delivery' && canRecord) setCollecting(order);
+            // A credit request is answered on the order's page, before it moves on.
+            if (order.paymentTerms?.status === 'requested') openOrder(order);
+            else if (order.status === 'out_for_delivery' && canRecord) setCollecting(order);
             else handleAdvance(order, order.status);
           }}
         >
@@ -186,6 +189,7 @@ export function WarehouseOrdersPage() {
         <CollectPaymentModal
           orderNumber={collecting.orderNumber}
           totalSyp={collecting.netAfterReturnCreditSyp ?? collecting.finalPrice}
+          allowsCredit={collecting.paymentTerms?.status === 'approved' ? true : undefined}
           onChoose={handleCollectChoice}
           onClose={() => setCollecting(null)}
         />
@@ -273,7 +277,8 @@ export function WarehouseOrdersPage() {
                       {order.createdAt ? formatBusinessDateTime(order.createdAt) : ''}
                     </td>
                     <td>
-                      <span className={`status-badge status-${order.status}`}>{statusLabel(order.status)}</span>
+                      <span className={`status-badge status-${order.status}`}>{statusLabel(order.status)}</span>{' '}
+                      <PaymentTermsBadge terms={order.paymentTerms} />
                     </td>
                     <td>{renderActions(order)}</td>
                   </tr>
@@ -299,7 +304,10 @@ export function WarehouseOrdersPage() {
                   <span className="wh-num wh-table-order-num">
                     {t('orders.orderNumber', { number: order.orderNumber })}
                   </span>
-                  <span className={`status-badge status-${order.status}`}>{statusLabel(order.status)}</span>
+                  <span>
+                    <PaymentTermsBadge terms={order.paymentTerms} />{' '}
+                    <span className={`status-badge status-${order.status}`}>{statusLabel(order.status)}</span>
+                  </span>
                 </div>
                 <div className="wh-order-card-pharmacy">
                   {displayName(order.pharmacy?.nameEn, order.pharmacy?.nameAr)}

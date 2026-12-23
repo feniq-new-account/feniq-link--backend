@@ -48,12 +48,13 @@
     "closeNavigation": "Close navigation",
     "noNavigationResults": "No matching sections. Try another search.",
     "sections": {
-      "overview": "Overview & analytics",
-      "operations": "Accounts & operations",
-      "promotion": "Promotions & ads",
-      "catalog": "Products & catalog",
+      "overview": "Daily follow-up",
+      "pharmacies": "Pharmacies and accounts",
+      "warehouses": "Warehouses and delivery",
+      "promotion": "Offers and ads",
+      "catalog": "Medicines and items",
       "finance": "Finance",
-      "system": "System & settings"
+      "system": "System"
     },
     "commandCenter": "Feniq command center",
     "dashboardSubtitle": "Review pending work, recent queues and essential admin shortcuts in one place.",
@@ -66,7 +67,10 @@
     "recentQueues": "Recently pending items",
     "queueHint": "A preview of recent items. Open the relevant section to make decisions.",
     "platformTools": "Platform health and features",
-    "platformToolsHint": "Operational overview and feature switches using the existing administration tools."
+    "platformToolsHint": "Operational overview and feature switches using the existing administration tools.",
+    "home": "Home",
+    "featuresAdvanced": "Warehouse bundles and rights",
+    "accountMenu": "Account options"
   },
   "nav": {
     "accountingDashboard": "Accounting dashboard",
@@ -921,6 +925,17 @@
     }
   },
   "warehouseSettings": {
+    "credit": {
+      "title": "Cash or credit",
+      "intro": "You decide: cash only, or credit too, with the most weekly parts you accept.",
+      "maxLabel": "Most parts",
+      "parts_one": "1 part",
+      "parts_other": "{{count}} parts",
+      "onHint": "The pharmacist picks the number of parts in the cart, up to this limit, and you still accept each credit order or turn it to cash.",
+      "offHint": "The cart will not offer credit. Credit orders you already accepted do not change.",
+      "save": "Save",
+      "saved": "Saved."
+    },
     "orderLimitsTitle": "Order limits",
     "orderLimitsHint": "Set the smallest and largest order pharmacies may place from you. Leave a field empty for no limit.",
     "minLabel": "Minimum order (SYP)",
@@ -1557,6 +1572,18 @@
   "payments": {
     "unknown": "The result is not confirmed. The payment may have been recorded; retry with the same details to confirm it without a duplicate."
   },
+  "warehouseCredit": {
+    "title": "Cash or credit per warehouse",
+    "help": "Record each warehouse owner's choice here: cash only, or credit too. With credit on, the pharmacist can choose credit in the cart, in weekly parts up to the limit the warehouse sets, and the warehouse still accepts each credit order or turns it to cash. Turning it off hides the choice in the cart; credit orders already accepted do not change.",
+    "cashOnly": "Cash only",
+    "creditToo": "Accepts credit",
+    "choiceFor": "How {{name}} is paid",
+    "inactive": "Inactive",
+    "confirmOn": "Did the owner of {{name}} choose to accept credit? Pharmacies will see the credit choice.",
+    "confirmOff": "Did the owner of {{name}} choose cash only? Pharmacies will no longer see the credit choice.",
+    "nowOn": "{{name}} now accepts credit.",
+    "nowOff": "{{name}} is now cash only."
+  },
   "warehouseAccess": {
     "creditTitle": "Credit",
     "creditLabel": "This warehouse sells on credit",
@@ -1704,7 +1731,7 @@
     "asOf": "Updated:",
     "damascus": "Damascus time",
     "aging": "Receivable age — days",
-    "agingMethod": "Oldest debits are settled first. Returns reduce their original invoice; reversing a payment restores its original debt age. This is a monitoring allocation; payments are not invoice-specific.",
+    "agingMethod": "Whatever fell due first is settled first (credit parts by their own dates). Returns reduce their original invoice; reversing a payment restores its original debt age. This is a monitoring allocation; payments are not invoice-specific.",
     "dailyTable": "Daily detail table",
     "date": "Date",
     "pharmacy": "Pharmacy",
@@ -2184,6 +2211,7 @@
     "nextInvoices": "Next invoices",
     "nextEvents": "Next entries",
     "noInvoices": "No matching invoices.",
+    "invoiceOrderHint": "Here collections go to invoices by invoice date (oldest first) to work out commission, while credit parts on the order page go by their due dates. One order's remainder can differ between the two; the total debt is the same.",
     "noEvents": "No entries in this period.",
     "reasons": "Figures include signed corrections. Negative amounts reduce accrual and are not new cash receipts.",
     "outsideDeliveryPeriod": "Period movements for invoices delivered in another period",
@@ -2316,5 +2344,78 @@
       "CUSTODY_SOURCE_LIMIT_EXCEEDED": "Source limit exceeded. Verified sources required; net approval blocked.",
       "CUSTODY_MISSING_CUSTODY": "Missing custody. Verified sources required; net approval blocked."
     }
+  },
+  "paymentTerms": {
+    "title": "Payment",
+    "cash": "Cash",
+    "requested": "The pharmacy asks for credit: {{parts}}",
+    "approved": "Credit, approved by you: {{parts}}",
+    "declined": "Cash (you turned the credit request down)",
+    "parts_one": "1 part",
+    "parts_other": "{{count}} parts",
+    "part": "Part {{number}}",
+    "daysAfterDelivery_one": "1 day after delivery",
+    "daysAfterDelivery_other": "{{count}} days after delivery",
+    "paid": "Paid",
+    "late": "Late · {{amount}} left",
+    "left": "{{amount}} left",
+    "riskNote": "The order waits for your answer. Credit is a debt the warehouse follows up; its dates start on delivery day.",
+    "approve": "Approve credit",
+    "toCash": "Turn to cash",
+    "confirm_approve": "Approve the credit? The pharmacy will be told, and the answer cannot be changed afterwards.",
+    "confirm_cash": "Turn this order to cash? The pharmacy will be told and may cancel before it goes out. The answer cannot be changed afterwards.",
+    "badgeRequested": "Asks for credit",
+    "badgeCredit": "Credit",
+    "answerFirst": "Answer the credit request first so the order can move on."
+  },
+  "switchboard": {
+    "title": "On/off switches",
+    "help": "Every on/off choice in one place. Tap a switch and the change is saved at once.",
+    "on": "ON",
+    "off": "OFF",
+    "tabs": {
+      "general": "General",
+      "features": "Features",
+      "credit": "Cash / credit"
+    },
+    "confirmOff": "Turn off “{{name}}”?",
+    "nowOn": "“{{name}}” is on.",
+    "nowOff": "“{{name}}” is off.",
+    "more": "Other settings",
+    "ordering": {
+      "title": "Accept orders",
+      "text": "When off, pharmacies can still browse but cannot send new orders."
+    },
+    "approval": {
+      "title": "Approve new pharmacies",
+      "text": "When on, a pharmacy whose name does not match the syndicate list waits for you.",
+      "waiting": "Waiting for you now: {{count}}. Turning this off accepts them all."
+    },
+    "pilot": {
+      "title": "Notice bar at the top of the app",
+      "text": "A fixed line shown on every app page."
+    },
+    "featuresHelp": "These switches apply to every warehouse. For one warehouse, open its page under warehouses and subscriptions.",
+    "groups": {
+      "sales": "Customers and sales",
+      "field": "Reps and delivery",
+      "reports": "Follow-up and reports",
+      "accounts": "Accounting and owner app",
+      "other": "Other features"
+    },
+    "featureText": {
+      "loyalty": "A pharmacy discount by the tiers the warehouse sets.",
+      "mutualRatings": "Pharmacies rate warehouses and warehouses rate pharmacies.",
+      "repTracking": "Recording and following rep visits.",
+      "deliverySchedule": "Organising delivery times.",
+      "salesReports": "Wider sales reports for the warehouse.",
+      "ownerInsights": "Performance figures for the warehouse owner.",
+      "ownerAlerts": "Alerts inside the owner's panel.",
+      "overdueReceivables": "The list of debts past their due date.",
+      "inactivePharmacies": "Pharmacies that stopped ordering.",
+      "accounting": "Its advanced scope is awaiting approval. Basic accounting is not affected.",
+      "ownerMobileAccess": "The owner's right to use the mobile app."
+    },
+    "creditHelp": "Choose for each warehouse: cash only, or credit in parts too. Credit orders already accepted do not change."
   }
 }

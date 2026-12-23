@@ -1,3 +1,5 @@
+import 'package:feniq/features/cart/data/models/payment_terms.dart';
+
 /// What the cart costs right now, as the server quoted it
 /// (POST /discount-codes/preview). Every figure is whole lira, priced by the
 /// same code the order itself is charged with, so the cart's summary lines add
@@ -28,6 +30,7 @@ class CartQuote {
     this.discountSyp = 0,
     required this.finalSyp,
     this.usdToSyp,
+    this.paymentOptions,
   });
 
   /// The discount code as the server stores it (upper case), or null when the
@@ -65,6 +68,10 @@ class CartQuote {
   /// were converted with, so it is what the order sends as rateUsed.
   final double? usdToSyp;
 
+  /// Cash or credit in parts, as this warehouse offers it on this total. Null
+  /// from a server that does not know the choice.
+  final PaymentOptions? paymentOptions;
+
   bool get hasCode => code != null;
 
   static int _int(Object? value) => (value as num?)?.round() ?? 0;
@@ -90,6 +97,7 @@ class CartQuote {
       discountSyp: _int(totals['discountSyp']),
       finalSyp: _int(totals['finalSyp']),
       usdToSyp: (totals['usdToSyp'] as num?)?.toDouble(),
+      paymentOptions: PaymentOptions.fromJson(json['paymentOptions']),
     );
   }
 }

@@ -460,11 +460,22 @@ class WarehouseManagementRepositoryImpl
   }
 
   @override
-  Future<bool> getAllowsCredit() async {
-    final data = await _run((dio) => dio.get(Endpoints.warehouseSettings));
-    final settings = data['settings'];
-    return settings is Map && settings['allowsCredit'] == true;
-  }
+  Future<bool> getAllowsCredit() async => (await getCredit()).allowed;
+
+  @override
+  Future<WarehouseCredit> getCredit() async =>
+      WarehouseCredit.fromSettingsJson(await _run((dio) => dio.get(Endpoints.warehouseSettings)));
+
+  @override
+  Future<WarehouseCredit> updateCredit({required bool allowed, required int maxInstallments}) async =>
+      WarehouseCredit.fromSettingsJson(
+        await _run(
+          (dio) => dio.put(
+            Endpoints.warehouseCredit,
+            data: {'allowsCredit': allowed, 'maxInstallments': maxInstallments},
+          ),
+        ),
+      );
 
   @override
   Future<WarehouseLoyalty> getLoyalty() async =>

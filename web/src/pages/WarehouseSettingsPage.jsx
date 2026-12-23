@@ -8,6 +8,7 @@ import { RateChangedNotice } from '../components/RateChangedNotice';
 import { sypFromUsd } from '../utils/currency';
 import { submitWithRateCheck, withRateUsed } from '../utils/exchangeRate';
 import { FEATURES } from '../config/features';
+import { CreditSettingsCard } from '../components/CreditSettingsCard';
 import { LoyaltySettingsCard } from '../components/LoyaltySettingsCard';
 import { FeaturePreferencesCard } from '../components/FeaturePreferencesCard';
 
@@ -169,6 +170,7 @@ export function WarehouseSettingsPage() {
       <div className="wh-page-head">
         <h1>{t('nav.settings')}</h1>
       </div>
+      <CreditSettingsCard />
 
       {isLoading ? (
         <p className="hint">{t('common.loading')}</p>

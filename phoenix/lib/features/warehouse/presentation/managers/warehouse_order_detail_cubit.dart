@@ -168,6 +168,8 @@ class WarehouseOrderDetailCubit extends Cubit<WarehouseOrderDetailState> {
           order: order.withStatus(result.status, result.statusHistory, autoDeliverAt: result.autoDeliverAt),
         ),
       );
+      // Delivered on credit: the parts have their dates now.
+      if (result.status == 'delivered' && order.paymentTerms?.isApproved == true) await load();
       return true;
     } on Failure catch (f) {
       if (isClosed) return false;
@@ -178,6 +180,30 @@ class WarehouseOrderDetailCubit extends Cubit<WarehouseOrderDetailState> {
           actionErrorCode: f.code,
         ),
       );
+      return false;
+    }
+  }
+
+  /// Accepts the pharmacy's credit request, or turns the order to cash.
+  Future<bool> decidePaymentTerms({required bool approve}) async {
+    if (state.order?.paymentTerms?.isRequested != true || state.isActing) return false;
+    emit(state.copyWith(isActing: true, clearActionError: true));
+    try {
+      final updated = await _repository.decidePaymentTerms(orderId, approve: approve);
+      if (isClosed) return true;
+      emit(state.copyWith(isActing: false, order: updated));
+      return true;
+    } on Failure catch (f) {
+      if (isClosed) return false;
+      emit(
+        state.copyWith(
+          isActing: false,
+          actionErrorMessage: f.errMessage,
+          actionErrorCode: f.code,
+        ),
+      );
+      // Someone else answered it, or the pharmacy cancelled: show that.
+      if (f.code == 'PAYMENT_TERMS_ALREADY_DECIDED') await load();
       return false;
     }
   }

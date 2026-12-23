@@ -1,9 +1,10 @@
 const { serializeProductWithOffer } = require('./product.viewmodel');
 const { collectionOrderFields } = require('./collectionOrder.viewmodel');
 const { serializeOrderDiscountCode } = require('./discountCode.viewmodel');
+const { serializePaymentTerms } = require('./paymentTerms.viewmodel');
 const { FEATURES } = require('../config/features');
 
-function serializeOrder(order) {
+function serializeOrder(order, paymentParts = []) {
   return {
     ...collectionOrderFields(order),
     id: order._id,
@@ -26,6 +27,7 @@ function serializeOrder(order) {
     loyaltyDiscountAmount: order.loyaltyDiscountAmount ?? 0,
     creditUsedSyp: order.creditUsedSyp ?? 0,
     finalPrice: order.finalPrice,
+    paymentTerms: serializePaymentTerms(order, paymentParts),
     notes: order.notes,
     warehouseId: order.warehouseId,
   };
@@ -89,11 +91,12 @@ function toOrderDetailResponse(
   items = [],
   returnRequest = null,
   myReview = null,
-  complaints = []
+  complaints = [],
+  paymentParts = []
 ) {
   return {
     order: {
-      ...serializeOrder(order),
+      ...serializeOrder(order, paymentParts),
       cancelReason: order.cancelReason,
       warehouseNameAr: warehouse.nameAr,
       warehouseNameEn: warehouse.nameEn,

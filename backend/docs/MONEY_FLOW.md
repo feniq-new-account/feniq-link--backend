@@ -285,6 +285,7 @@ counterpart.
 | `GET` | `/warehouse/settlement?from=&to=` | warehouse — commission owed, net |
 | `GET` | `/warehouse/returns/:id/credit-preview` | warehouse — read-only |
 | `POST` | `/warehouse/returns/:id/approve` | warehouse — posts the credit |
+| `POST` | `/warehouse/orders/:id/payment-terms` | warehouse — answers a credit request: `approve` or `cash` |
 | `GET` | `/warehouse/orders/:id/invoice` | warehouse — includes commission/net |
 | `GET` | `/pharmacy/debts` | pharmacy — debt / credit / net + accounts |
 | `GET` | `/pharmacy/debts/:warehouseId` | pharmacy — statement |
@@ -510,3 +511,40 @@ balances, migration adjustments and manual debit corrections without an original
 invoice date are reported as `unknownAgeSyp`, not guessed into overdue bands.
 Dated bands plus that unknown amount equal total debt; held account credit is
 separate. This view never edits entries, allocation history or account balances.
+
+## 13. Cash, or credit in weekly parts (2026-12-22, 2026-12-23)
+
+The pharmacy chooses in the cart: cash, or credit in weekly parts. The warehouse
+decides whether it sells on credit at all (`allowsCredit`) and the most parts it
+offers (`creditMaxInstallments`, 1 to 12, 3 until it chooses), from the dashboard
+or the manager's app (`PUT /warehouse/settings/credit`, owner or accountant,
+audited as `credit.changed`). A change never touches an order already approved;
+a lower number leaves waiting requests as they were sent, and switching credit
+off leaves them only the turn to cash. Each
+request waits for that warehouse, which approves it or turns the order to cash.
+Until then the order cannot move on (`PAYMENT_TERMS_PENDING`). An app that sends
+no choice places the order exactly as before (`paymentTerms` stays null).
+
+- **Parts never touch the ledger.** Delivery still posts one `charge` for the
+  whole order. The parts (`order.paymentTerms.schedule`) only say when each piece
+  of it falls due: 7, 14, 21... Damascus days after delivery. No interest, no
+  late fee.
+- They are cut from the final price at delivery, so an edit before that is
+  included, and they add up to it exactly: 100,000 in three is 33,400 + 33,300 +
+  33,300 (`utils/paymentTerms.js`).
+- What is paid of a part is always read off the ledger, never stored. Payments
+  stay account-level and settle whatever fell due first; a return and its applied
+  credit come off their own order first (`settleAccount` in
+  `utils/receivableAging.js`). The aging report uses the same reading, so a part
+  is overdue once its own day has passed, and an order without parts keeps the
+  report's day limit.
+- On `collection_v2`, commission is still worked out by invoice date
+  (`allocateFromEntries`), not by due date. With two credit orders open at once,
+  one order's remainder can differ between the collections table and its parts;
+  the account's total debt cannot. Changing that would change when commission
+  accrues, so it is the owner's decision.
+- `services/paymentTerms.service.js` reminds the pharmacy the day before a part
+  falls due and tells the warehouse when one is late. Each notice is claimed on
+  the order before it is sent, so two servers cannot both send it. A
+  notice skipped because the part was paid becomes due again if that payment is
+  reversed.

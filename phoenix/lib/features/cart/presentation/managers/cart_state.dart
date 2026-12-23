@@ -17,6 +17,7 @@ class CartState {
     this.errorCode,
     this.errorDetails,
     this.discountCode,
+    this.creditInstallments,
     this.quote,
     this.isQuoting = false,
     this.isQuoteStale = false,
@@ -97,6 +98,19 @@ class CartState {
   // off (DISCOUNT_CODE_EXPIRED...), shown under the field. Separate from
   // errorCode above, which drives the submit dialogs, and from quoteErrorCode.
   final String? discountCodeErrorCode;
+
+  // Credit in this many weekly parts, or null for cash. Goes to the server with
+  // the order, so changing it is an edit like any other and drops
+  // pendingIdempotencyKey. The amounts of each plan come with the quote.
+  final int? creditInstallments;
+
+  /// The payment choice as the order sends it. Cash is named only where the
+  /// warehouse offered credit, so the choice was really made.
+  Map<String, dynamic>? get paymentTermsToSend => creditInstallments != null
+      ? {'method': 'credit', 'installments': creditInstallments}
+      : quote?.paymentOptions?.creditAllowed == true
+      ? const {'method': 'cash'}
+      : null;
 
   bool get hasDiscountCode => discountCode != null;
 
@@ -251,6 +265,8 @@ class CartState {
     bool clearQuoteError = false,
     String? discountCode,
     bool clearDiscountCode = false,
+    int? creditInstallments,
+    bool clearCredit = false,
     String? discountCodeErrorCode,
     bool clearDiscountCodeError = false,
     Map<String, CartState>? otherCarts,
@@ -277,6 +293,7 @@ class CartState {
       isQuoteStale: isQuoteStale ?? this.isQuoteStale,
       quoteErrorCode: clearQuoteError ? null : (quoteErrorCode ?? this.quoteErrorCode),
       discountCode: clearDiscountCode ? null : (discountCode ?? this.discountCode),
+      creditInstallments: clearCredit ? null : (creditInstallments ?? this.creditInstallments),
       discountCodeErrorCode: clearDiscountCodeError
           ? null
           : (discountCodeErrorCode ?? this.discountCodeErrorCode),

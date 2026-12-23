@@ -34,6 +34,8 @@ const { emitToWarehouse, EVENTS } = require('../realtime');
 const { FEATURES } = require('../config/features');
 const pharmacyCredit = require('./pharmacyCredit.service');
 const monthlyLoyalty = require('./monthlyLoyalty.service');
+const paymentTerms = require('./paymentTerms.service');
+const { buildSchedule, nextCheckAt } = require('../utils/paymentTerms');
 
 // Section 7/13b: the warehouse only ever moves an order forward, one stage at
 // a time - no skipping, no picking an arbitrary status. Three stages, one
@@ -95,7 +97,7 @@ async function listOrdersForWarehouse(
   // the join key. Never saved - advanceOrderStatus / updateOrderItems each
   // re-load the order themselves.
   const orders = await Order.find(filter)
-    .select('orderNumber status finalPrice notes createdAt pharmacyId commissionEngine returnCreditReservedSyp statusHistory requiresDeliverySealPhoto deliverySealPhoto')
+    .select('orderNumber status finalPrice paymentTerms notes createdAt pharmacyId commissionEngine returnCreditReservedSyp statusHistory requiresDeliverySealPhoto deliverySealPhoto')
     .sort({ orderNumber: newestFirst ? -1 : 1 })
     .limit(limit + 1);
   const hasMore = orders.length > limit;
@@ -169,6 +171,7 @@ async function advanceOrderStatus(orderId, warehouseId, userId, transition = {})
       'ORDER_NOT_ADVANCEABLE'
     );
   }
+  paymentTerms.assertTermsDecided(order);
 
   // Section: optional proof-of-delivery, decided PER ORDER
   // (order.requiresDeliverySealPhoto - seeded from the warehouse default at
@@ -293,6 +296,12 @@ async function deliverOrder(order, { userId, note = null }) {
       { order: moved, userId, deliveredAt: now, account },
       session
     );
+    // Approved credit: the parts are fixed now, from what was just charged and
+    // the day it was delivered. The charge itself is one entry, as always.
+    if (moved.paymentTerms?.status === 'approved' && moved.finalPrice > 0) {
+      moved.paymentTerms.schedule = buildSchedule(moved.finalPrice, moved.paymentTerms, now);
+      moved.paymentTerms.nextCheckAt = nextCheckAt(moved.paymentTerms.schedule);
+    }
     // postChargeForDelivery sets invoiceNumber / deliveredAt / chargeEntryId.
     await moved.save({ session });
     await orderLedger.auditDelivery({ order: moved, entry, userId, alreadyPosted }, session);
@@ -351,7 +360,7 @@ async function getOrderDetailForWarehouse(orderId, warehouseId, session = null) 
   // toWarehouseOrderDetailResponse reads exactly these order fields.
   const order = await Order.findOne({ _id: orderId, warehouseId })
     .select(
-      'orderNumber status totalPrice discountAmount commissionAmount commissionEngine collectionCommission returnCreditReservedSyp advertisementId advertisementDiscountAmount orderPackageGroups discountCode finalPrice repCommission loyaltyDiscountAmount creditUsedSyp notes cancelReason createdAt statusHistory pharmacyId requiresDeliverySealPhoto deliverySealPhoto deliverySealConfirmedAt deliveryEstimate deliveryRevision'
+      'orderNumber status totalPrice discountAmount commissionAmount commissionEngine collectionCommission returnCreditReservedSyp advertisementId advertisementDiscountAmount orderPackageGroups discountCode finalPrice paymentTerms repCommission loyaltyDiscountAmount creditUsedSyp notes cancelReason createdAt statusHistory pharmacyId warehouseId requiresDeliverySealPhoto deliverySealPhoto deliverySealConfirmedAt deliveryEstimate deliveryRevision'
     ).session(session);
   if (!order) {
     throw ApiError.notFound('Order not found.', 'ORDER_NOT_FOUND');
@@ -378,7 +387,9 @@ async function getOrderDetailForWarehouse(orderId, warehouseId, session = null) 
     ? await Review.exists({ orderId: order._id, reviewerType: 'warehouse' }).session(session)
     : null;
 
-  return { order, items, pharmacy, hasReturn: Boolean(returnRequest), hasReviewed: Boolean(review) };
+  const paymentParts = await paymentTerms.partsOf(order, { session });
+
+  return { order, items, pharmacy, hasReturn: Boolean(returnRequest), hasReviewed: Boolean(review), paymentParts };
 }
 
 const ORDER_ITEMS_EDITED_NOTE = 'تم تعديل أصناف الطلب من قبل المستودع';

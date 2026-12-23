@@ -31,7 +31,9 @@ import 'package:feniq/core/widgets/name_text.dart';
 import 'package:feniq/core/widgets/quantity_stepper.dart';
 import 'package:feniq/core/widgets/status_badge.dart';
 import 'package:feniq/core/utils/whatsapp_launcher.dart';
+import 'package:feniq/features/cart/data/models/payment_terms.dart';
 import 'package:feniq/features/cart/presentation/utils/order_status_label.dart';
+import 'package:feniq/features/cart/presentation/widgets/payment_parts_list.dart';
 import 'package:feniq/features/rep/presentation/managers/rep_load_status.dart';
 import 'package:feniq/features/warehouse/data/models/warehouse_order_models.dart';
 import 'package:feniq/features/warehouse/presentation/managers/warehouse_order_detail_cubit.dart';
@@ -62,7 +64,8 @@ class WarehouseOrderDetailView extends StatelessWidget {
       context,
       orderNumber: order.orderNumber,
       totalSyp: order.finalPrice,
-      allowsCredit: payments.getAllowsCredit(),
+      // Agreed credit is collected later whatever the warehouse's setting is now.
+      allowsCredit: order.paymentTerms?.isApproved == true ? Future.value(true) : payments.getAllowsCredit(),
     );
     if (collected == null) return;
     var message = l10n.warehouseOrderAdvanced(order.orderNumber, orderStatusLabel(l10n, 'delivered'));
@@ -223,6 +226,10 @@ class WarehouseOrderDetailView extends StatelessWidget {
           _itemsCard(context, state, order),
           const SizedBox(height: AppSizes.spacingMedium),
           _moneyCard(context, order),
+          if (order.paymentTerms != null) ...[
+            const SizedBox(height: AppSizes.spacingMedium),
+            _paymentTermsCard(context, state, order, order.paymentTerms!),
+          ],
           if (order.notes != null) ...[
             const SizedBox(height: AppSizes.spacingMedium),
             _section(context, l10n.warehouseSectionNotes, [Text(order.notes!)]),
@@ -563,6 +570,68 @@ class WarehouseOrderDetailView extends StatelessWidget {
     ]);
   }
 
+  // Cash, or the credit the pharmacy asked for - which waits here for an
+  // answer before the order can move on.
+  Widget _paymentTermsCard(
+    BuildContext context,
+    WarehouseOrderDetailState state,
+    WarehouseOrderDetail order,
+    PaymentTerms terms,
+  ) {
+    final l10n = context.l10n;
+    final parts = l10n.paymentPartsCount(terms.installments);
+    final waiting = terms.isRequested && order.isEditable;
+    return _section(context, l10n.paymentMethodTitle, [
+      Text(switch (terms.status) {
+        'requested' => l10n.warehouseCreditRequested(parts),
+        'approved' => l10n.warehouseCreditApproved(parts),
+        'declined' => l10n.warehouseCreditDeclined,
+        _ => l10n.paymentCash,
+      }, style: context.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+      if (terms.parts.isNotEmpty) ...[
+        const SizedBox(height: AppSizes.spacingSmall),
+        PaymentPartsList(parts: terms.parts),
+      ],
+      if (waiting) ...[
+        const SizedBox(height: AppSizes.spacingSmall),
+        Text(
+          l10n.warehouseCreditRiskNote,
+          style: context.textTheme.bodySmall?.copyWith(color: AppColors.textSecondaryOf(context)),
+        ),
+        const SizedBox(height: AppSizes.spacingSmall),
+        Wrap(
+          spacing: AppSizes.spacingSmall,
+          runSpacing: AppSizes.spacingSmall,
+          children: [
+            FilledButton(
+              key: const Key('approveCredit'),
+              onPressed: state.isActing || state.isEditing ? null : () => _confirmTerms(context, approve: true),
+              child: Text(l10n.warehouseApproveCredit),
+            ),
+            OutlinedButton(
+              key: const Key('turnToCash'),
+              onPressed: state.isActing || state.isEditing ? null : () => _confirmTerms(context, approve: false),
+              child: Text(l10n.warehouseTurnToCash),
+            ),
+          ],
+        ),
+      ],
+    ]);
+  }
+
+  void _confirmTerms(BuildContext context, {required bool approve}) {
+    final l10n = context.l10n;
+    final cubit = context.read<WarehouseOrderDetailCubit>();
+    final label = approve ? l10n.warehouseApproveCredit : l10n.warehouseTurnToCash;
+    AppDialog.show(
+      context: context,
+      title: label,
+      content: approve ? l10n.warehouseApproveCreditConfirm : l10n.warehouseTurnToCashConfirm,
+      actionLabel: label,
+      onAction: () => cubit.decidePaymentTerms(approve: approve),
+    );
+  }
+
   Widget _historyCard(BuildContext context, WarehouseOrderDetail order) {
     final l10n = context.l10n;
     final muted = context.textTheme.bodySmall?.copyWith(color: AppColors.textSecondaryOf(context));
@@ -613,7 +682,10 @@ class WarehouseOrderDetailView extends StatelessWidget {
         if (advanceLabel != null)
           FilledButton(
             // Delivered waits for the pharmacy's seal photo when the order asks for one.
-            onPressed: busy || order.isWaitingForSealPhoto ? null : () => _confirmAdvance(context, order),
+            // A credit request waits for its answer first (the card above).
+            onPressed: busy || order.isWaitingForSealPhoto || order.paymentTerms?.isRequested == true
+                ? null
+                : () => _confirmAdvance(context, order),
             child: spinnerOr(advanceLabel),
           ),
       ];

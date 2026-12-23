@@ -4508,6 +4508,66 @@ abstract class AppLocalizations {
   /// **'This return was already resolved. Refresh the page.'**
   String get errorReturnAlreadyResolved;
 
+  /// No description provided for @warehouseCreditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash or credit'**
+  String get warehouseCreditTitle;
+
+  /// No description provided for @warehouseCreditIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You decide: cash only, or credit too, with the most weekly parts you accept.'**
+  String get warehouseCreditIntro;
+
+  /// No description provided for @warehouseCreditCashOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash only'**
+  String get warehouseCreditCashOnly;
+
+  /// No description provided for @warehouseCreditAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepts credit'**
+  String get warehouseCreditAllowed;
+
+  /// No description provided for @warehouseCreditMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Most parts'**
+  String get warehouseCreditMax;
+
+  /// No description provided for @warehouseCreditFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer parts'**
+  String get warehouseCreditFewer;
+
+  /// No description provided for @warehouseCreditMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More parts'**
+  String get warehouseCreditMore;
+
+  /// No description provided for @warehouseCreditOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The pharmacist picks the number of parts in the cart, up to this limit, and you still accept each credit order or turn it to cash.'**
+  String get warehouseCreditOnHint;
+
+  /// No description provided for @warehouseCreditOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The cart will not offer credit. Credit orders you already accepted do not change.'**
+  String get warehouseCreditOffHint;
+
+  /// No description provided for @warehouseCreditSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get warehouseCreditSaved;
+
   /// No description provided for @warehouseLoyaltyTitle.
   ///
   /// In en, this message translates to:
@@ -5303,7 +5363,7 @@ abstract class AppLocalizations {
   /// No description provided for @warehouseInsightsAgingMethod.
   ///
   /// In en, this message translates to:
-  /// **'Oldest debits are settled first. Returns reduce their original invoice; reversing a payment restores its original debt age. This is a monitoring allocation; payments are not invoice-specific.'**
+  /// **'Whatever fell due first is settled first (credit parts by their own dates). Returns reduce their original invoice; reversing a payment restores its original debt age. This is a monitoring allocation; payments are not invoice-specific.'**
   String get warehouseInsightsAgingMethod;
 
   /// No description provided for @warehouseInsightsDailyTable.
@@ -6451,6 +6511,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gift'**
   String get invoicePdfGift;
+
+  /// No description provided for @paymentMethodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get paymentMethodTitle;
+
+  /// No description provided for @paymentCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get paymentCash;
+
+  /// No description provided for @paymentCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get paymentCredit;
+
+  /// No description provided for @paymentCashOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash on delivery (this warehouse sells for cash only).'**
+  String get paymentCashOnly;
+
+  /// No description provided for @paymentPartsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 part} other{{count} parts}}'**
+  String paymentPartsCount(int count);
+
+  /// No description provided for @paymentPartNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {number}'**
+  String paymentPartNumber(int number);
+
+  /// No description provided for @paymentDaysAfterDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days after delivery'**
+  String paymentDaysAfterDelivery(int days);
+
+  /// No description provided for @paymentPartPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paymentPartPaid;
+
+  /// No description provided for @paymentPartLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get paymentPartLate;
+
+  /// No description provided for @paymentPartRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String paymentPartRemaining(String amount);
+
+  /// No description provided for @paymentCreditCartNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit needs the warehouse\'s approval. It may accept or ask for cash, and you will be told. No interest and no late fees.'**
+  String get paymentCreditCartNote;
+
+  /// No description provided for @submitOrderCreditLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment: credit, {parts}. Waits for the warehouse\'s approval.'**
+  String submitOrderCreditLine(String parts);
+
+  /// No description provided for @cartCreditTurnedCash.
+  ///
+  /// In en, this message translates to:
+  /// **'This warehouse no longer sells on credit, so your cart is now cash. Review it and send it if that suits you.'**
+  String get cartCreditTurnedCash;
+
+  /// No description provided for @paymentStatusRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the warehouse to approve the credit.'**
+  String get paymentStatusRequested;
+
+  /// No description provided for @paymentStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'The warehouse approved the credit.'**
+  String get paymentStatusApproved;
+
+  /// No description provided for @paymentStatusDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked for credit; the warehouse asks for cash on delivery.'**
+  String get paymentStatusDeclined;
+
+  /// No description provided for @warehouseCreditRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'The pharmacy asks for credit: {parts}'**
+  String warehouseCreditRequested(String parts);
+
+  /// No description provided for @warehouseCreditApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit, approved by you: {parts}'**
+  String warehouseCreditApproved(String parts);
+
+  /// No description provided for @warehouseCreditDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash (you turned the credit request down)'**
+  String get warehouseCreditDeclined;
+
+  /// No description provided for @warehouseCreditRiskNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The order waits for your answer. Credit is a debt the warehouse follows up; its dates start on delivery day.'**
+  String get warehouseCreditRiskNote;
+
+  /// No description provided for @warehouseApproveCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve credit'**
+  String get warehouseApproveCredit;
+
+  /// No description provided for @warehouseTurnToCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn to cash'**
+  String get warehouseTurnToCash;
+
+  /// No description provided for @warehouseApproveCreditConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The pharmacy will be told it is approved. The answer cannot be changed afterwards.'**
+  String get warehouseApproveCreditConfirm;
+
+  /// No description provided for @warehouseTurnToCashConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The pharmacy will be told to pay cash and may cancel before it goes out. The answer cannot be changed afterwards.'**
+  String get warehouseTurnToCashConfirm;
+
+  /// No description provided for @warehouseCreditRequestBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks for credit'**
+  String get warehouseCreditRequestBadge;
+
+  /// No description provided for @errorTooManyInstallments.
+  ///
+  /// In en, this message translates to:
+  /// **'The warehouse lowered its number of parts. Pick fewer.'**
+  String get errorTooManyInstallments;
+
+  /// No description provided for @errorCreditNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit is not enabled for this warehouse right now.'**
+  String get errorCreditNotAllowed;
+
+  /// No description provided for @errorPaymentTermsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'The pharmacy asked for credit. Open the order and approve it or turn it to cash first.'**
+  String get errorPaymentTermsPending;
+
+  /// No description provided for @errorPaymentTermsDecided.
+  ///
+  /// In en, this message translates to:
+  /// **'This order is no longer waiting for an answer on credit.'**
+  String get errorPaymentTermsDecided;
 }
 
 class _AppLocalizationsDelegate

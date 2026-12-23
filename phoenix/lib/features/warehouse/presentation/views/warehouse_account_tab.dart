@@ -110,6 +110,19 @@ class WarehouseAccountTab extends StatelessWidget {
         ])),
         const SizedBox(height: AppSizes.spacingMedium),
         CustomCard(
+          key: const ValueKey('warehouse-credit'),
+          onTap: () => context.pushNamed(RouteNames.warehouseCredit),
+          child: Row(
+            children: [
+              const Icon(Icons.payments_outlined),
+              const SizedBox(width: AppSizes.spacingMedium),
+              Expanded(child: Text(l10n.warehouseCreditTitle, style: context.textTheme.titleSmall)),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSizes.spacingMedium),
+        CustomCard(
           onTap: () => context.pushNamed(RouteNames.warehouseLoyalty),
           child: Row(
             children: [

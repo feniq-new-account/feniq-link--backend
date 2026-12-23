@@ -1133,6 +1133,16 @@
   "errorNoTradingRelationship": "لا يوجد تعامل بينك وبين هذه الصيدلية حتى الآن.",
   "errorRepNotFound": "تعذّر العثور على المندوب.",
   "errorReturnAlreadyResolved": "سبق البتّ في هذا المرتجع. حدّث الصفحة.",
+  "warehouseCreditTitle": "نقداً أو آجل",
+  "warehouseCreditIntro": "أنت من يقرّر: تبيع نقداً فقط، أو تقبل الآجل أيضاً وتحدّد أكبر عدد دفعات أسبوعية.",
+  "warehouseCreditCashOnly": "نقداً فقط",
+  "warehouseCreditAllowed": "يقبل الآجل",
+  "warehouseCreditMax": "أكبر عدد دفعات",
+  "warehouseCreditFewer": "دفعات أقل",
+  "warehouseCreditMore": "دفعات أكثر",
+  "warehouseCreditOnHint": "يختار الصيدلاني عدد الدفعات في السلة حتى هذا الحد، ويبقى لك قبول كل طلب آجل أو تحويله إلى نقدي.",
+  "warehouseCreditOffHint": "لن يظهر خيار الآجل للصيدلاني في السلة. الطلبات الآجلة التي سبق أن قبلتها لا تتغيّر.",
+  "warehouseCreditSaved": "تم الحفظ.",
   "warehouseLoyaltyTitle": "حسم الولاء",
   "warehouseLoyaltyIntro": "حسم ثابت تمنحه للصيدلية على الطلب بحسب قيمته. أنت تحدد الشرائح وأنت من يدفعه، وتأخذ فينيق حصتها من الباقي بعد الحسم.",
   "warehouseLoyaltyEnabled": "تفعيل حسم الولاء",
@@ -1303,7 +1313,7 @@
   "warehouseInsightsAsOf": "آخر تحديث:",
   "warehouseInsightsDamascus": "توقيت دمشق",
   "warehouseInsightsAging": "أعمار الديون — بالأيام",
-  "warehouseInsightsAgingMethod": "تُسوّى الحركات الأقدم أولاً. المرتجع يُنقص فاتورته الأصلية، وإلغاء الدفعة يعيد عمر الدين الأصلي. هذا تقدير للمتابعة؛ الدفعات غير مربوطة بفواتير محددة.",
+  "warehouseInsightsAgingMethod": "يُسدَّد الأقدم استحقاقاً أولاً (ودفعات الآجل حسب مواعيدها). المرتجع يُنقص فاتورته الأصلية، وإلغاء الدفعة يعيد عمر الدين الأصلي. هذا تقدير للمتابعة؛ الدفعات غير مربوطة بفواتير محددة.",
   "warehouseInsightsDailyTable": "جدول التفاصيل اليومية",
   "warehouseInsightsDate": "التاريخ",
   "warehouseInsightsPharmacy": "الصيدلية",
@@ -1566,5 +1576,83 @@
       }
     }
   },
-  "invoicePdfGift": "هدية"
+  "invoicePdfGift": "هدية",
+  "paymentMethodTitle": "طريقة الدفع",
+  "paymentCash": "نقداً",
+  "paymentCredit": "آجل",
+  "paymentCashOnly": "الدفع نقداً عند التسليم (هذا المستودع يبيع نقداً فقط).",
+  "paymentPartsCount": "{count, plural, one{دفعة واحدة} two{دفعتان} few{{count} دفعات} other{{count} دفعة}}",
+  "@paymentPartsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentPartNumber": "الدفعة {number}",
+  "@paymentPartNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentDaysAfterDelivery": "بعد {days, plural, few{{days} أيام} other{{days} يوماً}} من التسليم",
+  "@paymentDaysAfterDelivery": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentPartPaid": "مدفوعة",
+  "paymentPartLate": "متأخرة",
+  "paymentPartRemaining": "المتبقي {amount}",
+  "@paymentPartRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentCreditCartNote": "الآجل يحتاج موافقة المستودع. قد يقبله أو يطلب الدفع نقداً، وستصلك رسالة بذلك. بلا فوائد ولا غرامات.",
+  "submitOrderCreditLine": "الدفع: آجل، {parts}. ينتظر موافقة المستودع.",
+  "@submitOrderCreditLine": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "cartCreditTurnedCash": "هذا المستودع لم يعد يبيع بالآجل، فصارت سلتك نقداً. راجعها ثم أرسلها إن كان ذلك يناسبك.",
+  "paymentStatusRequested": "بانتظار موافقة المستودع على الآجل.",
+  "paymentStatusApproved": "وافق المستودع على الآجل.",
+  "paymentStatusDeclined": "طلبت الآجل، والمستودع يطلب الدفع نقداً عند التسليم.",
+  "warehouseCreditRequested": "الصيدلية تطلب الدفع بالآجل: {parts}",
+  "@warehouseCreditRequested": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "warehouseCreditApproved": "آجل بموافقتكم: {parts}",
+  "@warehouseCreditApproved": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "warehouseCreditDeclined": "نقداً (حوّلتم طلب الآجل إلى نقدي)",
+  "warehouseCreditRiskNote": "لا يتحرك الطلب قبل جوابكم. الآجل دين على الصيدلية يتابعه المستودع، ومواعيده تبدأ من يوم التسليم.",
+  "warehouseApproveCredit": "موافق على الآجل",
+  "warehouseTurnToCash": "حوّله إلى نقدي",
+  "warehouseApproveCreditConfirm": "ستصل الصيدلية رسالة بالموافقة، ولا يمكن تغيير الجواب بعدها.",
+  "warehouseTurnToCashConfirm": "ستصل الصيدلية رسالة بأن الدفع نقداً، ويمكنها إلغاء الطلب قبل خروجه. لا يمكن تغيير الجواب بعدها.",
+  "warehouseCreditRequestBadge": "يطلب آجل",
+  "errorTooManyInstallments": "المستودع خفّض عدد الدفعات المسموح. اختر عدداً أقل.",
+  "errorCreditNotAllowed": "البيع بالآجل غير مفعّل لهذا المستودع حالياً.",
+  "errorPaymentTermsPending": "الصيدلية طلبت الدفع بالآجل. افتح الطلب واقبل الآجل أو حوّله إلى نقدي أولاً.",
+  "errorPaymentTermsDecided": "لم يعد هذا الطلب ينتظر جواباً على الآجل."
 }

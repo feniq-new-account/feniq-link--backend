@@ -19,6 +19,7 @@ import 'package:feniq/core/widgets/app_snackbar.dart';
 import 'package:feniq/core/widgets/app_text_field.dart';
 import 'package:feniq/core/widgets/primary_button.dart';
 import 'package:feniq/features/cart/presentation/managers/cart_cubit.dart';
+import 'package:feniq/features/cart/presentation/widgets/payment_choice.dart';
 import 'package:feniq/features/catalog/data/models/bonus_tier.dart';
 import 'package:feniq/features/cart/presentation/managers/cart_state.dart';
 import 'package:feniq/features/cart/presentation/utils/cart_error_translator.dart';
@@ -79,6 +80,7 @@ class _CartViewState extends State<CartView> {
     // runs (CartCubit.submitOrder), so their names come off the cart itself.
     if (state.errorCode == 'ORDERING_NOT_STARTED') return state.errorMessage ?? l10n.launchPreparing;
 
+    if (state.errorCode == 'CREDIT_NOT_ALLOWED') return l10n.cartCreditTurnedCash;
     if (state.errorCode == 'PACKAGE_UNAVAILABLE') {
       final isArabic = Localizations.localeOf(context).languageCode == 'ar';
       return describeUnavailablePackages(l10n, isArabic, state.items);
@@ -182,7 +184,11 @@ class _CartViewState extends State<CartView> {
     await AppDialog.show(
       context: context,
       title: l10n.submitOrderTitle,
-      content: l10n.submitOrderConfirmation(warehouseName),
+      content: [
+        l10n.submitOrderConfirmation(warehouseName),
+        if (cubit.state.creditInstallments case final parts?)
+          l10n.submitOrderCreditLine(l10n.paymentPartsCount(parts)),
+      ].join('\n\n'),
       actionLabel: l10n.submitOrderButton,
       onAction: () => _submit(cubit),
     );
@@ -613,6 +619,7 @@ class _CartViewState extends State<CartView> {
                       // platform discount, any code discount, total - so
                       // what is on screen is what the order will cost.
                       _QuoteSummary(state: state),
+                      PaymentChoice(state: state),
                       // Section: this warehouse's order-size limits. Shown
                       // against the subtotal above - the same figure the
                       // backend checks (order.service.js) - so the hint, the

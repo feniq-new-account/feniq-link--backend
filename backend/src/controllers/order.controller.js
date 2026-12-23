@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 const { asyncHandler } = require('../utils/asyncHandler');
 const { normalizeBonusTiers } = require('../utils/bonus');
+const { parsePaymentTerms } = require('../utils/paymentTerms');
+const paymentTermsService = require('../services/paymentTerms.service');
 const { getRate } = require('../services/exchangeRate.service');
 const { ApiError } = require('../utils/ApiError');
 const Pharmacy = require('../models/pharmacy.model');
@@ -229,6 +231,7 @@ const create = asyncHandler(async (req, res) => {
     rateUsed: req.body.rateUsed,
     discountCode: parseDiscountCode(req.body.discountCode),
     discountCodeRevision: parseDiscountCodeRevision(req.body.discountCodeRevision),
+    paymentTerms: parsePaymentTerms(req.body.paymentTerms),
   });
 
   // A replayed idempotent request gets 200 + the header rather than a second
@@ -282,7 +285,8 @@ const getOne = asyncHandler(async (req, res) => {
       items,
       returnRequest,
       myReview,
-      complaints
+      complaints,
+      await paymentTermsService.partsOf(order)
     ),
   });
 });

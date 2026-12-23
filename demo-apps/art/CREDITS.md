@@ -1,0 +1,4 @@
+- `props/`: Microsoft Fluent Emoji 3D، رخصة MIT (من حزمة npm `@lobehub/fluent-emoji-3d`).
+- `fonts/`: Aref Ruqaa وReem Kufi وLalezar وRakkas وEl Messiri، رخصة SIL OFL 1.1 (من حزم `@fontsource`).
+- `packs/`: صور الأصناف من `data/catalog-images` بعد قصّ الخلفية.
+- الشعارات مرسومة بالكود في `../logos.js`.

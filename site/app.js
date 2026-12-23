@@ -21,8 +21,77 @@
       if (event.key === "Escape" && !mobileMenu.hidden) { closeMenu(); menuToggle.focus(); }
     });
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 760 && !mobileMenu.hidden) closeMenu();
+      if (window.innerWidth > 860 && !mobileMenu.hidden) closeMenu();
     });
+  }
+
+  // ── one screen for each person (tabs) ───────────────────
+  // Without JavaScript every panel is simply shown under the other.
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const showTab = (tab, focus) => {
+    tabs.forEach((other) => {
+      const on = other === tab;
+      other.setAttribute("aria-selected", String(on));
+      other.tabIndex = on ? 0 : -1;
+      document.getElementById(other.getAttribute("aria-controls")).hidden = !on;
+    });
+    if (focus) tab.focus();
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => showTab(tab));
+    tab.addEventListener("keydown", (event) => {
+      const move = { ArrowLeft: 1, ArrowRight: -1 }[event.key]; // the row reads right to left
+      if (move) { event.preventDefault(); showTab(tabs[(i + move + tabs.length) % tabs.length], true); }
+    });
+  });
+  if (tabs.length) {
+    document.querySelector('[role="tablist"]').hidden = false;
+    showTab(tabs[0]);
+  }
+
+  // ── cash or credit: an example invoice ──────────────────
+  const amount = document.getElementById("amount");
+  if (amount && globalThis.feniqCredit) {
+    const { splitAmount, intervalDays } = globalThis.feniqCredit;
+    const money = (n) => n.toLocaleString("en-US") + " ل.س";
+    const methods = [...document.querySelectorAll("[data-method]")];
+    const counts = [...document.querySelectorAll("[data-parts]")];
+    const weeks = document.getElementById("weeks");
+    const stubs = document.getElementById("stubs");
+    let method = "credit";
+    let parts = 3;
+    const row = (title, detail, sum, i) => {
+      const li = document.createElement("li");
+      li.className = "stub";
+      li.style.setProperty("--i", i);
+      const text = document.createElement("span");
+      text.append(Object.assign(document.createElement("strong"), { textContent: title }),
+        Object.assign(document.createElement("small"), { textContent: detail }));
+      li.append(text, Object.assign(document.createElement("b"), { textContent: money(sum) }));
+      return li;
+    };
+    const days = (n) => (n <= 10 ? n + " أيام" : n + " يوماً");
+    const draw = (torn) => {
+      const total = Number(amount.value);
+      const credit = method === "credit";
+      document.getElementById("amount-out").textContent = money(total);
+      document.getElementById("bill-total").textContent = money(total);
+      amount.setAttribute("aria-valuetext", money(total));
+      methods.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.method === method)));
+      counts.forEach((b) => { b.disabled = !credit; b.setAttribute("aria-pressed", String(credit && Number(b.dataset.parts) === parts)); });
+      weeks.classList.toggle("is-off", !credit);
+      document.getElementById("stamp").hidden = !credit;
+      const rows = credit
+        ? splitAmount(total, parts).map((sum, i) => row("الدفعة " + (i + 1), "بعد " + days(intervalDays * (i + 1)) + " من التسليم", sum, i))
+        : [row("نقداً", "عند استلام الطلبية", total, 0)];
+      // Dragging the amount only changes the numbers; choosing a plan tears the paper.
+      if (!torn) rows.forEach((li) => { li.style.animation = "none"; });
+      stubs.replaceChildren(...rows);
+    };
+    amount.addEventListener("input", () => draw(false));
+    methods.forEach((b) => b.addEventListener("click", () => { method = b.dataset.method; draw(true); }));
+    counts.forEach((b) => b.addEventListener("click", () => { parts = Number(b.dataset.parts); draw(true); }));
+    draw(false);
   }
 
   // ── the cabinet demo ────────────────────────────────────

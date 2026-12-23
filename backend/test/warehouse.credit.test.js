@@ -1,6 +1,6 @@
-// The admin's per-warehouse credit switch (owner decision 2026-11-18): every
-// warehouse starts on cash only, only the admin turns credit on, each change is
-// audited, and the warehouse's own logins read it from their settings.
+// Credit per warehouse: every warehouse starts on cash only; it chooses for
+// itself, with the number of parts (owner decision 2026-12-23), or the admin
+// sets it for them (2026-11-18). Each change is audited.
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'warehouse-credit-test-secret-at-least-32-characters';
 process.env.MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1/unused';
@@ -71,7 +71,7 @@ test('the admin turns credit on and off, and each real change is audited', async
   assert.equal(list.body.warehouses.find((w) => w.id === warehouse.id).allowsCredit, false);
 });
 
-test('only the admin can change it, and only to true or false', async () => {
+test('the admin route is the admin only, and only to true or false', async () => {
   assert.equal((await request(owner, `/admin/warehouses/${warehouse.id}/credit`, 'PUT', { allowsCredit: true })).status, 403);
   const bad = await request(admin, `/admin/warehouses/${warehouse.id}/credit`, 'PUT', { allowsCredit: 'yes' });
   assert.equal(bad.status, 400);
@@ -81,4 +81,31 @@ test('only the admin can change it, and only to true or false', async () => {
   assert.equal((await Warehouse.findById(warehouse._id).lean()).allowsCredit, false);
   const missing = await request(admin, '/admin/warehouses/0123456789abcdef01234567/credit', 'PUT', { allowsCredit: true });
   assert.equal(missing.status, 404);
+});
+
+test('the warehouse chooses for itself, from either login, and it is audited', async () => {
+  await Audit.deleteMany({});
+  const on = await request(owner, '/warehouse/settings/credit', 'PUT', { allowsCredit: true, maxInstallments: 6 });
+  assert.equal(on.status, 200);
+  assert.equal(on.body.settings.allowsCredit, true);
+  assert.equal(on.body.settings.creditMaxInstallments, 6);
+  // Without a number, the number stays; the same choice again records nothing.
+  const off = await request(accountant, '/warehouse/settings/credit', 'PUT', { allowsCredit: false });
+  assert.equal(off.body.settings.creditMaxInstallments, 6);
+  await request(accountant, '/warehouse/settings/credit', 'PUT', { allowsCredit: false });
+  const audits = await Audit.find({ action: 'credit.changed' }).sort({ createdAt: 1 }).lean();
+  assert.deepEqual(audits.map((a) => [String(a.actorId), a.after.allowsCredit, a.after.creditMaxInstallments]),
+    [[String(owner._id), true, 6], [String(accountant._id), false, 6]]);
+});
+
+test('a bad choice is refused, and nobody else can choose for the warehouse', async () => {
+  for (const body of [{}, { allowsCredit: 'yes' }, ...[0, 13, 2.5, '3', null].map((maxInstallments) => ({ allowsCredit: true, maxInstallments }))]) {
+    assert.equal((await request(owner, '/warehouse/settings/credit', 'PUT', body)).status, 400);
+  }
+  const rep = await User.create({ name: 'Rep', phone: '+963944111004', role: 'rep', status: 'active' });
+  const pharmacist = await User.create({ name: 'Ph', phone: '+963944111005', role: 'pharmacy', status: 'active' });
+  for (const outsider of [admin, pharmacist, rep]) {
+    assert.equal((await request(outsider, '/warehouse/settings/credit', 'PUT', { allowsCredit: true })).status, 403);
+  }
+  assert.equal((await Warehouse.findById(warehouse._id).lean()).allowsCredit, false);
 });

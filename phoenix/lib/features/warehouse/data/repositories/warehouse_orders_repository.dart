@@ -15,6 +15,10 @@ abstract class WarehouseOrdersRepository {
     String? targetStatus,
   });
 
+  /// Answers a pharmacy's credit request: accept it, or turn the order to
+  /// cash. Returns the order as it stands after.
+  Future<WarehouseOrderDetail> decidePaymentTerms(String orderId, {required bool approve});
+
   /// Corrects an order still awaiting approval: new quantities by order-item
   /// id, the lines to drop, and products to add (quantity by product id - a
   /// substitute for one that ran out, say). The server reprices the whole
