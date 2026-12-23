@@ -13,7 +13,7 @@ for role in "$@"; do
   (cd "$DEMO_APP_DIR" && flutter build apk --release --target-platform android-arm,android-arm64 -t lib/main_demo.dart \
     --dart-define=DEMO_ROLE=$role --dart-define=DEMO_PORT=$port \
     --dart-define=API_BASE_URL=http://127.0.0.1:$port/api --dart-define=PANEL_URL=http://127.0.0.1:$port/media/panel.html)
-  unzip -l "$apk" | grep -q "assets/demo/$role.json" || { echo "!! $name holds another app's data"; exit 1; }
+  unzip -l "$apk" "assets/flutter_assets/assets/demo/$role.json" > /dev/null || { echo "!! $name holds another app's data"; exit 1; }
   cp "$apk" "$DEMO_OUT/apk/$name.apk"
   echo "== $name $(du -h "$DEMO_OUT/apk/$name.apk" | cut -f1)"
 done
