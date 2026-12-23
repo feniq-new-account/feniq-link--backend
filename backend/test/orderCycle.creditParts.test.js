@@ -85,7 +85,7 @@ test('a cash-only warehouse offers no credit and refuses it', async () => {
   const quote = await call(pharmacist, '/discount-codes/preview', 'POST', cart());
   assert.equal(quote.paymentOptions.creditAllowed, false);
   assert.equal((await place({ method: 'credit', installments: 2 }, 400)).code, 'CREDIT_NOT_ALLOWED');
-  assert.equal((await place({ method: 'credit', installments: 4 }, 400)).code, 'INVALID_PAYMENT_TERMS');
+  assert.equal((await place({ method: 'credit', installments: 13 }, 400)).code, 'INVALID_PAYMENT_TERMS');
   assert.equal(await Order.countDocuments(), 0);
   const cash = (await place({ method: 'cash' })).order;
   assert.equal(cash.paymentTerms.method, 'cash');
@@ -107,6 +107,19 @@ test('the cart is shown every plan with its amounts', async () => {
   assert.equal(totals.finalSyp, 100000);
   assert.deepEqual(paymentOptions.plans.map((plan) => plan.parts.map((part) => part.amountSyp)),
     [[100000], [50000, 50000], [33400, 33300, 33300]]);
+});
+
+test('the warehouse sets its own number of parts, and the order is held to it', async () => {
+  assert.equal((await place({ method: 'credit', installments: 5 }, 400)).code, 'TOO_MANY_INSTALLMENTS');
+  await call(accountant, '/warehouse/settings/credit', 'PUT', { allowsCredit: true, maxInstallments: 5 });
+  const { paymentOptions } = await call(pharmacist, '/discount-codes/preview', 'POST', cart());
+  assert.equal(paymentOptions.plans.length, 5);
+  const order = (await place({ method: 'credit', installments: 5 })).order;
+  // Lowering the limit later changes neither the order nor the warehouse's answer to it.
+  await call(owner, '/warehouse/settings/credit', 'PUT', { allowsCredit: true, maxInstallments: 3 });
+  const approved = (await answer(owner, order.id, 'approve')).order;
+  assert.equal(approved.paymentTerms.installments, 5);
+  await call(pharmacist, `/orders/${order.id}/cancel`, 'POST');
 });
 
 test('the same key with another choice is refused, with the same choice replayed', async () => {

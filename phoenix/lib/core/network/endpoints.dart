@@ -96,6 +96,7 @@ class Endpoints {
   static String warehouseBalance(String pharmacyId) => '/warehouse/balances/$pharmacyId';
   static const String warehousePayments = '/warehouse/payments';
   static const String warehouseSettings = '/warehouse/settings';
+  static const String warehouseCredit = '/warehouse/settings/credit';
   static const String warehouseLoyalty = '/warehouse/settings/loyalty';
   static const String warehouseReturns = '/warehouse/returns';
   static String warehouseReturn(String returnId) => '/warehouse/returns/$returnId';

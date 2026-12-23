@@ -4,8 +4,8 @@ import { api } from '../api/client';
 import { formatSyp } from '../utils/currency';
 import { formatBusinessDate } from '../utils/businessDate';
 
-// How the order is paid: cash, or on credit in up to three weekly parts (owner
-// decision 2026-12-22). A credit request waits here for the warehouse's answer
+// How the order is paid: cash, or on credit in weekly parts, as many as the
+// warehouse offers (owner decisions 2026-12-22 and 2026-12-23). A credit request waits here for the warehouse's answer
 // before the order can move on; once delivered, each part shows its date and
 // what is left of it, read off the pharmacy's account by the server.
 export function PaymentTermsCard({ order, onChanged }) {

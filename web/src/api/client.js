@@ -1152,6 +1152,7 @@ export const api = {
   // `requireDeliverySealPhoto` is optional - omitted keys are left untouched
   // server-side (warehouseSettings.service.js).
   // The warehouse's own loyalty discount: { enabled, tiers: [{ minSyp, discountSyp }] }.
+  updateWarehouseCredit: (body) => request('/warehouse/settings/credit', { method: 'PUT', body }),
   updateWarehouseLoyalty: ({ enabled, tiers, mode, revision }) =>
     request('/warehouse/settings/loyalty', { method: 'PUT', body: { enabled, tiers, mode, revision } }),
   updateWarehouseOrderLimits: ({ minOrderAmountUsd, maxOrderAmountUsd, requireDeliverySealPhoto, rateUsed }) =>

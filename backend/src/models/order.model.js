@@ -129,7 +129,7 @@ const orderDiscountCodeSchema = new Schema(
 const paymentTermsSchema = new Schema(
   {
     method: { type: String, enum: ['cash', 'credit'], required: true },
-    installments: { type: Number, min: 1, max: 3, default: 1 },
+    installments: { type: Number, min: 1, max: 12, default: 1 },
     intervalDays: { type: Number, default: 7 },
     status: { type: String, enum: ['requested', 'approved', 'declined', null], default: null },
     decidedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },

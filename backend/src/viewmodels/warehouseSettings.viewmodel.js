@@ -1,3 +1,5 @@
+const { maxInstallmentsOf, MAX_INSTALLMENTS } = require('../utils/paymentTerms');
+
 // The warehouse's own view of its settings. discountRate/commissionRate are
 // included read-only for reference (the admin sets those, not the warehouse
 // - see admin.service.js's createWarehouseAccount).
@@ -20,8 +22,11 @@ function toWarehouseSettingsResponse(warehouse) {
       // Proof-of-delivery toggle (warehouse.model.js), on by default. `?? true`
       // for documents that predate the field, matching order.service.js.
       requireDeliverySealPhoto: warehouse.requireDeliverySealPhoto ?? false,
-      // Read only here - the admin sets it. Missing on older documents = cash only.
+      // Its own choice (PUT /warehouse/settings/credit). Missing on older
+      // documents = cash only.
       allowsCredit: warehouse.allowsCredit === true,
+      creditMaxInstallments: maxInstallmentsOf(warehouse),
+      creditInstallmentsLimit: MAX_INSTALLMENTS,
       // The warehouse's own loyalty discount (utils/loyalty.js).
       loyalty: {
         mode: warehouse.loyalty?.mode ?? 'per_order',

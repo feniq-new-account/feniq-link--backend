@@ -1,5 +1,5 @@
-// How an order is paid: cash, or on credit in up to three weekly parts (owner
-// decision 2026-12-22; backend/src/utils/paymentTerms.js). Every amount and
+// How an order is paid: cash, or on credit in weekly parts, up to the number
+// the warehouse chose (owner decisions 2026-12-22 and 2026-12-23; backend/src/utils/paymentTerms.js). Every amount and
 // date here is the server's - the app never splits a total itself. Tolerant:
 // a server from before the feature sends none of this and reads as null.
 

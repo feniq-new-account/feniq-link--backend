@@ -4508,6 +4508,66 @@ abstract class AppLocalizations {
   /// **'This return was already resolved. Refresh the page.'**
   String get errorReturnAlreadyResolved;
 
+  /// No description provided for @warehouseCreditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash or credit'**
+  String get warehouseCreditTitle;
+
+  /// No description provided for @warehouseCreditIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You decide: cash only, or credit too, with the most weekly parts you accept.'**
+  String get warehouseCreditIntro;
+
+  /// No description provided for @warehouseCreditCashOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash only'**
+  String get warehouseCreditCashOnly;
+
+  /// No description provided for @warehouseCreditAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepts credit'**
+  String get warehouseCreditAllowed;
+
+  /// No description provided for @warehouseCreditMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Most parts'**
+  String get warehouseCreditMax;
+
+  /// No description provided for @warehouseCreditFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer parts'**
+  String get warehouseCreditFewer;
+
+  /// No description provided for @warehouseCreditMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More parts'**
+  String get warehouseCreditMore;
+
+  /// No description provided for @warehouseCreditOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The pharmacist picks the number of parts in the cart, up to this limit, and you still accept each credit order or turn it to cash.'**
+  String get warehouseCreditOnHint;
+
+  /// No description provided for @warehouseCreditOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The cart will not offer credit. Credit orders you already accepted do not change.'**
+  String get warehouseCreditOffHint;
+
+  /// No description provided for @warehouseCreditSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get warehouseCreditSaved;
+
   /// No description provided for @warehouseLoyaltyTitle.
   ///
   /// In en, this message translates to:
@@ -6601,6 +6661,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Asks for credit'**
   String get warehouseCreditRequestBadge;
+
+  /// No description provided for @errorTooManyInstallments.
+  ///
+  /// In en, this message translates to:
+  /// **'The warehouse lowered its number of parts. Pick fewer.'**
+  String get errorTooManyInstallments;
 
   /// No description provided for @errorCreditNotAllowed.
   ///

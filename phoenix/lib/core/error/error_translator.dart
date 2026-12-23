@@ -227,6 +227,8 @@ String translateErrorCode(AppLocalizations l10n, String? code, String fallbackMe
       return l10n.errorCannotRemoveLastItem;
     case 'CREDIT_NOT_ALLOWED':
       return l10n.errorCreditNotAllowed;
+    case 'TOO_MANY_INSTALLMENTS':
+      return l10n.errorTooManyInstallments;
     case 'PAYMENT_TERMS_PENDING':
       return l10n.errorPaymentTermsPending;
     case 'PAYMENT_TERMS_ALREADY_DECIDED':

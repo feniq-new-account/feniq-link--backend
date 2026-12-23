@@ -26,22 +26,40 @@ test('the parts always add up to the total, the first carries the rest', () => {
 });
 
 test('plans are offered only where credit is allowed and something is owed', () => {
-  assert.equal(paymentOptions(100000, false).creditAllowed, false);
+  assert.equal(paymentOptions(100000, { allowsCredit: false }).creditAllowed, false);
   assert.deepEqual(paymentOptions(100000, undefined).plans, []);
-  assert.equal(paymentOptions(0, true).creditAllowed, false);
-  const { plans, maxInstallments } = paymentOptions(100000, true);
+  assert.equal(paymentOptions(0, { allowsCredit: true }).creditAllowed, false);
+  const { plans, maxInstallments } = paymentOptions(100000, { allowsCredit: true });
   assert.equal(maxInstallments, 3);
   assert.deepEqual(plans.map((plan) => plan.installments), [1, 2, 3]);
   assert.deepEqual(plans[2].parts.map((part) => part.daysAfterDelivery), [7, 14, 21]);
 });
 
-test('only cash, or credit in 1 to 3 whole parts, is accepted', () => {
+test('over many parts the first stays close to the others', () => {
+  for (const total of [1200, 13190, 25093, 100001]) {
+    for (let count = 1; count <= 12; count += 1) {
+      const parts = splitAmount(total, count);
+      assert.equal(parts.reduce((a, b) => a + b, 0), total);
+      assert.ok(parts[0] <= (parts[1] ?? total) * 1.5, `${total} over ${count}: ${parts}`);
+    }
+  }
+});
+
+test('the warehouse decides how many parts it offers', () => {
+  const offered = (creditMaxInstallments) =>
+    paymentOptions(100000, { allowsCredit: true, creditMaxInstallments }).plans.length;
+  assert.deepEqual([1, 5, 12].map(offered), [1, 5, 12]);
+  // Anything unusable falls back to the default rather than offering none.
+  assert.deepEqual([undefined, null, 0, 13, 2.5].map(offered), [3, 3, 3, 3, 3]);
+});
+
+test('only cash, or credit in 1 to 12 whole parts, is accepted', () => {
   assert.equal(parsePaymentTerms(undefined), null);
   assert.equal(parsePaymentTerms(null), null);
   assert.deepEqual(parsePaymentTerms({ method: 'cash', installments: 9 }), { method: 'cash', installments: 1 });
   assert.deepEqual(parsePaymentTerms({ method: 'credit' }), { method: 'credit', installments: 1 });
   for (const bad of ['credit', [], {}, { method: 'barter' }, { method: 'credit', installments: 0 },
-    { method: 'credit', installments: 4 }, { method: 'credit', installments: 1.5 }, { method: 'credit', installments: '2' }]) {
+    { method: 'credit', installments: 13 }, { method: 'credit', installments: 1.5 }, { method: 'credit', installments: '2' }]) {
     assert.throws(() => parsePaymentTerms(bad), (err) => err.code === 'INVALID_PAYMENT_TERMS');
   }
 });

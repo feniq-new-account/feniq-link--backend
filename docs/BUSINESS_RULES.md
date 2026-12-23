@@ -15,7 +15,7 @@ See [implementation status](IMPLEMENTATION_STATUS.md) for evidence and open gate
 | COMM-03 | Accrue only on actual collection, proportionally for partial payments | Warehouse collection requires evidence and settlement confirmation |
 | COMM-04 | No pharmacy discount funded from the rep commission | Preserve already-earned legacy credit; warehouse-funded promotions separate |
 | OPS-01 | Warehouse controls prices, credit approval/limits and default risk | No Feniq-funded credit or implicit guarantee |
-| OPS-03 | Cart payment choice: cash, or credit in 1-3 weekly parts dated from delivery; the warehouse approves each request or turns it to cash; no interest or late fees (owner, conversation 2026-12-22) | Offered only where the warehouse allows credit. Parts are due dates over one ledger charge, never entries of their own |
+| OPS-03 | Cart payment choice: cash, or credit in weekly parts dated from delivery; the warehouse itself chooses cash only or credit, and the most parts (1-12, owner 2026-12-23); it approves each request or turns it to cash; no interest or late fees (owner, conversation 2026-12-22) | Offered only where the warehouse allows credit. Parts are due dates over one ledger charge, never entries of their own |
 | OPS-02 | Warehouse approves returns; pharmacy approves stock substitutions | Return commission adjustment and post-settlement exceptions await decision |
 
 Unapproved: final package names/content/prices, owner-app price, post-2026 new-warehouse

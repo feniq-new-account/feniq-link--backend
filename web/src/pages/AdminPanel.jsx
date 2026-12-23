@@ -3,6 +3,7 @@ import { AdminVisitVerificationPage } from './AdminVisitVerificationPage';
 import { AdminAppReleasePage } from './AdminAppReleasePage';
 import { AdminMaintenancePage } from './AdminMaintenancePage';
 import { AdminWarehouseAccessPage } from './AdminWarehouseAccessPage';
+import { AdminWarehouseCreditPage } from './AdminWarehouseCreditPage';
 import { FeatureControlCenter } from '../components/FeatureControlCenter';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
@@ -64,6 +65,7 @@ export function AdminPanel() {
       { path: '/admin/registration', label: t('nav.registration') },
       { path: '/admin/pharmacy-licences', label: t('nav.pharmacyLicences') },
       { path: '/admin/warehouse-access', label: t('warehouseAccess.title') },
+      { path: '/admin/warehouse-credit', label: t('warehouseCredit.title') },
       { path: '/admin/visit-verification', label: t('visitVerification.title') },
       { path: '/admin/distribution', label: t('nav.distributionTrips') },
       { path: '/admin/notifications', label: t('nav.notifications') },
@@ -211,6 +213,7 @@ export function AdminPanel() {
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
             <Route path="/admin/accounts" element={<AccountsPage />} />
             <Route path="/admin/warehouse-access" element={<AdminWarehouseAccessPage />} />
+            <Route path="/admin/warehouse-credit" element={<AdminWarehouseCreditPage />} />
             <Route path="/admin/features" element={<FeatureControlCenter />} />
             <Route path="/admin/app-release" element={<AdminAppReleasePage />} />
             <Route path="/admin/maintenance" element={<AdminMaintenancePage />} />

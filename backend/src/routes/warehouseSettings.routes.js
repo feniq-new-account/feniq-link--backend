@@ -9,6 +9,7 @@ router.use(authenticate, authorize('warehouse'), requireActiveStatus);
 
 router.get('/', controller.get);
 router.patch('/', controller.update);
+router.put('/credit', controller.updateCredit);
 router.put('/loyalty', requireWarehouseFeature('loyalty'), controller.updateLoyalty);
 
 module.exports = router;

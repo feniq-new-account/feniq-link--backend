@@ -7,13 +7,28 @@ import 'package:feniq/features/cart/presentation/managers/cart_cubit.dart';
 import 'package:feniq/features/cart/presentation/managers/cart_state.dart';
 import 'package:feniq/features/cart/presentation/widgets/payment_parts_list.dart';
 
-/// Under the cart's total: cash, or on credit in one to three weekly parts,
-/// with what each part comes to. Credit shows only where the warehouse allows
+/// Under the cart's total: cash, or on credit in weekly parts (as many as the
+/// warehouse offers), with what each part comes to. Credit shows only where the warehouse allows
 /// it, and the warehouse still answers each request.
-class PaymentChoice extends StatelessWidget {
+class PaymentChoice extends StatefulWidget {
   const PaymentChoice({super.key, required this.state});
 
   final CartState state;
+
+  @override
+  State<PaymentChoice> createState() => _PaymentChoiceState();
+}
+
+class _PaymentChoiceState extends State<PaymentChoice> {
+  final _partsScroll = ScrollController();
+
+  CartState get state => widget.state;
+
+  @override
+  void dispose() {
+    _partsScroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,13 +79,24 @@ class PaymentChoice extends StatelessWidget {
                 for (final count in options.plans.keys)
                   chip(
                     Key('payParts$count'),
-                    l10n.paymentPartsCount(count),
+                    // Many plans: numbers, so the cart keeps its room.
+                    options.plans.length > 4 ? '$count' : l10n.paymentPartsCount(count),
                     chosen == count,
                     () => cubit.setCreditInstallments(count),
                   ),
               ],
             ),
-            if (parts != null) PaymentPartsList(parts: parts),
+            if (parts != null)
+              parts.length <= 4
+                  ? PaymentPartsList(parts: parts)
+                  : ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 110),
+                      child: Scrollbar(
+                        thumbVisibility: true,
+                        controller: _partsScroll,
+                        child: SingleChildScrollView(controller: _partsScroll, child: PaymentPartsList(parts: parts)),
+                      ),
+                    ),
             const SizedBox(height: AppSizes.spacingXSmall),
             Text(l10n.paymentCreditCartNote, style: muted),
           ],

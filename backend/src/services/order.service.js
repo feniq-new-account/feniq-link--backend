@@ -56,7 +56,7 @@ const { codeDiscountSyp } = discountCodes;
 const { loadActiveAdvertisementOrThrow, isAdvertisementAvailable } = require('./advertisement.service');
 const { emitToWarehouse, EVENTS } = require('../realtime');
 const notificationService = require('./notification.service');
-const { paymentOptions } = require('../utils/paymentTerms');
+const { paymentOptions, maxInstallmentsOf } = require('../utils/paymentTerms');
 const Pharmacy = require('../models/pharmacy.model');
 const User = require('../models/user.model');
 const { FEATURES } = require('../config/features');
@@ -782,6 +782,9 @@ async function createOrder({
   if (paymentTerms?.method === 'credit' && warehouse.allowsCredit !== true) {
     throw require('./paymentTerms.service').creditNotAllowed();
   }
+  if (paymentTerms?.method === 'credit' && paymentTerms.installments > maxInstallmentsOf(warehouse)) {
+    throw require('./paymentTerms.service').tooManyInstallments(maxInstallmentsOf(warehouse));
+  }
   const collectionContract = await collectionContracts.selectedForWarehouse(warehouse);
   const collectionPharmacy = collectionContract ? await Pharmacy.findById(pharmacyId).select('areaType').lean() : null;
 
@@ -1367,7 +1370,7 @@ async function quoteOrder({ pharmacyId, warehouseId, items, packages = null, dis
   const usdToSyp = rate.usdToSyp;
 
   const [warehouse, { advertisements: loadedAdvertisements }] = await Promise.all([
-    Warehouse.findById(warehouseId).select('discountRate commissionRate loyalty allowsCredit').lean(),
+    Warehouse.findById(warehouseId).select('discountRate commissionRate loyalty allowsCredit creditMaxInstallments').lean(),
     loadRequestedPackages(packageRequests, warehouseId, { lenient: true }),
   ]);
   const mergedAll = deductLegacyPackageItems(mergeDuplicateItems(plainItems), loadedAdvertisements);
@@ -1440,7 +1443,7 @@ async function quoteOrder({ pharmacyId, warehouseId, items, packages = null, dis
     finalSyp: rolled.finalPrice,
     // Cash or credit in parts, with the amounts of every plan this warehouse
     // offers on this total.
-    paymentOptions: paymentOptions(rolled.finalPrice, warehouse?.allowsCredit),
+    paymentOptions: paymentOptions(rolled.finalPrice, warehouse),
     usdToSyp,
   };
 }

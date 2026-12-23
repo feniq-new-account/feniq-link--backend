@@ -921,6 +921,17 @@
     }
   },
   "warehouseSettings": {
+    "credit": {
+      "title": "Cash or credit",
+      "intro": "You decide: cash only, or credit too, with the most weekly parts you accept.",
+      "maxLabel": "Most parts",
+      "parts_one": "1 part",
+      "parts_other": "{{count}} parts",
+      "onHint": "The pharmacist picks the number of parts in the cart, up to this limit, and you still accept each credit order or turn it to cash.",
+      "offHint": "The cart will not offer credit. Credit orders you already accepted do not change.",
+      "save": "Save",
+      "saved": "Saved."
+    },
     "orderLimitsTitle": "Order limits",
     "orderLimitsHint": "Set the smallest and largest order pharmacies may place from you. Leave a field empty for no limit.",
     "minLabel": "Minimum order (SYP)",
@@ -1556,6 +1567,18 @@
   },
   "payments": {
     "unknown": "The result is not confirmed. The payment may have been recorded; retry with the same details to confirm it without a duplicate."
+  },
+  "warehouseCredit": {
+    "title": "Cash or credit per warehouse",
+    "help": "Record each warehouse owner's choice here: cash only, or credit too. With credit on, the pharmacist can choose credit in the cart, in weekly parts up to the limit the warehouse sets, and the warehouse still accepts each credit order or turns it to cash. Turning it off hides the choice in the cart; credit orders already accepted do not change.",
+    "cashOnly": "Cash only",
+    "creditToo": "Accepts credit",
+    "choiceFor": "How {{name}} is paid",
+    "inactive": "Inactive",
+    "confirmOn": "Did the owner of {{name}} choose to accept credit? Pharmacies will see the credit choice.",
+    "confirmOff": "Did the owner of {{name}} choose cash only? Pharmacies will no longer see the credit choice.",
+    "nowOn": "{{name}} now accepts credit.",
+    "nowOff": "{{name}} is now cash only."
   },
   "warehouseAccess": {
     "creditTitle": "Credit",

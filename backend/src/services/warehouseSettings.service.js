@@ -3,6 +3,7 @@ const WarehouseAudit = require('../models/warehouseAudit.model');
 const { ApiError } = require('../utils/ApiError');
 const Warehouse = require('../models/warehouse.model');
 const { assertRateUsedIsCurrent } = require('./exchangeRate.service');
+const { MAX_INSTALLMENTS, maxInstallmentsOf } = require('../utils/paymentTerms');
 const { parseLoyaltyTiers, MAX_LOYALTY_TIERS } = require('../utils/loyalty');
 
 // Section: the warehouse's own settings it is allowed to change itself -
@@ -152,4 +153,32 @@ async function updateLoyalty(warehouseId, { enabled, tiers, mode, revision, acto
   });
 }
 
-module.exports = { getSettings, updateOrderLimits, updateLoyalty };
+// Does this warehouse sell on credit, and over how many weekly parts at most:
+// its own choice (owner decision 2026-12-23), from the manager's app or the
+// panel. Applies to orders placed from now on; each order keeps the parts it
+// was placed with. Audited with who changed it and from what.
+async function updateCredit(warehouseId, { allowsCredit, maxInstallments, actorId }) {
+  if (typeof allowsCredit !== 'boolean') {
+    throw ApiError.badRequest('allowsCredit must be true or false.', undefined, 'INVALID_ALLOWS_CREDIT');
+  }
+  if (maxInstallments !== undefined
+    && (!Number.isInteger(maxInstallments) || maxInstallments < 1 || maxInstallments > MAX_INSTALLMENTS)) {
+    throw ApiError.badRequest(
+      `The number of parts must be from 1 to ${MAX_INSTALLMENTS}.`, undefined, 'INVALID_MAX_INSTALLMENTS'
+    );
+  }
+  return runInTransaction(async (session) => {
+    const warehouse = await Warehouse.findById(warehouseId).session(session);
+    if (!warehouse) throw ApiError.notFound('Warehouse profile not found.', 'WAREHOUSE_PROFILE_NOT_FOUND');
+    const before = { allowsCredit: warehouse.allowsCredit === true, creditMaxInstallments: maxInstallmentsOf(warehouse) };
+    const after = { allowsCredit, creditMaxInstallments: maxInstallments ?? before.creditMaxInstallments };
+    if (before.allowsCredit === after.allowsCredit && before.creditMaxInstallments === after.creditMaxInstallments) {
+      return warehouse;
+    }
+    const updated = await Warehouse.findByIdAndUpdate(warehouseId, { $set: after }, { new: true, session });
+    await WarehouseAudit.create([{ warehouseId, actorId, action: 'credit.changed', before, after }], { session });
+    return updated;
+  });
+}
+
+module.exports = { getSettings, updateOrderLimits, updateLoyalty, updateCredit };

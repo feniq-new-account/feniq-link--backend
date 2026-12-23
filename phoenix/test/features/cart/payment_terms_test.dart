@@ -139,17 +139,19 @@ void main() {
       expect(cubit.state.pendingIdempotencyKey, isNull);
     });
 
-    test('a warehouse that went cash only turns the cart to cash and sends nothing by itself', () async {
-      await cubit.refreshQuote();
-      cubit.setCreditInstallments(3);
-      answers.add(ServerFailure('cash only', code: 'CREDIT_NOT_ALLOWED', statusCode: 400));
-      expect(await cubit.submitOrder(), isNull);
-      expect(cubit.state.creditInstallments, isNull);
-      expect(cubit.state.pendingIdempotencyKey, isNull);
-      expect(cubit.state.errorCode, 'CREDIT_NOT_ALLOWED');
-      expect(cubit.state.items, hasLength(1));
-      expect(sent, hasLength(1));
-    });
+    for (final code in ['CREDIT_NOT_ALLOWED', 'TOO_MANY_INSTALLMENTS']) {
+      test('$code turns the cart to cash and sends nothing by itself', () async {
+        await cubit.refreshQuote();
+        cubit.setCreditInstallments(3);
+        answers.add(ServerFailure('refused', code: code, statusCode: 400));
+        expect(await cubit.submitOrder(), isNull);
+        expect(cubit.state.creditInstallments, isNull);
+        expect(cubit.state.pendingIdempotencyKey, isNull);
+        expect(cubit.state.errorCode, code);
+        expect(cubit.state.items, hasLength(1));
+        expect(sent, hasLength(1));
+      });
+    }
 
     test('each warehouse keeps its own choice while set aside', () async {
       cubit.setCreditInstallments(2);

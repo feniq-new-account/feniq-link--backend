@@ -512,17 +512,22 @@ invoice date are reported as `unknownAgeSyp`, not guessed into overdue bands.
 Dated bands plus that unknown amount equal total debt; held account credit is
 separate. This view never edits entries, allocation history or account balances.
 
-## 13. Cash, or credit in up to three weekly parts (2026-12-22)
+## 13. Cash, or credit in weekly parts (2026-12-22, 2026-12-23)
 
-The pharmacy chooses in the cart: cash, or credit in 1 to 3 parts. Credit is
-offered only where the warehouse sells on credit (`allowsCredit`), and each
+The pharmacy chooses in the cart: cash, or credit in weekly parts. The warehouse
+decides whether it sells on credit at all (`allowsCredit`) and the most parts it
+offers (`creditMaxInstallments`, 1 to 12, 3 until it chooses), from the dashboard
+or the manager's app (`PUT /warehouse/settings/credit`, owner or accountant,
+audited as `credit.changed`). A change never touches an order already approved;
+a lower number leaves waiting requests as they were sent, and switching credit
+off leaves them only the turn to cash. Each
 request waits for that warehouse, which approves it or turns the order to cash.
 Until then the order cannot move on (`PAYMENT_TERMS_PENDING`). An app that sends
 no choice places the order exactly as before (`paymentTerms` stays null).
 
 - **Parts never touch the ledger.** Delivery still posts one `charge` for the
   whole order. The parts (`order.paymentTerms.schedule`) only say when each piece
-  of it falls due: 7, 14 and 21 Damascus days after delivery. No interest, no
+  of it falls due: 7, 14, 21... Damascus days after delivery. No interest, no
   late fee.
 - They are cut from the final price at delivery, so an edit before that is
   included, and they add up to it exactly: 100,000 in three is 33,400 + 33,300 +

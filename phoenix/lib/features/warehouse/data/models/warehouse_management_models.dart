@@ -561,6 +561,28 @@ class LoyaltyTier {
       LoyaltyTier(minSyp: _int(json['minSyp']), discountSyp: _int(json['discountSyp']));
 }
 
+/// Cash only, or credit too over [maxInstallments] weekly parts at most: the
+/// warehouse's own choice (owner decision 2026-12-23).
+class WarehouseCredit {
+  const WarehouseCredit({this.allowed = false, this.maxInstallments = 3, this.limit = 12});
+
+  final bool allowed;
+  final int maxInstallments;
+
+  /// The most any warehouse may offer.
+  final int limit;
+
+  factory WarehouseCredit.fromSettingsJson(Map<String, dynamic> json) {
+    final settings = _map(json['settings']);
+    int number(String key, int fallback) => settings?[key] is num ? _int(settings?[key]) : fallback;
+    return WarehouseCredit(
+      allowed: settings?['allowsCredit'] == true,
+      maxInstallments: number('creditMaxInstallments', 3),
+      limit: number('creditInstallmentsLimit', 12),
+    );
+  }
+}
+
 /// The warehouse's loyalty discount: off unless it switches it on.
 class WarehouseLoyalty {
   const WarehouseLoyalty({this.enabled = false, this.tiers = const [], this.mode = 'per_order', this.revision = 0});

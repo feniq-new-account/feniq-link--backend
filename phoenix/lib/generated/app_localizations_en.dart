@@ -2660,6 +2660,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'This return was already resolved. Refresh the page.';
 
   @override
+  String get warehouseCreditTitle => 'Cash or credit';
+
+  @override
+  String get warehouseCreditIntro =>
+      'You decide: cash only, or credit too, with the most weekly parts you accept.';
+
+  @override
+  String get warehouseCreditCashOnly => 'Cash only';
+
+  @override
+  String get warehouseCreditAllowed => 'Accepts credit';
+
+  @override
+  String get warehouseCreditMax => 'Most parts';
+
+  @override
+  String get warehouseCreditFewer => 'Fewer parts';
+
+  @override
+  String get warehouseCreditMore => 'More parts';
+
+  @override
+  String get warehouseCreditOnHint =>
+      'The pharmacist picks the number of parts in the cart, up to this limit, and you still accept each credit order or turn it to cash.';
+
+  @override
+  String get warehouseCreditOffHint =>
+      'The cart will not offer credit. Credit orders you already accepted do not change.';
+
+  @override
+  String get warehouseCreditSaved => 'Saved.';
+
+  @override
   String get warehouseLoyaltyTitle => 'Loyalty discount';
 
   @override
@@ -3908,6 +3941,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get warehouseCreditRequestBadge => 'Asks for credit';
+
+  @override
+  String get errorTooManyInstallments =>
+      'The warehouse lowered its number of parts. Pick fewer.';
 
   @override
   String get errorCreditNotAllowed =>

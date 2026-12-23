@@ -2656,6 +2656,39 @@ class AppLocalizationsAr extends AppLocalizations {
       'سبق البتّ في هذا المرتجع. حدّث الصفحة.';
 
   @override
+  String get warehouseCreditTitle => 'نقداً أو آجل';
+
+  @override
+  String get warehouseCreditIntro =>
+      'أنت من يقرّر: تبيع نقداً فقط، أو تقبل الآجل أيضاً وتحدّد أكبر عدد دفعات أسبوعية.';
+
+  @override
+  String get warehouseCreditCashOnly => 'نقداً فقط';
+
+  @override
+  String get warehouseCreditAllowed => 'يقبل الآجل';
+
+  @override
+  String get warehouseCreditMax => 'أكبر عدد دفعات';
+
+  @override
+  String get warehouseCreditFewer => 'دفعات أقل';
+
+  @override
+  String get warehouseCreditMore => 'دفعات أكثر';
+
+  @override
+  String get warehouseCreditOnHint =>
+      'يختار الصيدلاني عدد الدفعات في السلة حتى هذا الحد، ويبقى لك قبول كل طلب آجل أو تحويله إلى نقدي.';
+
+  @override
+  String get warehouseCreditOffHint =>
+      'لن يظهر خيار الآجل للصيدلاني في السلة. الطلبات الآجلة التي سبق أن قبلتها لا تتغيّر.';
+
+  @override
+  String get warehouseCreditSaved => 'تم الحفظ.';
+
+  @override
   String get warehouseLoyaltyTitle => 'حسم الولاء';
 
   @override
@@ -3907,6 +3940,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get warehouseCreditRequestBadge => 'يطلب آجل';
+
+  @override
+  String get errorTooManyInstallments =>
+      'المستودع خفّض عدد الدفعات المسموح. اختر عدداً أقل.';
 
   @override
   String get errorCreditNotAllowed =>

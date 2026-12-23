@@ -1,8 +1,9 @@
 const { ApiError } = require('./ApiError');
 const { businessDateOf, zonedTimeToInstant } = require('./businessTime');
 
-// How an order is paid: cash, or on credit in up to three weekly parts (owner
-// decision 2026-12-22). The pharmacy asks for it in the cart, the warehouse
+// How an order is paid: cash, or on credit in weekly parts (owner decision
+// 2026-12-22). Each warehouse chooses whether it sells on credit and over how
+// many parts at most (owner decision 2026-12-23: warehouse.creditMaxInstallments). The pharmacy asks for it in the cart, the warehouse
 // accepts it or turns the order back to cash, and the dates run from the day
 // the order is delivered. No interest and no late fee: the parts always add up
 // to exactly what the order costs.
@@ -11,7 +12,9 @@ const { businessDateOf, zonedTimeToInstant } = require('./businessTime');
 // payments stay on the account; the parts only say when each piece of that
 // charge is due.
 
-const MAX_INSTALLMENTS = 3;
+// The most any warehouse may offer, and what one offers until it chooses.
+const MAX_INSTALLMENTS = 12;
+const DEFAULT_MAX_INSTALLMENTS = 3;
 const INTERVAL_DAYS = 7;
 const DAY_MS = 86400000;
 // Reminders go out from this hour, and never after the later one (Damascus).
@@ -36,6 +39,12 @@ function parsePaymentTerms(value) {
   return { method: 'credit', installments };
 }
 
+// How many parts this warehouse offers at most.
+function maxInstallmentsOf(warehouse) {
+  const value = warehouse?.creditMaxInstallments;
+  return Number.isInteger(value) && value >= 1 && value <= MAX_INSTALLMENTS ? value : DEFAULT_MAX_INSTALLMENTS;
+}
+
 // 100,000 over 3 -> 33,400 + 33,300 + 33,300. Later parts are rounded down to
 // a sum that is easy to hand over; the first carries the rest, so the parts
 // always add up to the total exactly.
@@ -43,21 +52,23 @@ function splitAmount(totalSyp, installments) {
   if (!Number.isSafeInteger(totalSyp) || totalSyp <= 0) return [];
   const count = Math.min(installments, totalSyp);
   const share = Math.floor(totalSyp / count);
-  const step = share >= 1000 ? 100 : share >= 100 ? 10 : 1;
+  // A smaller step over many parts, so the first is never far above the rest.
+  const step = [100, 10].find((size) => share >= size * 10 && share >= size * count * 2) ?? 1;
   const later = Math.floor(share / step) * step;
   return [totalSyp - later * (count - 1), ...Array(count - 1).fill(later)];
 }
 
 // What the cart shows before anyone commits: every plan on offer, with its
 // amounts and how many days after delivery each part falls due.
-function paymentOptions(totalSyp, allowsCredit) {
-  const creditAllowed = allowsCredit === true && totalSyp > 0;
+function paymentOptions(totalSyp, warehouse) {
+  const creditAllowed = warehouse?.allowsCredit === true && totalSyp > 0;
+  const maxInstallments = maxInstallmentsOf(warehouse);
   return {
     creditAllowed,
-    maxInstallments: MAX_INSTALLMENTS,
+    maxInstallments,
     intervalDays: INTERVAL_DAYS,
     plans: creditAllowed
-      ? Array.from({ length: Math.min(MAX_INSTALLMENTS, totalSyp) }, (_, i) => ({
+      ? Array.from({ length: Math.min(maxInstallments, totalSyp) }, (_, i) => ({
           installments: i + 1,
           parts: planParts(totalSyp, i + 1),
         }))
@@ -107,7 +118,9 @@ function nextCheckAt(schedule) {
 }
 
 module.exports = {
+  DEFAULT_MAX_INSTALLMENTS,
   MAX_INSTALLMENTS,
+  maxInstallmentsOf,
   INTERVAL_DAYS,
   NOTIFY_FROM_HOUR,
   NOTIFY_UNTIL_HOUR,

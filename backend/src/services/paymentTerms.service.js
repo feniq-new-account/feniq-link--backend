@@ -38,7 +38,7 @@ async function decide(orderId, warehouseId, userId, decision) {
   const status = decision === 'approve' ? 'approved' : 'declined';
 
   if (decision === 'approve') {
-    // The admin may have switched credit off since the order was placed.
+    // The warehouse or the admin may have switched credit off since the order was placed.
     const warehouse = await Warehouse.findById(warehouseId).select('allowsCredit').lean();
     if (warehouse?.allowsCredit !== true) {
       const current = await Order.findOne({ _id: orderId, warehouseId });
@@ -83,9 +83,19 @@ function creditNotAllowed() {
   return ApiError.badRequest('هذا المستودع يبيع نقداً فقط حالياً.', undefined, 'CREDIT_NOT_ALLOWED');
 }
 
+// The warehouse lowered its limit while the cart was open.
+function tooManyInstallments(max) {
+  return ApiError.badRequest(
+    `هذا المستودع يقبل الآجل على ${partsTextAr(max)} كحد أقصى. اختر عدداً أقل.`,
+    undefined,
+    'TOO_MANY_INSTALLMENTS'
+  );
+}
+
 function partsTextAr(count) {
   if (count === 1) return 'دفعة واحدة';
-  return count === 2 ? 'دفعتين' : `${count} دفعات`;
+  if (count === 2) return 'دفعتين';
+  return count <= 10 ? `${count} دفعات` : `${count} دفعة`;
 }
 
 async function notifyPharmacyOfDecision(order) {
@@ -295,4 +305,5 @@ module.exports = {
   rearmReminders,
   schedulesFor,
   sendDueReminders,
+  tooManyInstallments,
 };

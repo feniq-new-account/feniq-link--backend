@@ -1185,6 +1185,7 @@ class CartCubit extends Cubit<CartState> implements SessionScoped {
       final num? refusedMaximum = f.code == 'ORDER_ABOVE_MAXIMUM'
           ? (f.details?['maxOrderAmountUsd'] as num?)
           : null;
+      final termsRefused = f.code == 'CREDIT_NOT_ALLOWED' || f.code == 'TOO_MANY_INSTALLMENTS';
       final refused = state.copyWith(
         items: updatedItems,
         minOrderAmountUsd: refusedMinimum,
@@ -1202,14 +1203,15 @@ class CartCubit extends Cubit<CartState> implements SessionScoped {
         // dropping the key is what lets their next tap place this cart as
         // the new order it is.
         //
-        // CREDIT_NOT_ALLOWED: the warehouse went cash only since the quote.
+        // CREDIT_NOT_ALLOWED, TOO_MANY_INSTALLMENTS: the warehouse went cash
+        // only, or lowered its number of parts, since the quote.
         // The cart turns to cash, the dialog says so, and nothing is sent
         // until the pharmacist submits again.
-        clearCredit: f.code == 'CREDIT_NOT_ALLOWED',
+        clearCredit: termsRefused,
         clearPendingIdempotencyKey:
             pricesChanged ||
             f.code == 'IDEMPOTENCY_KEY_REUSED' ||
-            f.code == 'CREDIT_NOT_ALLOWED',
+            termsRefused,
         isSubmitting: false,
         errorMessage: f.errMessage,
         errorCode: f.code,
@@ -1217,7 +1219,7 @@ class CartCubit extends Cubit<CartState> implements SessionScoped {
       );
       // Repriced lines change what the cart costs.
       emit(pricesChanged ? _costChanged(refused) : refused);
-      if (pricesChanged || f.code == 'CREDIT_NOT_ALLOWED') _scheduleRequote();
+      if (pricesChanged || termsRefused) _scheduleRequote();
       return null;
     } catch (e) {
       // Anything that isn't a Failure (e.g. a response-parsing bug) must

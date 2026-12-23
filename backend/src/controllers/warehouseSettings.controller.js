@@ -44,4 +44,14 @@ const updateLoyalty = asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'Loyalty updated.', ...settingsViewModel.toWarehouseSettingsResponse(updated) });
 });
 
-module.exports = { get, update, updateLoyalty };
+const updateCredit = asyncHandler(async (req, res) => {
+  const warehouse = await loadWarehouseOrThrow(req.user._id);
+  const updated = await settingsService.updateCredit(warehouse._id, {
+    allowsCredit: req.body?.allowsCredit,
+    maxInstallments: req.body?.maxInstallments,
+    actorId: req.user._id,
+  });
+  res.json({ success: true, message: 'Credit updated.', ...settingsViewModel.toWarehouseSettingsResponse(updated) });
+});
+
+module.exports = { get, update, updateLoyalty, updateCredit };
