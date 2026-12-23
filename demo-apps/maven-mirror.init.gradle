@@ -1,0 +1,10 @@
+// Google's public mirror of Maven Central: the cloud sessions share one address,
+// and Maven Central answers it with "too many requests".
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2'
+def swap = { repos ->
+    repos.all { repo ->
+        if (repo instanceof MavenArtifactRepository && ['repo.maven.apache.org', 'repo1.maven.org'].contains(repo.url?.host)) { repo.setUrl(mirror) }
+    }
+}
+beforeSettings { settings -> swap(settings.pluginManagement.repositories); swap(settings.dependencyResolutionManagement.repositories) }
+allprojects { swap(buildscript.repositories); swap(repositories) }

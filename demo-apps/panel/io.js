@@ -1,0 +1,1 @@
+export const io=()=>{const s={on:()=>s,off:()=>s,once:()=>s,emit:()=>s,connect:()=>s,disconnect:()=>s,close:()=>s,removeAllListeners:()=>s,io:{on:()=>s,off:()=>s,opts:{}},connected:true,active:true};return s};
